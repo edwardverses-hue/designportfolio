@@ -39,13 +39,21 @@
   pointer-events: none;
 }
 .home-page .work-section .project-card { pointer-events: auto; }
+/* The copy is centred in what is left of the hero above the project, not in
+   the whole hero, so the space from the header down to it equals the space
+   from it down to the project's name. The hero is flex-centred between its
+   paddings (style.css: 120px on top), so the bottom padding sets it. */
+.home-page { --nav-h: 104px; }
+.home-page .hero.ink-hero {
+  padding-bottom: calc(120px - var(--nav-h) + var(--peek-label) + var(--peek-card));
+}
 /* Below 1280px wide the card reaches the hero's bottom-left corner, so
    Pause motion sits just above the project name instead. */
 @media (max-width: 1279px) {
   .home-page .ink-hero .motion-toggle { bottom: calc(var(--peek-gap) + var(--peek-label) + var(--peek-card) + 8px); }
 }
 @media (max-width: 900px) {
-  .home-page { --peek-gap: 28px; --peek-label: 78px; }
+  .home-page { --peek-gap: 28px; --peek-label: 78px; --nav-h: 77px; }
 }
 /* A phone's card is about 190px tall, so it shows nearly whole at the same
    share; a band of it is enough. On a phone held upright the name is set as a
@@ -61,6 +69,8 @@
     min-height: 380px;
   }
   .home-page .ink-hero .motion-toggle { bottom: 16px; }
+  /* here the project starts below the hero rather than over it */
+  .home-page .hero.ink-hero { padding-bottom: calc(120px - var(--nav-h) - var(--peek-gap)); }
 }
 
 /* Arriving, the name is written on an empty page, as the header waits (below):
