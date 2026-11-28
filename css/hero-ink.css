@@ -49,6 +49,15 @@ html.inkintro.thread-copy .work-section,
 html.inkintro.thread-copy .footer { opacity: 1; }
 
 .ink-canvas { position: absolute; inset: 0; z-index: 0; display: block; }
+/* The hero clips the water at its bottom edge, which now sits on the page
+   above the first project rather than at the bottom of the window. A clipped
+   line there reads as the end of the page, so the ink thins out over the
+   last stretch of the hero instead and is gone before the edge. */
+.home-page .ink-canvas {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--ink-fade)), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--ink-fade)), transparent);
+}
+.home-page { --ink-fade: clamp(80px, 18%, 160px); }
 .ink-hero .hero-copy { position: relative; z-index: 2; pointer-events: none; }
 .ink-hero .hero-copy a { pointer-events: auto; }
 
