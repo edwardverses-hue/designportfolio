@@ -12,35 +12,62 @@
 
 /* The fold. A hero that fills the whole first screen reads as the whole page
    (NN/g, "The Illusion of Completeness": 6 of 8 users on a full-screen hero
-   never scrolled). So the hero stops short of the bottom by exactly enough for
-   the first project to show: its name, its line, and the top of its card,
-   cut off by the edge of the window. A cut-off object is the cue people act
-   on most; an arrow only says so. The card is still opening out (style.css,
+   never scrolled). So the first project rides up over the bottom of the hero
+   far enough to show its name, its line and the top of its card, cut off by
+   the edge of the window. A cut-off object is the cue people act on most; an
+   arrow only says so. The card is still opening out (style.css,
    project-open), so it keeps growing as the page is scrolled.
+
+   The hero itself keeps its full height, so the ink, and the name written into
+   it on arrival, are laid out exactly as before. The project only overlaps the
+   pale bottom of the water.
 
    --peek-card is how much of the card's box is above the fold. The card starts
    at 78 per cent and scales from its centre, so about half of this shows as
    card at first, the rest as the space it is opening into. */
 .home-page {
-  --peek-gap: 40px;      /* hero to project name */
+  --peek-gap: 40px;      /* the space above the project name */
   --peek-label: 90px;    /* name, line and the space under them (style.css) */
   --peek-card: clamp(72px, 17svh, 170px);
 }
-.home-page .work-section { padding-top: var(--peek-gap); }
-.home-page .hero.ink-hero {
-  height: calc(100vh - var(--peek-gap) - var(--peek-label) - var(--peek-card));
-  height: calc(100svh - var(--peek-gap) - var(--peek-label) - var(--peek-card));
-  min-height: 460px;
+.home-page .work-section {
+  position: relative;
+  z-index: 3;
+  padding-top: var(--peek-gap);
+  margin-top: calc(-1 * (var(--peek-gap) + var(--peek-label) + var(--peek-card)));
+  /* the strip over the water lets the cursor through to it, and to Pause motion */
+  pointer-events: none;
+}
+.home-page .work-section .project-card { pointer-events: auto; }
+/* Below 1280px wide the card reaches the hero's bottom-left corner, so
+   Pause motion sits just above the project name instead. */
+@media (max-width: 1279px) {
+  .home-page .ink-hero .motion-toggle { bottom: calc(var(--peek-gap) + var(--peek-label) + var(--peek-card) + 8px); }
 }
 @media (max-width: 900px) {
   .home-page { --peek-gap: 28px; --peek-label: 78px; }
 }
 /* A phone's card is about 190px tall, so it shows nearly whole at the same
-   share; a band of it is enough. */
+   share; a band of it is enough. On a phone held upright the name is set as a
+   column down the whole screen (js/hero-ink.js), so its last character would
+   sit under the project's name; there the hero stops short of the project
+   instead of running under it. */
 @media (max-width: 600px) {
   .home-page { --peek-card: clamp(56px, 10svh, 80px); }
-  .home-page .hero.ink-hero { min-height: 380px; }
+  .home-page .work-section { margin-top: 0; }
+  .home-page .hero.ink-hero {
+    height: calc(100vh - var(--peek-gap) - var(--peek-label) - var(--peek-card));
+    height: calc(100svh - var(--peek-gap) - var(--peek-label) - var(--peek-card));
+    min-height: 380px;
+  }
+  .home-page .ink-hero .motion-toggle { bottom: 16px; }
 }
+
+/* Arriving, the name is written on an empty page, as the header waits (below):
+   the project waits too, and comes up with the copy. */
+html.inkintro .work-section { opacity: 0; transition: opacity 0.5s ease; }
+html.inkintro.thread-copy .work-section { opacity: 1; }
+
 .ink-canvas { position: absolute; inset: 0; z-index: 0; display: block; }
 .ink-hero .hero-copy { position: relative; z-index: 2; pointer-events: none; }
 .ink-hero .hero-copy a { pointer-events: auto; }

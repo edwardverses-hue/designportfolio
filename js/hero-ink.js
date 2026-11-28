@@ -79,8 +79,8 @@
   // spreads out through the water. Positions are shares of the window.
   var FLIGHT = 0.6;
   // BEND is a share of the window, as the click is; LAND is a share of the
-  // hero, so the line lands in the middle of the water now that the hero stops
-  // short of the bottom of the window to show the first project.
+  // hero, the same thing where the hero fills the window, and still the middle
+  // of the water on a phone, where it stops short to show the first project.
   var BEND = [0.21, 0.71], LAND = [0.5, 0.52];
   var EASE = [0.45, 0, 0.2, 1];          // the line's pace, a CSS cubic-bezier
   // the line: ink per unit of length (in hero heights), splat size, the most
