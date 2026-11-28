@@ -9,6 +9,38 @@
   -webkit-user-select: none;
   user-select: none;
 }
+
+/* The fold. A hero that fills the whole first screen reads as the whole page
+   (NN/g, "The Illusion of Completeness": 6 of 8 users on a full-screen hero
+   never scrolled). So the hero stops short of the bottom by exactly enough for
+   the first project to show: its name, its line, and the top of its card,
+   cut off by the edge of the window. A cut-off object is the cue people act
+   on most; an arrow only says so. The card is still opening out (style.css,
+   project-open), so it keeps growing as the page is scrolled.
+
+   --peek-card is how much of the card's box is above the fold. The card starts
+   at 78 per cent and scales from its centre, so about half of this shows as
+   card at first, the rest as the space it is opening into. */
+.home-page {
+  --peek-gap: 40px;      /* hero to project name */
+  --peek-label: 90px;    /* name, line and the space under them (style.css) */
+  --peek-card: clamp(72px, 17svh, 170px);
+}
+.home-page .work-section { padding-top: var(--peek-gap); }
+.home-page .hero.ink-hero {
+  height: calc(100vh - var(--peek-gap) - var(--peek-label) - var(--peek-card));
+  height: calc(100svh - var(--peek-gap) - var(--peek-label) - var(--peek-card));
+  min-height: 460px;
+}
+@media (max-width: 900px) {
+  .home-page { --peek-gap: 28px; --peek-label: 78px; }
+}
+/* A phone's card is about 190px tall, so it shows nearly whole at the same
+   share; a band of it is enough. */
+@media (max-width: 600px) {
+  .home-page { --peek-card: clamp(56px, 10svh, 80px); }
+  .home-page .hero.ink-hero { min-height: 380px; }
+}
 .ink-canvas { position: absolute; inset: 0; z-index: 0; display: block; }
 .ink-hero .hero-copy { position: relative; z-index: 2; pointer-events: none; }
 .ink-hero .hero-copy a { pointer-events: auto; }

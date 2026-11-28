@@ -78,6 +78,9 @@
   // FLIGHT seconds, along a curve through BEND, and where it lands the name
   // spreads out through the water. Positions are shares of the window.
   var FLIGHT = 0.6;
+  // BEND is a share of the window, as the click is; LAND is a share of the
+  // hero, so the line lands in the middle of the water now that the hero stops
+  // short of the bottom of the window to show the first project.
   var BEND = [0.21, 0.71], LAND = [0.5, 0.52];
   var EASE = [0.45, 0, 0.2, 1];          // the line's pace, a CSS cubic-bezier
   // the line: ink per unit of length (in hero heights), splat size, the most
@@ -789,7 +792,7 @@
     if (x == null) { var lr = document.querySelector('.nav-logo').getBoundingClientRect(); x = (lr.left + lr.width / 2) / W; y = (lr.top + lr.height / 2) / H; }
     // a point in the window to the same point in the water: y runs up
     function at(px, py) { return [(px * W - r.left) / r.width, 1 - (py * H - r.top) / r.height]; }
-    this.th = { t: 0, landed: false, prime: 0, fence: null, slow: !!from.slow, until: FLIGHT, p0: at(x, y), p1: at(BEND[0], BEND[1]), p2: at(LAND[0], LAND[1]) };
+    this.th = { t: 0, landed: false, prime: 0, fence: null, slow: !!from.slow, until: FLIGHT, p0: at(x, y), p1: at(BEND[0], BEND[1]), p2: [LAND[0], 1 - LAND[1]] };
     // writing the name instead: it ends when the writing does, and the ink
     // of an ordinary visit spreads in from the middle of the name
     if (from.write && this.glyphs && this.glyphs.length === 3) {
