@@ -74,15 +74,15 @@
   var AV = {
     depth: 40 / 159,    // the soft step that brings the bend in from the rim
     curvature: 1,       // dome depth = curvature x the shorter side
-    // The Playground's pull (0.07 / 0.208) was set for a 159px lens. On the
-    // header's 38 to 48px pills it bent nearly the whole pill and magnified
-    // the page behind two to three times; Chrome samples the bend from the
-    // nearest pixel at 1x, so that magnification showed as blocky, broken
-    // text and dashed lines. A quarter of it keeps the curve at the rim and
-    // leaves what is behind readable. To go back, drop the * 0.25.
-    scale: 0.07 / 0.208 * 0.25,// pull, as a share of the shorter side
-    chroma: 0.12,       // red pulled 1 + 0.2c, green 1 + 0.1c, blue 1; was 0.4, which doubled letters into coloured ghosts
-    blur: 0,            // px, on the backdrop before it is bent; was 0.5, which softened everything under the glass
+    scale: 0.07 / 0.208,// pull, as a share of the shorter side
+    chroma: 0.4,        // red pulled 1 + 0.2c, green 1 + 0.1c, blue 1
+    // Frost on the page before it is bent. On the header's small pills the
+    // bend magnifies the page two to three times, and Chrome samples it from
+    // the nearest pixel at 1x, so a sharp page came out in blocks and dashed
+    // lines. Bending a softened copy turns those blocks into a smooth smear.
+    // Only the bent rim uses it; the flat middle shows the sharp page (see
+    // the filter below). Was 0.5 across the whole glass.
+    blur: 1.1,          // px
     rotation: 45,       // the angle the rim catches the light at
     glow: 0.1, glowSpread: 1, glowExponent: 0.5,
     edge: 0.25, edgeWidth: 3, edgeExponent: 1.5,
@@ -202,19 +202,21 @@
     // blends them into the smooth result they stand for (Chrome skips one
     // under about 0.6), little enough that the page behind still reads
     // through. Their filter has no such pass; it is the one addition.
-    // The smoothing goes only where the page is actually bent. Applied to the
-    // whole pill it also softened the flat middle, which needs none.
-    var smooth = 0.8 / Math.min(2, window.devicePixelRatio || 1);
+    // A light pass over the bent result too, and both only where the page is
+    // actually bent: the flat middle is the sharp page itself.
+    var smooth = 0.9 / Math.min(2, window.devicePixelRatio || 1);
     f.appendChild(el('feGaussianBlur', { in: 'lensRaw', stdDeviation: smooth.toFixed(2), result: 'lensSoft' }));
-    // Where the bend is: how far red and green sit from neutral grey, either way.
+    // Where the bend is: how far red and green sit from neutral grey, either
+    // way, feathered by a pixel so the sharp middle and the bent rim meet softly.
     [['6 0 0 0 -3', 'bendRp'], ['-6 0 0 0 3', 'bendRn'], ['0 6 0 0 -3', 'bendGp'], ['0 -6 0 0 3', 'bendGn']].forEach(function (m) {
       f.appendChild(el('feColorMatrix', { in: 'map', type: 'matrix', values: '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  ' + m[0], result: m[1] }));
     });
     f.appendChild(el('feComposite', { in: 'bendRp', in2: 'bendRn', operator: 'arithmetic', k2: '1', k3: '1', result: 'bendR' }));
     f.appendChild(el('feComposite', { in: 'bendGp', in2: 'bendGn', operator: 'arithmetic', k2: '1', k3: '1', result: 'bendG' }));
-    f.appendChild(el('feComposite', { in: 'bendR', in2: 'bendG', operator: 'arithmetic', k2: '1', k3: '1', result: 'bend' }));
+    f.appendChild(el('feComposite', { in: 'bendR', in2: 'bendG', operator: 'arithmetic', k2: '1', k3: '1', result: 'bendHard' }));
+    f.appendChild(el('feGaussianBlur', { in: 'bendHard', stdDeviation: '1', result: 'bend' }));
     f.appendChild(el('feComposite', { in: 'lensSoft', in2: 'bend', operator: 'in', result: 'bendSoft' }));
-    f.appendChild(el('feComposite', { in: 'bendSoft', in2: 'lensRaw', operator: 'over', result: 'lensResult' }));
+    f.appendChild(el('feComposite', { in: 'bendSoft', in2: 'SourceGraphic', operator: 'over', result: 'lensResult' }));
     f.appendChild(el('feColorMatrix', { in: 'map', type: 'matrix', values: '0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 1 0 ' + (-128 / 255), result: 'specMask' }));
     f.appendChild(el('feComposite', { in: 'specMask', in2: 'lensResult', operator: 'arithmetic', k1: '0', k2: String(AV.specular), k3: '1', k4: '0' }));
     return f;
