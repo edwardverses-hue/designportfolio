@@ -415,6 +415,18 @@ h1, h2, h3, h4, h5, h6 {
   text-align: center;
 }
 
+/* The fold. Centred in a full screen, the intro read as the whole page and the
+   photo globe under it went unseen (NN/g, "The Illusion of Completeness").
+   The intro stops short of the bottom by enough for the globe's top row of
+   photos to show, cut off by the edge of the window, already turning
+   (js/beyond.js wakes it once a sliver is on screen). The bottom padding is
+   tighter so the peek still shows on a laptop about 770px tall. */
+.about-page {
+  --about-peek: clamp(150px, 20svh, 200px);
+  min-height: calc(100vh - var(--about-peek));
+  min-height: calc(100svh - var(--about-peek));
+  padding-bottom: 40px;
+}
 /* 250px keeps the buttons on screen in a laptop window about 650px tall. The
    source is 640px, so it stays sharp on 2x screens. */
 .about-image {
@@ -424,6 +436,12 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: var(--radius);
   overflow: hidden;
   flex-shrink: 0;
+}
+
+/* In a short window the photo gives up a little so the globe still shows. */
+@media (max-height: 740px) and (min-width: 601px) {
+  .about-page { padding-top: 104px; }
+  .about-image { width: 210px; height: 210px; }
 }
 
 .about-image img {
