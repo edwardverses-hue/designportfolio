@@ -252,6 +252,17 @@
     this.opacity = parseFloat(section.getAttribute('data-opacity') || '1');
     this.reveal = parseFloat(section.getAttribute('data-reveal') || '0');
     this.clear = parseFloat(section.getAttribute('data-clear') || '0.3');
+    // the row's size (1: as designed) and where its middle sits, a share of
+    // the hero's height from the top (0.5: the middle)
+    this.nameSize = parseFloat(section.getAttribute('data-size') || '1');
+    this.cy = parseFloat(section.getAttribute('data-y') || '0.5');
+    this.cx = parseFloat(section.getAttribute('data-x') || '0.5');
+    // data-fit: set the name in the room left between the header and the
+    // copy, so the copy never sits on the ink (measured each time it is sized)
+    this.fit = section.hasAttribute('data-fit');
+    this.fitH = 0; this.fitBottom = 0;
+    // a column leaves this much room above it, for the header (px)
+    this.top = parseFloat(section.getAttribute('data-top') || '120');
     // how hard the water pulls the ink back to the name, and how strong the current is
     this.relax = parseFloat(section.getAttribute('data-relax') || '0.25');
     this.current = parseFloat(section.getAttribute('data-current') || '5');
@@ -326,9 +337,14 @@
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     // the colours as a strip: white at 0, then each measured step at the
     // middle of its range, blended in between
-    var stops = [[0, [255, 255, 255]]].concat(STEPS.map(function (h, j) {
-      var c = [0, 2, 4].map(function (o, i) { return Math.min(255, parseInt(h.substr(o, 2), 16) / PAPER[i] * 255); });
-      return [(j + 0.5) / STEPS.length, c];
+    // data-steps on the section: the colours as they should show on the white
+    // page, palest first (no paper to divide out). Without it, the measured
+    // steps above.
+    var own = (this.s.getAttribute('data-steps') || '').match(/[0-9a-f]{6}/gi);
+    var steps = own && own.length > 1 ? own : STEPS, paper = own && own.length > 1 ? [255, 255, 255] : PAPER;
+    var stops = [[0, [255, 255, 255]]].concat(steps.map(function (h, j) {
+      var c = [0, 2, 4].map(function (o, i) { return Math.min(255, parseInt(h.substr(o, 2), 16) / paper[i] * 255); });
+      return [(j + 0.5) / steps.length, c];
     }));
     var px = new Uint8Array(256 * 4);
     for (var x = 0; x < 256; x++) {
@@ -384,30 +400,32 @@
     }
     if (this.layout === 'column') {
       // stacked like the reference, the column running the hero's height
-      var avail = H - 120 - 40, step = avail / 3;
-      fs = step * 0.92 * s;
+      var top = this.top, avail = (this.fitBottom || H - 40) - top, step = avail / 3;
+      fs = step * 0.92 * s * this.nameSize;
       g.font = WEIGHT + fs + 'px ' + FONT;
       for (var i = 0; i < 3; i++) {
         m = g.measureText(NAME[i]); asc = m.actualBoundingBoxAscent;
         var hgt = asc + m.actualBoundingBoxDescent;
         g.filter = 'blur(' + (fs * 0.022) + 'px)';
-        put(NAME[i], cw / 2, (120 + step * i) * s + (step * s - hgt) / 2 + asc);
-        box(NAME[i], cw / 2, (120 + step * i) * s + (step * s - hgt) / 2 + asc);
+        put(NAME[i], cw / 2, (top + step * i) * s + (step * s - hgt) / 2 + asc);
+        box(NAME[i], cw / 2, (top + step * i) * s + (step * s - hgt) / 2 + asc);
       }
     } else {
       // row: across the hero; bleed: bigger, running off both edges
-      var k = this.layout === 'bleed' ? 1.16 : 0.84;
+      var k = (this.layout === 'bleed' ? 1.16 : 0.84) * this.nameSize;
       fs = (W * k / 3.04) * s;
+      if (this.fitH) fs = Math.min(fs, (H * this.fitH / 0.92) * s);
       g.font = WEIGHT + fs + 'px ' + FONT;
       m = g.measureText(NAME.join('')); asc = m.actualBoundingBoxAscent;
       var h2 = asc + m.actualBoundingBoxDescent;
       g.filter = 'blur(' + (fs * 0.022) + 'px)';
-      var base = ch / 2 - h2 / 2 + asc + (this.layout === 'bleed' ? 0 : ch * 0.02);
-      put(NAME.join(''), cw / 2, base);
+      var base = ch * this.cy - h2 / 2 + asc + (this.layout === 'bleed' ? 0 : ch * 0.02);
+      var mid = cw * this.cx;
+      put(NAME.join(''), mid, base);
       var whole = m.width, before = 0;
       for (var j = 0; j < 3; j++) {
         var adv = g.measureText(NAME[j]).width;
-        box(NAME[j], cw / 2 - whole / 2 + before + adv / 2, base);
+        box(NAME[j], mid - whole / 2 + before + adv / 2, base);
         before = g.measureText(NAME.slice(0, j + 1).join('')).width;
       }
     }
@@ -447,7 +465,9 @@
     // name comes out small, so there it is set as a column down the screen,
     // read top to bottom. Measured each time the hero is sized, so turning
     // the phone sets it again.
-    this.layout = this.layoutSet === 'row' && PHONE.matches ? 'column' : this.layoutSet;
+    // (Fitted between the header and the copy, a column has too little height
+    // on a phone, so a fitted name stays a row there.)
+    this.layout = this.layoutSet === 'row' && PHONE.matches && !this.fit ? 'column' : this.layoutSet;
     var dpr = Math.min(1.5, window.devicePixelRatio || 1);
     this.canvas.width = Math.round(r.width * dpr); this.canvas.height = Math.round(r.height * dpr);
     this.canvas.style.width = r.width + 'px'; this.canvas.style.height = r.height + 'px';
@@ -461,6 +481,13 @@
     this.dye = this.double(this.dyeW, this.dyeH, gl.R16F, gl.RED);
     this.film = this.double(this.dyeW, this.dyeH, gl.R16F, gl.RED);
     this.simW = simW; this.simH = simH;
+    if (this.fit) {
+      var nav = document.querySelector('.nav'), cp = this.copy.getBoundingClientRect();
+      var top = (nav ? nav.getBoundingClientRect().bottom - r.top : 104) - 12, bottom = cp.top - r.top - 20;
+      this.cy = (top + bottom) / 2 / r.height;
+      this.fitH = Math.max(0, bottom - top) * 0.86 / r.height;
+      this.top = top; this.fitBottom = bottom;
+    }
     this.nameMap();
     var cr = this.copy.getBoundingClientRect();
     this.copyBox = [(cr.left - r.left) / r.width, 1 - (cr.bottom - r.top) / r.height, (cr.right - r.left) / r.width, 1 - (cr.top - r.top) / r.height];
@@ -792,7 +819,7 @@
     if (x == null) { var lr = document.querySelector('.nav-logo').getBoundingClientRect(); x = (lr.left + lr.width / 2) / W; y = (lr.top + lr.height / 2) / H; }
     // a point in the window to the same point in the water: y runs up
     function at(px, py) { return [(px * W - r.left) / r.width, 1 - (py * H - r.top) / r.height]; }
-    this.th = { t: 0, landed: false, prime: 0, fence: null, slow: !!from.slow, until: FLIGHT, p0: at(x, y), p1: at(BEND[0], BEND[1]), p2: [LAND[0], 1 - LAND[1]] };
+    this.th = { t: 0, landed: false, prime: 0, fence: null, slow: !!from.slow, until: FLIGHT, p0: at(x, y), p1: at(BEND[0], BEND[1]), p2: [LAND[0], 1 - (this.fit ? this.cy : LAND[1])] };
     // writing the name instead: it ends when the writing does, and the ink
     // of an ordinary visit spreads in from the middle of the name
     if (from.write && this.glyphs && this.glyphs.length === 3) {

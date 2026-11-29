@@ -39,8 +39,21 @@
    share; a band of it is enough. */
 @media (max-width: 600px) {
   .home-page { --peek-card: clamp(56px, 10svh, 80px); }
-  .home-page .hero.ink-hero { min-height: 380px; }
+  .home-page .hero.ink-hero { min-height: 460px; }
 }
+/* Name first. The name is set in the room between the header and the copy
+   (data-fit, js/hero-ink.js), and the copy sits under it, centred, on white:
+   the water is cleared from behind it completely (data-clear="0"), so the
+   words never sit on the ink. */
+.home-page .hero.ink-hero { justify-content: flex-end; padding-bottom: 28px; }
+.home-page .ink-hero .hero-copy { margin-bottom: 0; }
+.home-page .ink-hero .hero-headline { margin-bottom: 10px; text-wrap: balance; }
+.home-page .ink-hero .hero-sub { margin-bottom: 20px; }
+@media (max-width: 600px) {
+  /* Pause motion keeps its corner: the copy stands clear above it */
+  .home-page .hero.ink-hero { padding-bottom: 72px; }
+}
+
 /* Arriving, the name is written on an empty page: the project waits with the
    header and the copy (below), and comes up with them. */
 html.inkintro .work-section,
