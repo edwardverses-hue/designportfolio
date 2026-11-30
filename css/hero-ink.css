@@ -22,7 +22,7 @@
    at 78 per cent and scales from its centre, so about half of this shows as
    card at first, the rest as the space it is opening into. */
 .home-page {
-  --peek-gap: 40px;      /* hero to project name */
+  --peek-gap: 112px;     /* hero to project name: with the hero's 28px foot, 140px, more than a project's own 100px from name to card, so the name reads with its card and not with the hero */
   --peek-label: 90px;    /* name, line and the space under them (style.css) */
   --peek-card: clamp(72px, 17svh, 170px);
 }
@@ -31,6 +31,12 @@
   height: calc(100vh - var(--peek-gap) - var(--peek-label) - var(--peek-card));
   height: calc(100svh - var(--peek-gap) - var(--peek-label) - var(--peek-card));
   min-height: 460px;
+}
+/* In a short laptop window 140px would push the card under the fold, so the
+   gap comes down to the project's own 100px and the hero may be shorter. */
+@media (max-height: 760px) and (min-width: 901px) {
+  .home-page { --peek-gap: 72px; }
+  .home-page .hero.ink-hero { min-height: 400px; }
 }
 @media (max-width: 900px) {
   .home-page { --peek-gap: 28px; --peek-label: 78px; }
