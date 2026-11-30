@@ -4926,16 +4926,17 @@ a.kit-duo__sheet img { display: block; width: 100%; height: auto; }
 }
 
 /* The globe can be dragged, and nothing else on the page says so. The hint
-   sits under the title and fades for good once a drag starts. #555 at 400
-   keeps it readable (APCA about Lc 80) while staying quieter than the title. */
+   is the type system's secondary text in the system grey, as the Play page's
+   "Scroll to rotate" (.gallery-hint), a bound's step (10px) under the title,
+   and fades for good once a drag starts. */
 .beyond__hint {
-  margin: 14px 0 0;
-  color: #555555;
+  margin: 10px 0 0;
   font-family: inherit;
   font-size: 14px;
-  font-weight: 400;
-  line-height: 1.4;
-  letter-spacing: 0.02em;
+  font-weight: 300;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  color: var(--grey);
   transition: opacity 0.4s ease;
 }
 .beyond__stage.has-spun .beyond__hint { opacity: 0; }
