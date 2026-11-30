@@ -4925,6 +4925,21 @@ a.kit-duo__sheet img { display: block; width: 100%; height: auto; }
   display: block;
 }
 
+/* The globe can be dragged, and nothing else on the page says so. The hint
+   sits under the title and fades for good once a drag starts. #555 at 400
+   keeps it readable (APCA about Lc 80) while staying quieter than the title. */
+.beyond__hint {
+  margin: 14px 0 0;
+  color: #555555;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  transition: opacity 0.4s ease;
+}
+.beyond__stage.has-spun .beyond__hint { opacity: 0; }
+
 .beyond__dek {
   width: min(90%, 31rem);
   margin: 10px 0 0;

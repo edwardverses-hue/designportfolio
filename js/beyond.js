@@ -377,6 +377,8 @@
       try { drag.capture.setPointerCapture(e.pointerId); } catch (err) {}
       rest(performance.now());
       stage.setAttribute('data-orbit-dragging', '');
+      // once they have spun it, the hint has done its job
+      stage.classList.add('has-spun');
     }
     var now = performance.now();
     var dt = Math.max(now - drag.lastTime, 1);
