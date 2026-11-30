@@ -75,7 +75,7 @@
     depth: 40 / 159,    // the soft step that brings the bend in from the rim
     curvature: 1,       // dome depth = curvature x the shorter side
     scale: 0.07 / 0.208,// pull, as a share of the shorter side
-    chroma: 0.4,        // red pulled 1 + 0.2c, green 1 + 0.1c, blue 1
+    chroma: 1.2,        // red pulled 1 + 0.2c, violet 1, the spectrum between (was 0.4, three copies)
     // Frost on the page before it is bent. On the header's small pills the
     // bend magnifies the page two to three times, and Chrome samples it from
     // the nearest pixel at 1x, so a sharp page came out in blocks and dashed
@@ -186,14 +186,29 @@
     map.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', url);
     f.appendChild(map);
     f.appendChild(el('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: String(AV.blur), result: 'blurred' }));
-    [[s * (1 + 0.2 * c), '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0', 'dispR'],
-     [s * (1 + 0.1 * c), '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0', 'dispG'],
-     [s, '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0', 'dispB']].forEach(function (pass) {
-      f.appendChild(el('feDisplacementMap', { in: 'blurred', in2: 'map', scale: pass[0].toFixed(3), xChannelSelector: 'R', yChannelSelector: 'G' }));
-      f.appendChild(el('feColorMatrix', { type: 'matrix', values: pass[1], result: pass[2] }));
+    // Dispersion as a spectrum rather than three copies. Their filter bent
+    // red, green and blue once each, which on a sharp page reads as an RGB
+    // split: a red outline and a blue one. Real glass spreads the colours
+    // continuously, so the page is bent SPECTRUM times, from red (pulled
+    // furthest) to violet (least), and each sample keeps a share of red,
+    // green and blue by where it sits in the spectrum. The shares of each
+    // channel add up to 1, so the colours sum back to the page wherever
+    // nothing is bent.
+    var SPECTRUM = 7, SPREAD = 0.28;
+    var ts = [], shares = [[], [], []];
+    for (var n = 0; n < SPECTRUM; n++) ts.push(1 - n / (SPECTRUM - 1));
+    [1, 0.5, 0].forEach(function (centre, ch) {
+      var w = ts.map(function (t) { return Math.exp(-(t - centre) * (t - centre) / (2 * SPREAD * SPREAD)); });
+      var sum = w.reduce(function (a, b) { return a + b; }, 0);
+      shares[ch] = w.map(function (x) { return x / sum; });
     });
-    f.appendChild(el('feComposite', { in: 'dispR', in2: 'dispG', operator: 'arithmetic', k1: '0', k2: '1', k3: '1', k4: '0', result: 'rg' }));
-    f.appendChild(el('feComposite', { in: 'rg', in2: 'dispB', operator: 'arithmetic', k1: '0', k2: '1', k3: '1', k4: '0', result: 'lensRaw' }));
+    ts.forEach(function (t, n) {
+      f.appendChild(el('feDisplacementMap', { in: 'blurred', in2: 'map', scale: (s * (1 + 0.2 * c * t)).toFixed(3), xChannelSelector: 'R', yChannelSelector: 'G' }));
+      f.appendChild(el('feColorMatrix', { type: 'matrix', result: 'sp' + n, values:
+        shares[0][n].toFixed(4) + ' 0 0 0 0  0 ' + shares[1][n].toFixed(4) + ' 0 0 0  0 0 ' + shares[2][n].toFixed(4) + ' 0 0  0 0 0 1 0' }));
+      if (n) f.appendChild(el('feComposite', { in: n === 1 ? 'sp0' : 'acc' + (n - 1), in2: 'sp' + n, operator: 'arithmetic', k1: '0', k2: '1', k3: '1', k4: '0',
+        result: n === SPECTRUM - 1 ? 'lensRaw' : 'acc' + n }));
+    });
     // Chrome's displacement takes the nearest pixel with no smoothing, so
     // where the lens stretches the page each pixel becomes a block, and the
     // colour split, rounded to whole pixels, leaves single red, green and
