@@ -18,7 +18,7 @@
   var CLICKABLE = 'a[href], button:not([disabled]), [role="button"], summary, label[for], .work';
   // The things that open a piece of work: the project cards on the home page,
   // the pieces on the Play page, and anything marked data-cursor="view".
-  var VIEW = '.project-card, .work, [data-cursor="view"]';
+  var VIEW = '.project-card:not(.is-locked), .work, [data-cursor="view"]';
 
   // The cursor in the site's liquid glass, at rest and grown, instead of the
   // white mark drawn in difference. To go back, set this to false; the glass

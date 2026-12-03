@@ -5617,3 +5617,44 @@ a.beyond__photo:focus-visible {
 /* No orphans: a paragraph's last line never holds a lone word. Class rules
    that ask for balance still win, since a class outranks a bare element. */
 p, li, figcaption { text-wrap: pretty; }
+
+/* ---------- LOCKED PREVIEW (Docket) ----------
+   A project still in progress shows its card with no link through. It keeps
+   the grey and the corners every card has, does not lift on hover, and says
+   why in one pill at the foot of the card, in the same white as the Pause
+   motion pill so it reads over the grey and the dark screens alike. */
+.project-card.is-locked { cursor: default; }
+.project-card.is-locked:hover { transform: none; }
+/* The preview is drawn at the card's own 16:9 on the card's grey, so it fills
+   the card edge to edge rather than sitting in it as a smaller box. */
+.project-card img.locked-art {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: none;
+}
+.lock-pill {
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: #000000;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #E5E5E5;
+  white-space: nowrap;
+}
+.lock-pill svg { flex: none; }
+@media (max-width: 600px) {
+  .lock-pill { bottom: 8px; font-size: 11px; padding: 4px 10px; gap: 5px; }
+  .lock-pill svg { width: 11px; height: 11px; }
+}
