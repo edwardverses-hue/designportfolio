@@ -959,6 +959,13 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* Black like the body, as the reference sets its card text. */
+/* Who said a card's quote, under it (the Docket research cards). */
+.cap-page .cap-card p.cap-card__who {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--grey);
+}
+
 .cap-card p {
   font-size: 16px;
   line-height: 1.55;

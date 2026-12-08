@@ -14,9 +14,9 @@
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/hero-ink.css" />
   <!-- Hold the first paint until the last card is in the page, so a visit to
-       #work, #work-gemini, #work-typepass or #work-sessions opens there rather
+       #work, #work-gemini, #work-typepass, #work-sessions or #work-docket opens there rather
        than at the top. -->
-  <link rel="expect" href="#work-sessions" blocking="render" />
+  <link rel="expect" href="#work-docket" blocking="render" />
   <script src="js/page-transition.js"></script>
 </head>
 <body>
@@ -111,21 +111,13 @@
       </div>
     </div>
 
-    <!-- Docket is still in progress, so its card is a locked preview: three
-         screens from the live prototype, no link through. When the case study
-         is ready, turn the div into <a href="work/docket.html"> and drop
-         is-locked and the pill. -->
     <div class="project" id="work-docket">
       <p class="project-label">Docket</p>
       <p class="project-line">Detention pay tracking for truck drivers</p>
       <div class="project-frame">
-        <div class="project-card is-locked" aria-disabled="true">
-          <img src="images/docket/preview.webp" srcset="images/docket/preview-1600.webp 1600w, images/docket/preview.webp 3200w" sizes="(max-width: 600px) 100vw, 1050px" alt="Three Docket screens: a stop being timed before detention starts, detention pay counting up at $30 an hour, and a $24.00 claim ready to send to dispatch" class="locked-art" />
-          <span class="lock-pill">
-            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="3" y="7" width="10" height="7.5" rx="2" fill="currentColor"/><path d="M5.25 7V5a2.75 2.75 0 0 1 5.5 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-            Case study coming soon
-          </span>
-        </div>
+        <a href="work/docket.html" class="project-card">
+          <img src="images/docket/Render_3_phones.png" srcset="images/docket/Render_3_phones-1100.png 1100w, images/docket/Render_3_phones-2100.png 2100w, images/docket/Render_3_phones.png 3600w" sizes="(max-width: 600px) 100vw, 1050px" alt="Three Docket screens: free time counting at a stop, detention running at $20 an hour, and Claims with $349.00 still owed" class="art-fit" style="view-transition-name: proj-docket" />
+        </a>
       </div>
     </div>
   </section>

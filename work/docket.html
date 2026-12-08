@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en" class="type-wendy space-system">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Docket — Edward Chen</title>
+  <link rel="icon" href="../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+  <script src="../js/intro.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&display=swap" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <script src="../js/page-transition.js"></script>
+</head>
+<body class="cap-page">
+
+  <!-- NAV -->
+  <nav class="nav">
+    <a href="../index.html" class="nav-logo">Edward Chen</a>
+    <div class="nav-center">
+      <a href="../index.html#work-docket" class="is-current">Work</a>
+      <a href="../play.html">Play</a>
+    </div>
+    <a href="../about.html" class="nav-right">About</a>
+  </nav>
+
+  <!-- HERO IMAGE: three screens of the shipped prototype (docket-cmu-3139, PR #108),
+       captured at 3x with the real glass: free time counting, detention running, Claims. -->
+  <section class="case-hero">
+    <div class="case-hero-image">
+      <img src="../images/docket/Render_3_phones.png" srcset="../images/docket/Render_3_phones-1100.png 1100w, ../images/docket/Render_3_phones-2100.png 2100w, ../images/docket/Render_3_phones.png 3600w" sizes="(max-width: 600px) 100vw, 1050px" alt="Three Docket screens: 46 minutes waited with detention starting at 2:12 PM, $17.00 of detention after 1 hour 51 minutes, and Claims with $349.00 still owed across three loads" class="art-fit" style="view-transition-name: proj-docket" />
+    </div>
+  </section>
+
+  <!-- TITLE + INTRO -->
+  <section class="case-intro">
+    <h1 class="case-title">Docket</h1>
+    <p class="case-description">
+      An iPhone app for company truck drivers. It times each wait at a shipper or receiver, applies the company's own detention rules, and follows every claim until it shows up on a paycheck.
+    </p>
+
+    <div class="case-meta">
+      <div class="meta-block">
+        <div class="meta-label">Timeline</div>
+        <div class="meta-value">8 weeks</div>
+      </div>
+      <div class="meta-block">
+        <div class="meta-label">Team</div>
+        <div class="meta-value">With Yulissa Lu<br/>and Luna Pang</div>
+      </div>
+      <div class="meta-block">
+        <div class="meta-label">Role</div>
+        <div class="meta-value">Product Designer</div>
+      </div>
+      <div class="meta-block">
+        <div class="meta-label">Focus</div>
+        <div class="meta-value">Mobile Design<br/>User Research<br/>Prototyping in Code</div>
+      </div>
+    </div>
+
+    <!-- Section jump links -->
+    <div class="case-toc">
+      <a href="#problem">Problem</a>
+      <a href="#research">Research</a>
+      <a href="#reframe">Reframe</a>
+      <a href="#solution">Solution</a>
+      <a href="#system">Components</a>
+      <a href="#breakdown">Design</a>
+      <a href="#changes">Testing</a>
+      <a href="#reflections">Limits</a>
+    </div>
+  </section>
+
+  <!-- PROBLEM: ATRI's 2024 detention study (via Land Line) and the team's
+       competitive analysis (P3.2 Concept Lock). -->
+  <section id="problem" class="cap-section">
+    <div class="cap-eyebrow">Problem</div>
+    <h2 class="cap-title">Drivers wait for free, and the clock isn't theirs</h2>
+    <p class="cap-body">
+      A driver paid by the mile earns nothing while the truck sits at a dock. Past the free time, many companies pay detention by the hour, but the arrival and departure times that decide it live in the carrier's own systems.
+    </p>
+
+    <div class="cap-cards">
+      <div class="cap-card">
+        <h3>$11,000 to $19,000 a year</h3>
+        <p>What an employee driver loses to detention, by ATRI's 2024 estimate.</p>
+      </div>
+      <div class="cap-card">
+        <h3>More than a third have quit over it</h3>
+        <p>That share of drivers had left a driving job over excessive or underpaid detention.</p>
+      </div>
+      <div class="cap-card">
+        <h3>The record belongs to the carrier</h3>
+        <p>Fleet systems like Motive and Samsara log the wait for the company. Drivers generally can't export it or apply their pay rules to it.</p>
+      </div>
+    </div>
+
+    <p class="case-sources">
+      Sources:
+      <a href="https://landline.media/magazine/detention-time-new-study-outlines-true-costs-consequences/" target="_blank" rel="noopener">Land Line on ATRI's Costs and Consequences of Truck Driver Detention, November 2024</a>.
+    </p>
+  </section>
+
+  <!-- RESEARCH: round 1 from the six Nov 3 recordings (quotes checked against
+       the transcripts), round 2 from the P3.5 report's two UserTesting
+       sessions on Nov 24. -->
+  <section id="research" class="cap-section">
+    <div class="cap-eyebrow">Research</div>
+    <h2 class="cap-title">Who actually waits, and what they would use</h2>
+    <p class="cap-body">
+      We stopped drivers at a truck stop on Neville Island, outside Pittsburgh. Six agreed to talk and four gave answers we could use, most in a minute or two. Each finding changed who Docket was for or how it worked.
+    </p>
+
+    <div class="cap-cards is-pair">
+      <div class="cap-card">
+        <h3>Owner-operators already send their time</h3>
+        <p>&ldquo;It goes directly to the broker.&rdquo; A broker's tracking app already logs their wait, so we built for company drivers.</p>
+        <p class="cap-card__who">P3, owner-operator</p>
+      </div>
+      <div class="cap-card">
+        <h3>Local drivers barely wait</h3>
+        <p>&ldquo;Most of these guys go from one destination to the next destination,&rdquo; an LTL driver said of the truckload drivers parked next door.</p>
+        <p class="cap-card__who">P2, company driver</p>
+      </div>
+      <div class="cap-card">
+        <h3>Every company's rules differ</h3>
+        <p>&ldquo;It really just depends on the company.&rdquo; So setup asks for the driver's own policy instead of assuming two free hours.</p>
+        <p class="cap-card__who">P1, company driver</p>
+      </div>
+      <div class="cap-card">
+        <h3>An app you have to open gets missed</h3>
+        <p>&ldquo;Sometimes it's not running all the time. You gotta open up the app,&rdquo; he said of his broker's tracking app.</p>
+        <p class="cap-card__who">P3, owner-operator</p>
+      </div>
+    </div>
+
+    <h3 class="cap-moment">Takeaway</h3>
+    <p class="cap-body">
+      Docket had to fit company drivers on long-haul and regional runs, start from their own company's rules, and keep time without being opened.
+    </p>
+
+    <p class="case-sources">
+      Sessions recorded in person on November 3, 2026. Two of the six ended the conversation within a minute.
+    </p>
+  </section>
+
+  <!-- REFRAME: the P3.2 test script framed claims as going to a broker; the
+       Concept Lock's changes moved it to company drivers checking their pay. -->
+  <section id="reframe" class="cap-section">
+    <div class="cap-eyebrow">Reframe</div>
+    <h2 class="cap-title">From proving the wait to checking the pay</h2>
+    <p class="cap-body">
+      Our first prototype sent claims to brokers, who already had owner-operators' times. Company drivers had no record of their own and no way to check their settlement.
+    </p>
+
+    <div class="reframe">
+      <p class="reframe-label">From</p>
+      <p class="reframe-text is-from">"How might drivers prove their wait to a broker?"</p>
+      <p class="reframe-label">To</p>
+      <p class="reframe-text">"How might company drivers know what each wait is owed, and see whether it was paid?"</p>
+    </div>
+  </section>
+
+  <!-- SOLUTION: the loop as a line, after the CVS and Gemini pages. The icons
+       are Docket's own SF Symbols (truck.box, clock, doc.text), from the
+       outlines the prototype draws off iPhone (src/components/sfGlyphs.ts). -->
+  <section id="solution" class="cap-section">
+    <div class="cap-eyebrow">Solution</div>
+    <h2 class="cap-title">Time the wait, apply the rules, check the pay</h2>
+    <p class="cap-body">
+      Docket keeps the driver's own record, from pulling in to the paycheck.
+    </p>
+
+    <div class="flow-plate" role="img" aria-label="Docket times the stop from when the truck pulls in, applies the company's free time and rate, then follows the claim from dispatch to the settlement.">
+      <span class="flow-big is-1"><svg class="flow-icon" viewBox="0 0 142.2 104.2" aria-hidden="true" data-sf="truck.box"><path d="M 13.3 90.6 C 8.9 90.6 5.6 89.5 3.4 87.2 C 1.1 85 0 81.7 0 77.3 L 0 13.3 C 0 8.9 1.1 5.6 3.4 3.4 C 5.6 1.1 8.9 0 13.3 0 L 85 0 C 89.3 0 92.6 1.1 94.9 3.4 C 97.1 5.7 98.2 9 98.2 13.3 L 98.2 80.8 L 90.4 85.1 L 90.4 13.4 C 90.4 11.6 89.9 10.2 89 9.3 C 88 8.3 86.6 7.9 84.8 7.9 L 13.4 7.9 C 11.6 7.9 10.2 8.3 9.2 9.3 C 8.3 10.2 7.9 11.6 7.9 13.4 L 7.9 77.2 C 7.9 79 8.3 80.4 9.2 81.3 C 10.2 82.3 11.6 82.7 13.4 82.7 L 24 82.7 L 24 90.6 L 13.3 90.6 Z M 93.9 34.8 L 93.9 27 L 111.2 27 C 113.6 27 115.7 27.3 117.4 27.9 C 119.1 28.6 120.7 29.7 122.1 31.3 L 138.7 50 C 140.1 51.6 141 53 141.5 54.4 C 141.9 55.8 142.2 57.7 142.2 60.1 L 142.2 77.3 C 142.2 81.7 141.1 85 138.8 87.2 C 136.6 89.5 133.3 90.6 128.9 90.6 L 120.9 90.6 L 120.9 82.7 L 128.8 82.7 C 130.6 82.7 132 82.3 132.9 81.3 C 133.9 80.4 134.3 79 134.3 77.2 L 134.3 60 C 134.3 59.1 134.1 58.2 133.8 57.2 C 133.5 56.3 133 55.4 132.3 54.7 L 117 37.5 C 116 36.3 115 35.6 114 35.3 C 113.1 35 112 34.8 110.7 34.8 L 93.9 34.8 Z M 107.4 60.5 C 106.1 60.5 105 60.2 104.3 59.4 C 103.5 58.7 103.2 57.7 103.2 56.4 L 103.2 39.7 L 109.2 39.7 C 109.9 39.7 110.6 39.9 111.2 40.2 C 111.8 40.6 112.4 41 112.9 41.6 L 127.5 57.9 C 127.8 58.3 128.1 58.7 128.3 59.1 C 128.5 59.5 128.7 60 128.7 60.5 L 107.4 60.5 Z M 36.2 104.2 C 33.1 104.2 30.3 103.5 27.8 102 C 25.3 100.5 23.3 98.4 21.7 95.9 C 20.2 93.4 19.5 90.6 19.5 87.5 C 19.5 84.4 20.2 81.7 21.7 79.2 C 23.3 76.6 25.3 74.6 27.8 73.1 C 30.3 71.6 33.1 70.8 36.2 70.8 C 39.3 70.8 42.1 71.6 44.6 73.1 C 47.1 74.6 49.1 76.6 50.6 79.2 C 52.1 81.7 52.9 84.4 52.9 87.5 C 52.9 90.6 52.1 93.4 50.6 95.9 C 49.1 98.4 47.1 100.5 44.6 102 C 42.1 103.5 39.3 104.2 36.2 104.2 Z M 36.2 97.6 C 38.1 97.6 39.7 97.1 41.3 96.2 C 42.8 95.3 44 94.1 44.9 92.6 C 45.8 91 46.2 89.4 46.2 87.5 C 46.2 85.6 45.8 84 44.9 82.5 C 44 80.9 42.8 79.7 41.3 78.8 C 39.7 77.9 38.1 77.4 36.2 77.4 C 34.4 77.4 32.7 77.9 31.2 78.8 C 29.6 79.7 28.4 80.9 27.5 82.5 C 26.6 84 26.1 85.6 26.1 87.5 C 26.1 89.4 26.6 91 27.5 92.6 C 28.4 94.1 29.6 95.3 31.2 96.2 C 32.7 97.1 34.4 97.6 36.2 97.6 Z M 106.6 104.2 C 103.5 104.2 100.7 103.5 98.2 102 C 95.7 100.5 93.6 98.4 92.1 95.9 C 90.6 93.4 89.9 90.6 89.9 87.5 C 89.9 84.4 90.6 81.7 92.1 79.2 C 93.6 76.6 95.7 74.6 98.2 73.1 C 100.7 71.6 103.5 70.8 106.6 70.8 C 109.7 70.8 112.4 71.6 114.9 73.1 C 117.5 74.6 119.5 76.6 121 79.2 C 122.5 81.7 123.2 84.4 123.2 87.5 C 123.2 90.6 122.5 93.4 121 95.9 C 119.5 98.4 117.5 100.5 114.9 102 C 112.4 103.5 109.7 104.2 106.6 104.2 Z M 106.6 97.6 C 108.4 97.6 110.1 97.1 111.6 96.2 C 113.2 95.3 114.4 94.1 115.2 92.6 C 116.1 91 116.6 89.4 116.6 87.5 C 116.6 85.6 116.1 84 115.2 82.5 C 114.3 80.9 113.1 79.7 111.6 78.8 C 110.1 77.9 108.4 77.4 106.6 77.4 C 104.7 77.4 103 77.9 101.5 78.8 C 100 79.7 98.8 80.9 97.9 82.5 C 97 84 96.5 85.6 96.5 87.5 C 96.5 89.4 97 91 97.9 92.6 C 98.8 94.1 100 95.3 101.5 96.2 C 103 97.1 104.7 97.6 106.6 97.6 Z M 49.2 90.6 L 49.2 82.7 L 93.8 82.7 L 93.8 90.6 L 49.2 90.6 Z" /></svg>Pull in</span>
+      <svg class="flow-arrow is-1" viewBox="0 0 80 12" aria-hidden="true"><path d="M0 6H78M72 1l6 5-6 5" /></svg>
+      <span class="flow-big is-2"><svg class="flow-icon" viewBox="0 0 99.6 99.6" aria-hidden="true" data-sf="clock"><path d="M 24.3 55.1 C 23.3 55.1 22.5 54.8 21.8 54.1 C 21.2 53.5 20.8 52.6 20.8 51.7 C 20.8 50.7 21.2 49.9 21.8 49.3 C 22.5 48.6 23.3 48.3 24.3 48.3 L 46.4 48.3 L 46.4 18.8 C 46.4 17.8 46.7 17 47.4 16.4 C 48 15.7 48.8 15.4 49.8 15.4 C 50.7 15.4 51.5 15.7 52.2 16.4 C 52.8 17 53.2 17.8 53.2 18.8 L 53.2 51.7 C 53.2 52.6 52.8 53.5 52.2 54.1 C 51.5 54.8 50.7 55.1 49.8 55.1 L 24.3 55.1 Z M 49.8 99.6 C 42.9 99.6 36.5 98.3 30.5 95.7 C 24.4 93.1 19.2 89.6 14.6 85 C 10 80.5 6.5 75.2 3.9 69.1 C 1.3 63.1 0 56.7 0 49.8 C 0 42.9 1.3 36.5 3.9 30.5 C 6.5 24.4 10 19.2 14.6 14.6 C 19.2 10 24.4 6.4 30.5 3.9 C 36.5 1.3 42.9 0 49.8 0 C 56.7 0 63.1 1.3 69.1 3.9 C 75.2 6.4 80.5 10 85 14.6 C 89.6 19.2 93.1 24.4 95.7 30.5 C 98.3 36.5 99.6 42.9 99.6 49.8 C 99.6 56.7 98.3 63.1 95.7 69.1 C 93.1 75.2 89.6 80.5 85 85 C 80.5 89.6 75.2 93.1 69.1 95.7 C 63.1 98.3 56.7 99.6 49.8 99.6 Z M 49.8 91.3 C 55.5 91.3 60.9 90.2 65.9 88.1 C 70.9 85.9 75.3 83 79.2 79.2 C 83 75.3 85.9 70.9 88.1 65.9 C 90.2 60.9 91.3 55.5 91.3 49.8 C 91.3 44.1 90.2 38.7 88.1 33.7 C 85.9 28.6 83 24.2 79.2 20.5 C 75.3 16.7 70.9 13.7 65.9 11.5 C 60.9 9.4 55.5 8.3 49.8 8.3 C 44.1 8.3 38.7 9.4 33.7 11.5 C 28.7 13.7 24.3 16.7 20.5 20.5 C 16.7 24.2 13.7 28.6 11.5 33.7 C 9.4 38.7 8.3 44.1 8.3 49.8 C 8.3 55.5 9.4 60.9 11.5 65.9 C 13.7 70.9 16.7 75.3 20.5 79.2 C 24.3 83 28.7 85.9 33.7 88.1 C 38.7 90.2 44.1 91.3 49.8 91.3 Z" /></svg>Your company's rules</span>
+      <svg class="flow-arrow is-2" viewBox="0 0 80 12" aria-hidden="true"><path d="M0 6H78M72 1l6 5-6 5" /></svg>
+      <span class="flow-big is-3"><svg class="flow-icon" viewBox="0 0 82.1 104.7" aria-hidden="true" data-sf="doc.text"><path d="M 59 58.9 C 59.9 58.9 60.6 59.2 61.1 59.8 C 61.7 60.3 62 61 62 61.9 C 62 62.7 61.7 63.4 61.1 64 C 60.6 64.6 59.9 64.9 59 64.9 L 22 64.9 C 21.1 64.9 20.4 64.6 19.8 64 C 19.2 63.4 18.9 62.7 18.9 61.9 C 18.9 61 19.2 60.3 19.8 59.8 C 20.4 59.2 21.1 58.9 22 58.9 L 59 58.9 Z M 59 75.9 C 59.9 75.9 60.6 76.2 61.1 76.8 C 61.7 77.4 62 78.1 62 79 C 62 79.8 61.7 80.5 61.1 81.1 C 60.6 81.7 59.9 81.9 59 81.9 L 22 81.9 C 21.1 81.9 20.4 81.7 19.8 81.1 C 19.2 80.5 18.9 79.8 18.9 79 C 18.9 78.1 19.2 77.4 19.8 76.8 C 20.4 76.2 21.1 75.9 22 75.9 L 59 75.9 Z M 15.1 104.7 C 10.1 104.7 6.3 103.4 3.8 100.9 C 1.3 98.3 0 94.5 0 89.4 L 0 15.3 C 0 10.3 1.3 6.4 3.8 3.9 C 6.3 1.3 10.1 0 15.1 0 L 38.3 0 C 40.2 0 41.7 0.1 43.1 0.4 C 44.5 0.6 45.8 1.1 47 1.8 C 48.1 2.4 49.3 3.4 50.6 4.6 L 77.5 32 C 78.8 33.4 79.8 34.6 80.4 35.8 C 81.1 37 81.6 38.3 81.8 39.7 C 82 41.2 82.1 43 82.1 45.1 L 82.1 89.4 C 82.1 94.5 80.9 98.3 78.3 100.8 C 75.8 103.4 72 104.7 67 104.7 L 15.1 104.7 Z M 15.5 96.8 L 66.6 96.8 C 69.1 96.8 71 96.2 72.3 94.9 C 73.6 93.6 74.3 91.7 74.3 89.3 L 74.3 45.4 L 46.4 45.4 C 43.4 45.4 41.1 44.6 39.6 43.1 C 38 41.6 37.3 39.3 37.3 36.2 L 37.3 7.9 L 15.5 7.9 C 13 7.9 11.1 8.5 9.8 9.9 C 8.5 11.2 7.9 13.1 7.9 15.5 L 7.9 89.3 C 7.9 91.7 8.5 93.6 9.8 94.9 C 11.1 96.2 13 96.8 15.5 96.8 Z M 47.3 38 L 72.8 38 L 44.6 9.4 L 44.6 35.3 C 44.6 36.3 44.8 37 45.2 37.4 C 45.6 37.8 46.3 38 47.3 38 Z" /></svg>Checked on payday</span>
+      <span class="flow-small is-1">The clock starts on its own</span>
+      <span class="flow-small is-2">Free time, rate and when it starts</span>
+      <span class="flow-small is-3">Claim sent, settlement scanned</span>
+    </div>
+  </section>
+
+  <!-- COMPONENTS: the critique after the beta (Dan Saffer, office hours Nov 24:
+       "No distinct branding; feels not high fidelity"), shown on two screens
+       of the v1 build (docket-v1.netlify.app, Nov 9) and the final. -->
+  <section id="system" class="cap-section">
+    <div class="cap-eyebrow">Components</div>
+    <h2 class="cap-title">From mid-fi to one light</h2>
+    <p class="cap-body">
+      Our professor said Docket read as mid-fidelity, with no brand of its own. I made it dark only and gave it one lime light, which marks the most important thing on each screen: detention while it runs, the total still owed, the selected tab.
+    </p>
+
+    <div class="cap-pair is-phones">
+      <figure class="phone-fig">
+          <img loading="lazy" decoding="async" src="../images/docket/v1-welcome.webp" width="1245" height="2622" alt="Docket v1 welcome screen: black text on white, Know what you’re owed for every hour at the dock, with a grey and black bar for free time and paid time" />
+          <figcaption class="proto-cap">v1, November 9</figcaption>
+        </figure>
+      <figure class="phone-fig">
+          <img loading="lazy" decoding="async" src="../images/docket/welcome.webp" width="1245" height="2622" alt="The final welcome screen: dark, with a lime glow at the bottom, Track, Check and Claim, and Your detention, timed and checked" />
+          <figcaption class="proto-cap">Final</figcaption>
+        </figure>
+    </div>
+
+    <p class="cap-body">
+      The rest is system: buttons are pills, cards are squircles, every icon is an SF Symbol, and the tab bar and controls are liquid glass. Every colour pair meets WCAG 2.2 AA; an audit found nine that didn't, and all nine were fixed.
+    </p>
+  </section>
+
+  <!-- DESIGN BREAKDOWN: one stop at Harbor Foods DC, captured from the shipped
+       prototype at 3x. -->
+  <section id="breakdown" class="cap-section">
+    <div class="cap-eyebrow">Design Breakdown</div>
+    <h2 class="cap-title">One stop, from pulling in to payday</h2>
+    <p class="cap-body">Every screen is the working prototype, at Harbor Foods DC.</p>
+    <p class="proto-open">
+      <a href="https://docket-cmu-3139.netlify.app" class="pill-button" target="_blank" rel="noopener" data-cursor="view">Open the prototype</a>
+    </p>
+
+    <div class="split-row has-title">
+      <div class="split-art is-phone">
+        <figure class="phone-fig">
+          <img loading="lazy" decoding="async" src="../images/docket/rules.webp" width="1245" height="2622" alt="FedEx Freight’s detention rules: 1 hour of free time, the clock starting at arrival or the appointment time, and $20 an hour after free time" />
+          <figcaption class="proto-cap">Copying FedEx Freight’s rules</figcaption>
+        </figure>
+      </div>
+      <div class="split-text">
+        <h3 class="cap-moment">The company's rules, once</h3>
+        <p class="cap-body">Setup copies the driver's policy: free time, the hourly rate, whether the clock starts at arrival or the appointment, and whether off-duty breaks count.</p>
+      </div>
+    </div>
+
+    <div class="split-row is-flipped has-title">
+      <div class="split-art is-phone">
+        <figure class="phone-fig">
+          <img loading="lazy" decoding="async" src="../images/docket/today-asking.webp" width="1245" height="2622" alt="A sheet over Today: Harbor Foods DC, Loading or unloading here? You’ve been parked here 30 min. If yes, your wait counts from 1:12 PM, when you pulled in. Yes, count it, or Not a stop" />
+          <figcaption class="proto-cap">Parked 30 minutes somewhere new</figcaption>
+        </figure>
+      </div>
+      <div class="split-text">
+        <h3 class="cap-moment">The clock starts when you pull in</h3>
+        <p class="cap-body">After 30 minutes parked somewhere new, Docket asks if this is a stop. Yes counts the wait from when the truck pulled in, not from the tap.</p>
+      </div>
+    </div>
+
+    <h3 class="cap-moment">Free time, then detention</h3>
+    <p class="cap-body">
+      The times card fills in through the stop. When free time runs out, the top of the screen changes from time waited to money owed.
+    </p>
+    <div class="phone-two">
+      <figure class="phone-fig">
+          <img loading="lazy" decoding="async" src="../images/docket/today-counting.webp" width="1245" height="2622" alt="Today at Harbor Foods DC: waited 46 minutes, detention starts at 2:12 PM, with arrived at gate 1:12 PM and an I checked in button" />
+          <figcaption class="proto-cap">46 minutes in, free time</figcaption>
+        </figure>
+      <figure class="phone-fig">
+          <img loading="lazy" decoding="async" src="../images/docket/today-paid.webp" width="1245" height="2622" alt="Today at Harbor Foods DC: $17.00 of detention since 2:12 PM at $20 an hour, after 1 hour 51 minutes waited" />
+          <figcaption class="proto-cap">Detention since 2:12 PM</figcaption>
+        </figure>
+    </div>
+
+    <h3 class="cap-moment">On the lock screen, so the phone stays down</h3>
+    <p class="cap-body">
+      A Live Activity shows the free time left, then the detention so far. Checking in is one tap from the lock screen.
+    </p>
+    <div class="phone-two">
+      <figure class="phone-fig">
+          <img loading="lazy" decoding="async" src="../images/docket/lock-free-time.webp" width="1245" height="2622" alt="Lock screen with a Docket Live Activity: free time left 9:00, an I checked in button, Harbor Foods DC, load 48262" />
+          <figcaption class="proto-cap">Free time left</figcaption>
+        </figure>
+      <figure class="phone-fig">
+          <img loading="lazy" decoding="async" src="../images/docket/lock-detention.webp" width="1245" height="2622" alt="Lock screen with a Docket Live Activity: detention so far $19.33, with arrived, checked in, free time ends and detention 58 minutes" />
+          <figcaption class="proto-cap">Detention so far</figcaption>
+        </figure>
+    </div>
+    <p class="case-sources">The web prototype draws the lock screen; the iPhone build uses a real Live Activity.</p>
+
+    <h3 class="cap-moment">A claim from the dock</h3>
+    <p class="cap-body">
+      When the driver leaves, Docket works out what the company owes and drafts the claim in their own texting app: the amount, the load, arrival and departure times, and the policy.
+    </p>
+    <div class="phone-two">
+      <figure class="phone-fig">
+          <img loading="lazy" decoding="async" src="../images/docket/today-sent.webp" width="1245" height="2622" alt="The stop after leaving: $16.00 of detention owed, 1 hour 48 minutes at the dock, 1 hour free, 48 minutes at $20 an hour, with Send claim to dispatch and Send later" />
+          <figcaption class="proto-cap">Leaving Harbor Foods DC</figcaption>
+        </figure>
+      <figure class="phone-fig">
+          <img loading="lazy" decoding="async" src="../images/docket/claim.webp" width="1245" height="2622" alt="A sent claim: $202.33 owed, checked on your next settlement, with its claim sheet of times and the history" />
+          <figcaption class="proto-cap">The claim sheet, after sending</figcaption>
+        </figure>
+    </div>
+
+    <h3 class="cap-moment">Claims, checked against the settlement</h3>
+    <p class="cap-body">
+      Claims holds what's still owed. On payday, a scan of the settlement finds each load by its number and marks it paid or short.
+    </p>
+    <div class="phone-two">
+      <figure class="phone-fig">
+          <img loading="lazy" decoding="async" src="../images/docket/claims.webp" width="1245" height="2622" alt="Claims: $349.00 still owed across three open claims, the oldest 5 days, with Scan settlement and the three claims waiting on pay" />
+          <figcaption class="proto-cap">Three claims waiting on pay</figcaption>
+        </figure>
+      <figure class="phone-fig">
+          <img loading="lazy" decoding="async" src="../images/docket/settlement.webp" width="1245" height="2622" alt="Check your settlement: looking for $349.00 of detention on 3 loads, with the claims listed and Scan the settlement" />
+          <figcaption class="proto-cap">Before the scan</figcaption>
+        </figure>
+    </div>
+
+    <h3 class="cap-moment">Your company next to the rest</h3>
+    <p class="cap-body">
+      Companies sets the driver's rules beside other companies' published waiting policies, each with its source, and shows what their usual wait would pay there.
+    </p>
+    <div class="phone-two">
+      <figure class="phone-fig">
+          <img loading="lazy" decoding="async" src="../images/docket/companies.webp" width="1245" height="2622" alt="Companies: your company FedEx at $20 an hour after 1 hour free, then other companies such as Sysco at $33.79 an hour, Penske at $33 and J.B. Hunt at $7.25 to $30" />
+          <figcaption class="proto-cap">Your company first</figcaption>
+        </figure>
+      <figure class="phone-fig">
+          <img loading="lazy" decoding="async" src="../images/docket/company-policy.webp" width="1245" height="2622" alt="Sysco’s policy: $13.79 an hour more than FedEx Freight, a chart of your usual 11 hour 7 minute wait paying $376 at Sysco against $202, and the source" />
+          <figcaption class="proto-cap">Sysco against FedEx Freight</figcaption>
+        </figure>
+    </div>
+  </section>
+
+  <!-- TESTING: P3.5 (Nov 24): two company drivers on UserTesting, then the
+       changes from that report and from office hours. -->
+  <section id="changes" class="cap-section">
+    <div class="cap-eyebrow">Testing</div>
+    <h2 class="cap-title">Two drivers on the working beta</h2>
+    <p class="cap-body">
+      Two company drivers on long-haul or regional runs, screened for waits past two hours, used the beta on their phones on UserTesting. Both explained Docket in their own words and found what they were owed. Both said automatic tracking was the draw: &ldquo;I don't have to manually take any notes.&rdquo;
+    </p>
+    <p class="cap-body">
+      Neither had fought for detention they weren't paid: one let it go, the other reported it and expected nothing back. The harder part was knowing what they were owed at all.
+    </p>
+
+    <h3 class="cap-moment">What changed after</h3>
+    <div class="cap-cards">
+      <div class="cap-card">
+        <h3>Account first, then rules</h3>
+        <p>One tester skipped setup and landed on Claims. Now the account, the company and its rules come before anything else.</p>
+      </div>
+      <div class="cap-card">
+        <h3>No sample data</h3>
+        <p>Every number comes from the driver's rules and the stops they time, and the settlement scan reads a real statement.</p>
+      </div>
+      <div class="cap-card">
+        <h3>A badge when a claim needs you</h3>
+        <p>The Claims tab shows a count when a claim needs sending or following up.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIMITS: what is still open. -->
+  <section id="reflections" class="cap-section">
+    <div class="cap-eyebrow">Limits</div>
+    <h2 class="cap-title">Still unproven in three places</h2>
+
+    <div class="cap-cards">
+      <div class="cap-card">
+        <h3>Six usable sessions</h3>
+        <p>Four short intercepts at a truck stop and two unmoderated tests. The second round was almost all praise, which may be politeness.</p>
+      </div>
+      <div class="cap-card">
+        <h3>When the company doesn't pay</h3>
+        <p>One tester's wait wasn't covered by her company's policy, so Docket had nothing to claim. Setup doesn't ask about that yet.</p>
+      </div>
+      <div class="cap-card">
+        <h3>The real Live Activity</h3>
+        <p>Testers used the web build. The iPhone build, with its Live Activity and background location, hasn't been tested with drivers.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BACK -->
+  <section class="case-next">
+    <a href="../index.html" class="next-link">
+      <span class="next-label">Back to Work</span>
+      <span class="next-arrow">←</span>
+    </a>
+  </section>
+
+  <footer class="footer">
+    <p>© 2026 Edward Chen</p>
+  </footer>
+
+  <script src="../js/nav.js" defer></script>
+  <script src="../js/no-orphans.js" defer></script>
+  <script src="../js/liquid-glass.js" defer></script>
+  <script src="../js/cursor.js" defer></script>
+  <script src="../js/rail.js" defer></script>
+</body>
+</html>
