@@ -208,6 +208,19 @@
     <p class="cap-body">
       The rest is system: buttons are pills, cards are squircles, every icon is an SF Symbol, and the tab bar and controls are liquid glass. Every colour pair meets WCAG 2.2 AA; an audit found nine that didn't, and all nine were fixed.
     </p>
+
+    <div class="split-row has-title">
+      <div class="split-art is-phone">
+        <figure class="phone-fig">
+          <video class="phone-film" data-film src="../images/docket/clip-tabs.mp4" poster="../images/docket/clip-tabs-poster.webp" width="800" height="1618" muted loop playsinline preload="metadata" aria-label="Recording of the prototype: the glass tab bar’s lens moves from Today to Claims to Companies and back, bending the screen under it"></video>
+          <figcaption class="proto-cap">Switching tabs</figcaption>
+        </figure>
+      </div>
+      <div class="split-text">
+        <h3 class="cap-moment">Glass that bends what's under it</h3>
+        <p class="cap-body">The tab bar and the pills are liquid glass, drawn in WebGL on the web. The selected tab's lens bends the screen as it moves, and the lime under it is the card's own light.</p>
+      </div>
+    </div>
   </section>
 
   <!-- DESIGN BREAKDOWN: one stop at Harbor Foods DC, captured from the shipped
@@ -218,6 +231,7 @@
     <p class="cap-body">Every screen is the working prototype, at Harbor Foods DC.</p>
     <p class="proto-open">
       <a href="https://docket-cmu-3139.netlify.app" class="pill-button" target="_blank" rel="noopener" data-cursor="view">Open the prototype</a>
+      <button type="button" class="motion-toggle lg-glass">Pause motion</button>
     </p>
 
     <div class="split-row has-title">
@@ -236,8 +250,8 @@
     <div class="split-row is-flipped has-title">
       <div class="split-art is-phone">
         <figure class="phone-fig">
-          <img loading="lazy" decoding="async" src="../images/docket/today-asking.webp" width="1245" height="2622" alt="A sheet over Today: Harbor Foods DC, Loading or unloading here? You’ve been parked here 30 min. If yes, your wait counts from 1:12 PM, when you pulled in. Yes, count it, or Not a stop" />
-          <figcaption class="proto-cap">Parked 30 minutes somewhere new</figcaption>
+          <video class="phone-film" data-film src="../images/docket/clip-arrive.mp4" poster="../images/docket/clip-arrive-poster.webp" width="800" height="1618" muted loop playsinline preload="metadata" aria-label="Recording of the prototype: the Loading or unloading here sheet, a tap on Yes, count it, then Change to Always Allow for location, and Today counting the wait from 1:12 PM"></video>
+          <figcaption class="proto-cap">Confirming the stop</figcaption>
         </figure>
       </div>
       <div class="split-text">
@@ -246,36 +260,31 @@
       </div>
     </div>
 
-    <h3 class="cap-moment">Free time, then detention</h3>
-    <p class="cap-body">
-      The times card fills in through the stop. When free time runs out, the top of the screen changes from time waited to money owed.
-    </p>
-    <div class="phone-two">
-      <figure class="phone-fig">
-          <img loading="lazy" decoding="async" src="../images/docket/today-counting.webp" width="1245" height="2622" alt="Today at Harbor Foods DC: waited 46 minutes, detention starts at 2:12 PM, with arrived at gate 1:12 PM and an I checked in button" />
-          <figcaption class="proto-cap">46 minutes in, free time</figcaption>
+    <div class="split-row has-title">
+      <div class="split-art is-phone">
+        <figure class="phone-fig">
+          <video class="phone-film" data-film src="../images/docket/clip-detention.mp4" poster="../images/docket/clip-detention-poster.webp" width="800" height="1618" muted loop playsinline preload="metadata" aria-label="Recording of the prototype: Today at Harbor Foods DC counts the wait to 58 minutes, then free time ends at 2:12 PM and the top changes to detention owed, counting up from $0.33 at $20 an hour"></video>
+          <figcaption class="proto-cap">Free time running out, at the prototype’s fast demo clock</figcaption>
         </figure>
-      <figure class="phone-fig">
-          <img loading="lazy" decoding="async" src="../images/docket/today-paid.webp" width="1245" height="2622" alt="Today at Harbor Foods DC: $17.00 of detention since 2:12 PM at $20 an hour, after 1 hour 51 minutes waited" />
-          <figcaption class="proto-cap">Detention since 2:12 PM</figcaption>
-        </figure>
+      </div>
+      <div class="split-text">
+        <h3 class="cap-moment">Free time, then detention</h3>
+        <p class="cap-body">The times card fills in through the stop. When free time runs out, the top of the screen changes from time waited to money owed.</p>
+      </div>
     </div>
 
-    <h3 class="cap-moment">On the lock screen, so the phone stays down</h3>
-    <p class="cap-body">
-      A Live Activity shows the free time left, then the detention so far. Checking in is one tap from the lock screen.
-    </p>
-    <div class="phone-two">
-      <figure class="phone-fig">
-          <img loading="lazy" decoding="async" src="../images/docket/lock-free-time.webp" width="1245" height="2622" alt="Lock screen with a Docket Live Activity: free time left 9:00, an I checked in button, Harbor Foods DC, load 48262" />
-          <figcaption class="proto-cap">Free time left</figcaption>
+    <div class="split-row is-flipped has-title">
+      <div class="split-art is-phone">
+        <figure class="phone-fig">
+          <video class="phone-film" data-film src="../images/docket/clip-lock.mp4" poster="../images/docket/clip-lock-poster.webp" width="800" height="1618" muted loop playsinline preload="metadata" aria-label="Recording of the prototype’s lock screen: a Live Activity with 10 minutes of free time left and I checked in, then Detention started, and detention so far counting up from $0.33"></video>
+          <figcaption class="proto-cap">The Live Activity, at the demo clock</figcaption>
         </figure>
-      <figure class="phone-fig">
-          <img loading="lazy" decoding="async" src="../images/docket/lock-detention.webp" width="1245" height="2622" alt="Lock screen with a Docket Live Activity: detention so far $19.33, with arrived, checked in, free time ends and detention 58 minutes" />
-          <figcaption class="proto-cap">Detention so far</figcaption>
-        </figure>
+      </div>
+      <div class="split-text">
+        <h3 class="cap-moment">On the lock screen, so the phone stays down</h3>
+        <p class="cap-body">A Live Activity shows the free time left, then the detention so far. Checking in is one tap from the lock screen. The web prototype draws it; the iPhone build uses a real Live Activity.</p>
+      </div>
     </div>
-    <p class="case-sources">The web prototype draws the lock screen; the iPhone build uses a real Live Activity.</p>
 
     <h3 class="cap-moment">A claim from the dock</h3>
     <p class="cap-body">
@@ -298,8 +307,8 @@
     </p>
     <div class="phone-two">
       <figure class="phone-fig">
-          <img loading="lazy" decoding="async" src="../images/docket/claims.webp" width="1245" height="2622" alt="Claims: $349.00 still owed across three open claims, the oldest 5 days, with Scan settlement and the three claims waiting on pay" />
-          <figcaption class="proto-cap">Three claims waiting on pay</figcaption>
+          <video class="phone-film" data-film src="../images/docket/clip-claim.mp4" poster="../images/docket/clip-claim-poster.webp" width="800" height="1618" muted loop playsinline preload="metadata" aria-label="Recording of the prototype: Claims with $349.00 still owed, a tap on Harbor Foods DC lights the row lime, and its claim opens with $202.33 owed"></video>
+          <figcaption class="proto-cap">Opening a claim</figcaption>
         </figure>
       <figure class="phone-fig">
           <img loading="lazy" decoding="async" src="../images/docket/settlement.webp" width="1245" height="2622" alt="Check your settlement: looking for $349.00 of detention on 3 loads, with the claims listed and Scan the settlement" />
@@ -390,5 +399,7 @@
   <script src="../js/liquid-glass.js" defer></script>
   <script src="../js/cursor.js" defer></script>
   <script src="../js/rail.js" defer></script>
+  <script src="../js/cvs-demos.js" defer></script>
+  <script src="../js/hero-video.js" defer></script>
 </body>
 </html>

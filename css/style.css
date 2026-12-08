@@ -2884,7 +2884,8 @@ mark.draft {
   border-radius: 0;
 }
 
-.phone-fig > img {
+.phone-fig > img,
+.phone-fig > video.phone-film {
   display: block;
   width: 100%;
   height: auto;
