@@ -210,18 +210,6 @@
       The rest is system: buttons are pills, cards are squircles, every icon is an SF Symbol, and the tab bar and controls are liquid glass. Every colour pair meets WCAG 2.2 AA; an audit found nine that didn't, and all nine were fixed.
     </p>
 
-    <div class="split-row has-title">
-      <div class="split-art is-phone">
-        <figure class="phone-fig">
-          <video class="phone-film" data-film src="../images/docket/clip-tabs.mp4" poster="../images/docket/clip-tabs-poster.webp" width="1200" height="2428" muted loop playsinline preload="metadata" aria-label="Recording of the prototype: the glass tab bar’s lens moves from Today to Claims to Companies and back, bending the screen under it"></video>
-          <figcaption class="proto-cap">Switching tabs</figcaption>
-        </figure>
-      </div>
-      <div class="split-text">
-        <h3 class="cap-moment">Glass that bends what's under it</h3>
-        <p class="cap-body">The tab bar and the pills are liquid glass, drawn in WebGL on the web. The selected tab's lens bends the screen as it moves, and the lime under it is the card's own light.</p>
-      </div>
-    </div>
   </section>
 
   <!-- DESIGN BREAKDOWN: one stop at Harbor Foods DC, captured from the shipped
@@ -235,24 +223,26 @@
       <button type="button" class="motion-toggle lg-glass">Pause motion</button>
     </p>
 
-    <div class="split-row has-title">
-      <div class="split-art is-phone">
-        <figure class="phone-fig">
-          <img loading="lazy" decoding="async" src="../images/docket/rules.webp" width="1245" height="2622" alt="FedEx Freight’s detention rules: 1 hour of free time, the clock starting at arrival or the appointment time, and $20 an hour after free time" />
+    <h3 class="cap-moment">An account, then the company's rules, once</h3>
+    <p class="cap-body">
+      Sign-up is a phone number and a texted code. Setup then copies the driver's policy: free time, the hourly rate, whether the clock starts at arrival or the appointment, and whether off-duty breaks count.
+    </p>
+    <div class="phone-two">
+      <figure class="phone-fig">
+          <video class="phone-film" data-film src="../images/docket/clip-signup.mp4" poster="../images/docket/clip-signup-poster.webp" width="1200" height="2428" muted loop playsinline preload="metadata" aria-label="Recording of the prototype: the welcome screen cycles Track, Check, Claim, then Create account, a phone number, the six-digit code and a first name"></video>
+          <figcaption class="proto-cap">Signing up</figcaption>
+        </figure>
+      <figure class="phone-fig">
+          <video class="phone-film" data-film src="../images/docket/clip-rules.mp4" poster="../images/docket/clip-rules-poster.webp" width="1200" height="2428" muted loop playsinline preload="metadata" aria-label="Recording of the prototype: picking FedEx Freight, setting 1 hour of free time, the clock from arrival, $20 an hour and paid breaks, saving, and allowing location"></video>
           <figcaption class="proto-cap">Copying FedEx Freight’s rules</figcaption>
         </figure>
-      </div>
-      <div class="split-text">
-        <h3 class="cap-moment">The company's rules, once</h3>
-        <p class="cap-body">Setup copies the driver's policy: free time, the hourly rate, whether the clock starts at arrival or the appointment, and whether off-duty breaks count.</p>
-      </div>
     </div>
 
     <div class="split-row is-flipped has-title">
       <div class="split-art is-phone">
         <figure class="phone-fig">
-          <video class="phone-film" data-film src="../images/docket/clip-arrive.mp4" poster="../images/docket/clip-arrive-poster.webp" width="1200" height="2428" muted loop playsinline preload="metadata" aria-label="Recording of the prototype: the Loading or unloading here sheet, a tap on Yes, count it, then Change to Always Allow for location, and Today counting the wait from 1:12 PM"></video>
-          <figcaption class="proto-cap">Confirming the stop</figcaption>
+          <video class="phone-film" data-film src="../images/docket/clip-arrive.mp4" poster="../images/docket/clip-arrive-poster.webp" width="1200" height="2428" muted loop playsinline preload="metadata" aria-label="Recording of the prototype: the Loading or unloading here sheet, a tap on Yes, count it, then Today counting the wait from 1:12 PM and a tap on I checked in"></video>
+          <figcaption class="proto-cap">Confirming the stop, then checking in</figcaption>
         </figure>
       </div>
       <div class="split-text">
@@ -264,7 +254,7 @@
     <div class="split-row has-title">
       <div class="split-art is-phone">
         <figure class="phone-fig">
-          <video class="phone-film" data-film src="../images/docket/clip-detention.mp4" poster="../images/docket/clip-detention-poster.webp" width="1200" height="2428" muted loop playsinline preload="metadata" aria-label="Recording of the prototype: Today at Harbor Foods DC counts the wait to 58 minutes, then free time ends at 2:12 PM and the top changes to detention owed, counting up from $0.33 at $20 an hour"></video>
+          <video class="phone-film" data-film src="../images/docket/clip-detention.mp4" poster="../images/docket/clip-detention-poster.webp" width="1200" height="2428" muted loop playsinline preload="metadata" aria-label="Recording of the prototype: Today at Harbor Foods DC counts the wait to 59 minutes, then free time ends at 2:12 PM and the top changes to detention owed, counting up from $0.00 at $20 an hour"></video>
           <figcaption class="proto-cap">Free time running out, at the prototype’s fast demo clock</figcaption>
         </figure>
       </div>
@@ -277,7 +267,7 @@
     <div class="split-row is-flipped has-title">
       <div class="split-art is-phone">
         <figure class="phone-fig">
-          <video class="phone-film" data-film src="../images/docket/clip-lock.mp4" poster="../images/docket/clip-lock-poster.webp" width="1200" height="2428" muted loop playsinline preload="metadata" aria-label="Recording of the prototype’s lock screen: a Live Activity with 10 minutes of free time left and I checked in, then Detention started, and detention so far counting up from $0.33"></video>
+          <video class="phone-film" data-film src="../images/docket/clip-lock.mp4" poster="../images/docket/clip-lock-poster.webp" width="1200" height="2428" muted loop playsinline preload="metadata" aria-label="Recording of the prototype’s lock screen: a Live Activity counting down the last minutes of free time with I checked in, then Detention started, and detention so far counting up from $0.00"></video>
           <figcaption class="proto-cap">The Live Activity, at the demo clock</figcaption>
         </figure>
       </div>
@@ -287,50 +277,45 @@
       </div>
     </div>
 
-    <h3 class="cap-moment">A claim from the dock</h3>
-    <p class="cap-body">
-      When the driver leaves, Docket works out what the company owes and drafts the claim in their own texting app: the amount, the load, arrival and departure times, and the policy.
-    </p>
-    <div class="phone-two">
-      <figure class="phone-fig">
-          <img loading="lazy" decoding="async" src="../images/docket/today-sent.webp" width="1245" height="2622" alt="The stop after leaving: $16.00 of detention owed, 1 hour 48 minutes at the dock, 1 hour free, 48 minutes at $20 an hour, with Send claim to dispatch and Send later" />
-          <figcaption class="proto-cap">Leaving Harbor Foods DC</figcaption>
+    <div class="split-row has-title">
+      <div class="split-art is-phone">
+        <figure class="phone-fig">
+          <video class="phone-film" data-film src="../images/docket/clip-claim.mp4" poster="../images/docket/clip-claim-poster.webp" width="1200" height="2428" muted loop playsinline preload="metadata" aria-label="Recording of the prototype: leaving Harbor Foods DC with $16.00 of detention owed, skipping the BOL, then Send claim to dispatch opens the drafted claim and a fleet manager’s number is typed in"></video>
+          <figcaption class="proto-cap">Leaving, then drafting the claim</figcaption>
         </figure>
-      <figure class="phone-fig">
-          <img loading="lazy" decoding="async" src="../images/docket/claim.webp" width="1245" height="2622" alt="A sent claim: $202.33 owed, checked on your next settlement, with its claim sheet of times and the history" />
-          <figcaption class="proto-cap">The claim sheet, after sending</figcaption>
-        </figure>
+      </div>
+      <div class="split-text">
+        <h3 class="cap-moment">A claim from the dock</h3>
+        <p class="cap-body">When the driver leaves, Docket works out what the company owes and drafts the claim: the amount, the load, arrival and departure times, and the policy. It goes out from their own texting app.</p>
+      </div>
     </div>
 
-    <h3 class="cap-moment">Claims, checked against the settlement</h3>
-    <p class="cap-body">
-      Claims holds what's still owed. On payday, a scan of the settlement finds each load by its number and marks it paid or short.
-    </p>
-    <div class="phone-two">
-      <figure class="phone-fig">
-          <video class="phone-film" data-film src="../images/docket/clip-claim.mp4" poster="../images/docket/clip-claim-poster.webp" width="1200" height="2428" muted loop playsinline preload="metadata" aria-label="Recording of the prototype: Claims with $349.00 still owed, a tap on Harbor Foods DC lights the row lime, and its claim opens with $202.33 owed"></video>
-          <figcaption class="proto-cap">Opening a claim</figcaption>
+    <div class="split-row is-flipped has-title">
+      <div class="split-art is-phone">
+        <figure class="phone-fig">
+          <video class="phone-film" data-film src="../images/docket/clip-check.mp4" poster="../images/docket/clip-check-poster.webp" width="1200" height="2428" muted loop playsinline preload="metadata" aria-label="Recording of the prototype: Claims with $202.33 still owed, Scan settlement, Type the total instead, $150.00 typed, and the answer: $52.33 short of the $202.33 claimed"></video>
+          <figcaption class="proto-cap">Checking a settlement by its total</figcaption>
         </figure>
-      <figure class="phone-fig">
-          <img loading="lazy" decoding="async" src="../images/docket/settlement.webp" width="1245" height="2622" alt="Check your settlement: looking for $349.00 of detention on 3 loads, with the claims listed and Scan the settlement" />
-          <figcaption class="proto-cap">Before the scan</figcaption>
-        </figure>
+      </div>
+      <div class="split-text">
+        <h3 class="cap-moment">Claims, checked against the settlement</h3>
+        <p class="cap-body">Claims holds what’s still owed. On payday, a scan of the settlement finds each load by its number and marks it paid or short. When it can’t be scanned, the detention total can be typed, as here.</p>
+      </div>
     </div>
 
-    <h3 class="cap-moment">Your company next to the rest</h3>
-    <p class="cap-body">
-      Companies sets the driver's rules beside other companies' published waiting policies, each with its source, and shows what their usual wait would pay there.
-    </p>
-    <div class="phone-two">
-      <figure class="phone-fig">
-          <img loading="lazy" decoding="async" src="../images/docket/companies.webp" width="1245" height="2622" alt="Companies: your company FedEx at $20 an hour after 1 hour free, then other companies such as Sysco at $33.79 an hour, Penske at $33 and J.B. Hunt at $7.25 to $30" />
-          <figcaption class="proto-cap">Your company first</figcaption>
+    <div class="split-row has-title">
+      <div class="split-art is-phone">
+        <figure class="phone-fig">
+          <video class="phone-film" data-film src="../images/docket/clip-compare.mp4" poster="../images/docket/clip-compare-poster.webp" width="1200" height="2428" muted loop playsinline preload="metadata" aria-label="Recording of the prototype: Companies with FedEx Freight at $20 an hour, sorting other companies by Guaranteed and back to Top rate, then Sysco at $13.79 an hour more, with a chart of the usual 11 hour 7 minute wait paying $376 against $202"></video>
+          <figcaption class="proto-cap">Sorting, then Sysco against FedEx Freight</figcaption>
         </figure>
-      <figure class="phone-fig">
-          <img loading="lazy" decoding="async" src="../images/docket/company-policy.webp" width="1245" height="2622" alt="Sysco’s policy: $13.79 an hour more than FedEx Freight, a chart of your usual 11 hour 7 minute wait paying $376 at Sysco against $202, and the source" />
-          <figcaption class="proto-cap">Sysco against FedEx Freight</figcaption>
-        </figure>
+      </div>
+      <div class="split-text">
+        <h3 class="cap-moment">Your company next to the rest</h3>
+        <p class="cap-body">Companies sets the driver’s rules beside other companies’ published waiting policies, each with its source, and shows what their usual wait would pay there.</p>
+      </div>
     </div>
+
   </section>
 
   <!-- TESTING: P3.5 (Nov 24): two company drivers on UserTesting, then the
