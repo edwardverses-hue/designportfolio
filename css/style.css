@@ -5854,49 +5854,46 @@ p, li, figcaption { text-wrap: pretty; }
   .dk-type li { flex-direction: column; gap: 4px; }
 }
 
-/* Docket components: crops of the prototype on the app's own canvas. */
+/* Docket components: crops of the prototype at 3x, each on a tile of its
+   own in a six-column bento, on the app's canvas. */
 .dk-comps {
   margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
+}
+.dk-tile {
+  margin: 0;
   background: #151515;
   border-radius: var(--radius);
-  padding: 48px 52px 52px;
+  padding: 22px 26px 30px;
+  display: flex;
+  flex-direction: column;
 }
-.dk-comps__group + .dk-comps__group {
-  margin-top: 44px;
-  padding-top: 40px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-}
-.dk-comps__label {
-  margin: 0 0 22px;
+.dk-tile.is-3 { grid-column: span 3; }
+.dk-tile.is-2 { grid-column: span 2; }
+.dk-tile figcaption {
   font-weight: 300;
-  font-size: 15px;
-  color: rgba(255, 255, 255, 0.68);
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.55);
+  margin-bottom: 22px;
 }
-.dk-comps__grid {
-  columns: 3;
-  column-gap: 32px;
+.dk-tile__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
 }
-.dk-comp {
-  margin: 0 0 28px;
-  break-inside: avoid;
-}
-.dk-comp img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.dk-comp figcaption {
-  margin-top: 8px;
-  font-weight: 300;
-  font-size: 13px;
-  line-height: 1.4;
-  color: rgba(255, 255, 255, 0.5);
-}
+.dk-tile__body img { display: block; height: auto; max-width: 100%; }
+.dk-tile img.is-fade { -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent); mask-image: linear-gradient(180deg, #000 80%, transparent); }
 @media (max-width: 900px) {
-  .dk-comps__grid { columns: 2; }
+  .dk-tile.is-2, .dk-tile.is-3 { grid-column: span 3; }
 }
 @media (max-width: 720px) {
-  .dk-comps { padding: 28px 22px; }
-  .dk-comps__grid { columns: 1; }
+  .dk-comps { grid-template-columns: 1fr; }
+  .dk-tile.is-2, .dk-tile.is-3 { grid-column: auto; }
+  .dk-tile { padding: 18px 18px 24px; }
 }
-.dk-comp img.is-fade { -webkit-mask-image: linear-gradient(180deg, #000 75%, transparent); mask-image: linear-gradient(180deg, #000 75%, transparent); }
+.dk-tile img.is-fade-low { -webkit-mask-image: linear-gradient(180deg, #000 93%, transparent); mask-image: linear-gradient(180deg, #000 93%, transparent); }

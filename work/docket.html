@@ -79,7 +79,7 @@
     <div class="cap-eyebrow">Problem</div>
     <h2 class="cap-title">Drivers wait for free, and the clock isn't theirs</h2>
     <p class="cap-body">
-      A driver paid by the mile earns nothing while the truck sits at a dock. Past the free time, many companies pay detention by the hour, but the arrival and departure times that decide it live in the carrier's own systems.
+      A driver paid by the mile earns nothing while the truck sits at a dock. Past the free time, many companies pay detention, but the times that decide it live in the carrier's systems.
     </p>
 
     <div class="cap-cards">
@@ -93,7 +93,7 @@
       </div>
       <div class="cap-card">
         <h3>The record belongs to the carrier</h3>
-        <p>Fleet systems like Motive and Samsara log the wait for the company. Drivers generally can't export it or apply their pay rules to it.</p>
+        <p>Fleet systems like Motive and Samsara log the wait for the company. Drivers generally can't export it.</p>
       </div>
     </div>
 
@@ -200,9 +200,9 @@
        of the v1 build (docket-v1.netlify.app, Nov 9) and the final. -->
   <section id="system" class="cap-section">
     <div class="cap-eyebrow">Components</div>
-    <h2 class="cap-title">From mid-fi to one light</h2>
+    <h2 class="cap-title">One kit, one light</h2>
     <p class="cap-body">
-      Our professor said Docket read as mid-fidelity, with no brand of its own. I made it dark only and gave it one lime light, which marks the most important thing on each screen: detention while it runs, the total still owed, the selected tab.
+      Docket is dark only, with one lime light on the most important thing on each screen: detention while it runs, the total still owed, the selected tab.
     </p>
 
     <!-- BRAND KIT: every value is the app's own, from src/theme/tokens.ts
@@ -248,71 +248,40 @@
 
     <!-- COMPONENTS: cropped at 3x from the working prototype's screens. -->
     <div class="dk-comps" id="dk-components">
-      <div class="dk-comps__group">
-        <p class="dk-comps__label">Figures and cards</p>
-        <div class="dk-comps__grid">
-          <figure class="dk-comp"><img loading="lazy" decoding="async" src="../images/docket/kit/timer.webp" width="696" height="816" style="width:64.4%" alt="The running timer: 55 minutes waited, detention starts at 2:12 PM" /><figcaption>Running timer</figcaption></figure>
-          <figure class="dk-comp"><img loading="lazy" decoding="async" src="../images/docket/kit/amount-lit.webp" width="1080" height="800" style="width:100%" alt="Still owed to you, $202.33, lit in lime, with a glass Scan settlement pill" /><figcaption>Amount card, lit, with a glass action</figcaption></figure>
-          <figure class="dk-comp"><img loading="lazy" decoding="async" src="../images/docket/kit/amount-short.webp" width="1080" height="624" style="width:100%" alt="Short on this settlement, $52.33, lit in red" /><figcaption>Amount card, short pay</figcaption></figure>
-          <figure class="dk-comp"><img loading="lazy" decoding="async" src="../images/docket/kit/amount-flat.webp" width="1080" height="536" style="width:100%" alt="Detention on this settlement, $150.00, with the shortfall in red" /><figcaption>Amount card, unlit</figcaption></figure>
-          <figure class="dk-comp"><img loading="lazy" decoding="async" src="../images/docket/kit/company-card.webp" width="1080" height="568" style="width:100%" alt="FedEx Freight, $20 an hour, 1 hour free from arrival, lit in lime" /><figcaption>Your company</figcaption></figure>
-          <figure class="dk-comp"><img loading="lazy" decoding="async" src="../images/docket/kit/compare-head.webp" width="1080" height="480" style="width:100%" alt="Sysco, plus $13.79 an hour against your $20 at FedEx Freight" /><figcaption>Comparison figure</figcaption></figure>
-        </div>
-      </div>
-      <div class="dk-comps__group">
-        <p class="dk-comps__label">Lists and records</p>
-        <div class="dk-comps__grid">
-          <figure class="dk-comp"><img loading="lazy" decoding="async" src="../images/docket/kit/timeline.webp" width="1080" height="1064" style="width:100%" alt="Your times: arrived at gate, checked in, free time ends, detention" /><figcaption>Stop timeline, with a glass Edit pill</figcaption></figure>
-          <figure class="dk-comp"><img loading="lazy" decoding="async" src="../images/docket/kit/times.webp" width="1080" height="772" style="width:100%" alt="In, out and at the dock, the phone's times beside the BOL's" /><figcaption>Your times against the BOL</figcaption></figure>
-          <figure class="dk-comp"><img loading="lazy" decoding="async" src="../images/docket/kit/row-claim.webp" width="1080" height="312" style="width:100%" alt="Harbor Foods DC, Sun Dec 6, load 48262, with an hourglass" /><figcaption>Claim row</figcaption></figure>
-          <figure class="dk-comp"><img loading="lazy" decoding="async" src="../images/docket/kit/row-short.webp" width="1080" height="320" style="width:100%" alt="Harbor Foods DC, short, paid $150.00, with a red minus" /><figcaption>Claim row, short</figcaption></figure>
-          <figure class="dk-comp"><img class="is-fade" loading="lazy" decoding="async" src="../images/docket/kit/company-rows.webp" width="1080" height="776" style="width:100%" alt="Sysco, Penske Logistics and J.B. Hunt with their logos and hourly rates" /><figcaption>Company rows</figcaption></figure>
-          <figure class="dk-comp"><img loading="lazy" decoding="async" src="../images/docket/kit/chart.webp" width="1080" height="1104" style="width:100%" alt="Your usual wait of 11 hours 7 minutes, Sysco $376 against yours $202" /><figcaption>Pay chart, with a line menu</figcaption></figure>
-        </div>
-      </div>
-      <div class="dk-comps__group">
-        <p class="dk-comps__label">Controls</p>
-        <div class="dk-comps__grid">
-          <figure class="dk-comp"><img loading="lazy" decoding="async" src="../images/docket/kit/buttons.webp" width="1080" height="432" style="width:100%" alt="Ask your fleet manager about $52.33, a hint under it, and Done" /><figcaption>Primary pill, hint and text button</figcaption></figure>
-          <figure class="dk-comp"><img loading="lazy" decoding="async" src="../images/docket/kit/field-check.webp" width="1080" height="664" style="width:100%" alt="Detention total on the settlement, a dollar field, and Check it greyed out" /><figcaption>Money field and disabled pill</figcaption></figure>
-          <figure class="dk-comp"><img loading="lazy" decoding="async" src="../images/docket/kit/search-chips.webp" width="1080" height="336" style="width:100%" alt="Search companies, with Top rate selected and Guaranteed" /><figcaption>Search and filter chips</figcaption></figure>
-          <figure class="dk-comp"><img loading="lazy" decoding="async" src="../images/docket/kit/company-tiles.webp" width="1080" height="1168" style="width:100%" alt="Swift, Schneider, J.B. Hunt, FedEx Freight, Werner and Prime" /><figcaption>Company tiles</figcaption></figure>
-          <figure class="dk-comp"><img loading="lazy" decoding="async" src="../images/docket/kit/option-rows.webp" width="1080" height="416" style="width:100%" alt="I'm an owner-operator, and I'd rather not say" /><figcaption>Option rows</figcaption></figure>
-          <figure class="dk-comp"><img loading="lazy" decoding="async" src="../images/docket/kit/choices.webp" width="1080" height="536" style="width:100%" alt="Clock starts at: Arrival selected, Appointment time" /><figcaption>Choices, one selected</figcaption></figure>
-          <figure class="dk-comp"><img loading="lazy" decoding="async" src="../images/docket/kit/money-field.webp" width="1080" height="184" style="width:100%" alt="$20 per hour" /><figcaption>Money field, filled</figcaption></figure>
-          <figure class="dk-comp"><img loading="lazy" decoding="async" src="../images/docket/kit/drum.webp" width="1080" height="856" style="width:100%" alt="A wheel picker at 1 hour 00 minutes, and Done" /><figcaption>Time picker</figcaption></figure>
-        </div>
-      </div>
-      <div class="dk-comps__group">
-        <p class="dk-comps__label">Navigation and overlays</p>
-        <div class="dk-comps__grid">
-          <figure class="dk-comp"><img loading="lazy" decoding="async" src="../images/docket/kit/tabbar.webp" width="1096" height="232" style="width:100%" alt="Today, Claims selected with a badge of 1, and Companies" /><figcaption>Glass tab bar, with a badge</figcaption></figure>
-          <figure class="dk-comp"><img loading="lazy" decoding="async" src="../images/docket/kit/live-activity.webp" width="1112" height="880" style="width:100%" alt="On the lock screen: Detention started, $0.33, the stop's four steps, and a notification to get the BOL signed" /><figcaption>Live Activity and notification, on the lock screen</figcaption></figure>
-          <figure class="dk-comp"><img class="is-fade" loading="lazy" decoding="async" src="../images/docket/kit/result-sheet.webp" width="1176" height="1120" style="width:100%" alt="Dec 8 settlement, $52.33 short on load 48262, Looks right and Fix a row" /><figcaption>Sheet: what the scan read</figcaption></figure>
-          <figure class="dk-comp"><img class="is-fade" loading="lazy" decoding="async" src="../images/docket/kit/send-sheet.webp" width="1176" height="1600" style="width:100%" alt="Send claim, a phone number, the drafted message, Text it" /><figcaption>Sheet: the claim, drafted</figcaption></figure>
-          <figure class="dk-comp"><img loading="lazy" decoding="async" src="../images/docket/kit/alert.webp" width="840" height="840" style="width:77.8%" alt="Allow Docket to use your location? It's never shared with your company." /><figcaption>System prompt, in Docket's words</figcaption></figure>
-        </div>
-      </div>
+      <figure class="dk-tile is-3"><figcaption>Amount card, lit</figcaption><div class="dk-tile__body"><img loading="lazy" decoding="async" src="../images/docket/kit/amount-lit.webp" width="1080" height="800" style="width:100%" alt="Still owed to you, $202.33, lit in lime, with a glass Scan settlement pill" /></div></figure>
+      <figure class="dk-tile is-3"><figcaption>Amount card, short pay</figcaption><div class="dk-tile__body"><img loading="lazy" decoding="async" src="../images/docket/kit/amount-short.webp" width="1080" height="624" style="width:100%" alt="Short on this settlement, $52.33, lit in red" /></div></figure>
+      <figure class="dk-tile is-3"><figcaption>Stop timeline</figcaption><div class="dk-tile__body"><img loading="lazy" decoding="async" src="../images/docket/kit/timeline.webp" width="1080" height="1064" style="width:100%" alt="Your times: arrived at gate, checked in, free time ends, detention" /></div></figure>
+      <figure class="dk-tile is-3"><figcaption>Pay chart</figcaption><div class="dk-tile__body"><img loading="lazy" decoding="async" src="../images/docket/kit/chart.webp" width="1080" height="1104" style="width:100%" alt="Your usual wait of 11 hours 7 minutes, Sysco $376 against yours $202" /></div></figure>
+      <figure class="dk-tile is-3"><figcaption>Times against the BOL</figcaption><div class="dk-tile__body"><img loading="lazy" decoding="async" src="../images/docket/kit/times.webp" width="1080" height="772" style="width:100%" alt="In, out and at the dock, the phone's times beside the BOL's" /></div></figure>
+      <figure class="dk-tile is-3"><figcaption>Rows</figcaption><div class="dk-tile__body"><img loading="lazy" decoding="async" src="../images/docket/kit/row-claim.webp" width="1080" height="312" style="width:100%" alt="Harbor Foods DC, Sun Dec 6, load 48262, with an hourglass" /><img loading="lazy" decoding="async" src="../images/docket/kit/row-short.webp" width="1080" height="320" style="width:100%" alt="Harbor Foods DC, short, paid $150.00, with a red minus" /><img class="is-fade" loading="lazy" decoding="async" src="../images/docket/kit/company-rows.webp" width="1080" height="776" style="width:100%" alt="Sysco, Penske Logistics and J.B. Hunt with their logos and hourly rates" /></div></figure>
+      <figure class="dk-tile is-2"><figcaption>Buttons</figcaption><div class="dk-tile__body"><img loading="lazy" decoding="async" src="../images/docket/kit/buttons.webp" width="1080" height="432" style="width:100%" alt="Ask your fleet manager about $52.33, a hint under it, and Done" /></div></figure>
+      <figure class="dk-tile is-2"><figcaption>Search and filters</figcaption><div class="dk-tile__body"><img loading="lazy" decoding="async" src="../images/docket/kit/search-chips.webp" width="1080" height="336" style="width:100%" alt="Search companies, with Top rate selected and Guaranteed" /><img loading="lazy" decoding="async" src="../images/docket/kit/choices.webp" width="1080" height="536" style="width:100%" alt="Clock starts at: Arrival selected, Appointment time" /></div></figure>
+      <figure class="dk-tile is-2"><figcaption>Fields</figcaption><div class="dk-tile__body"><img loading="lazy" decoding="async" src="../images/docket/kit/money-field.webp" width="1080" height="184" style="width:100%" alt="$20 per hour" /><img loading="lazy" decoding="async" src="../images/docket/kit/field-check.webp" width="1080" height="664" style="width:100%" alt="Detention total on the settlement, a dollar field, and Check it greyed out" /></div></figure>
+      <figure class="dk-tile is-3"><figcaption>Company picker</figcaption><div class="dk-tile__body"><img loading="lazy" decoding="async" src="../images/docket/kit/company-tiles.webp" width="1080" height="1168" style="width:100%" alt="Swift, Schneider, J.B. Hunt, FedEx Freight, Werner and Prime" /></div></figure>
+      <figure class="dk-tile is-3"><figcaption>Sheet</figcaption><div class="dk-tile__body"><img class="is-fade-low" loading="lazy" decoding="async" src="../images/docket/kit/send-sheet.webp" width="1176" height="1528" style="width:100%" alt="Send claim, a phone number, the drafted message, Text it" /></div></figure>
+      <figure class="dk-tile is-2"><figcaption>Tab bar</figcaption><div class="dk-tile__body"><img loading="lazy" decoding="async" src="../images/docket/kit/tabbar.webp" width="1096" height="232" style="width:100%" alt="Today, Claims selected with a badge of 1, and Companies" /></div></figure>
+      <figure class="dk-tile is-2"><figcaption>Live Activity and notification</figcaption><div class="dk-tile__body"><img loading="lazy" decoding="async" src="../images/docket/kit/live-activity.webp" width="1103" height="563" style="width:100%" alt="On the lock screen: Detention started, $0.33, the stop's four steps, and a notification to get the BOL signed" /><img loading="lazy" decoding="async" src="../images/docket/kit/notification.webp" width="1101" height="242" style="width:100%" alt="A notification: Detention started. Get your BOL signed with in and out times before you leave." /></div></figure>
+      <figure class="dk-tile is-2"><figcaption>System prompt</figcaption><div class="dk-tile__body"><img loading="lazy" decoding="async" src="../images/docket/kit/alert.webp" width="807" height="810" style="width:74.7%" alt="Allow Docket to use your location? It's never shared with your company." /></div></figure>
     </div>
     <p class="dk-kit__cap">Components, cropped from the working prototype at 3x</p>
 
-    <p class="kc-kept"><span class="kc-kept__label">Rules</span>Buttons are pills, cards are squircles, every icon is an SF Symbol, and the tab bar and controls are liquid glass. Every colour pair meets WCAG 2.2 AA; an audit found nine that didn't, and all nine were fixed.</p>
+    <p class="kc-kept"><span class="kc-kept__label">Rules</span>Buttons are pills, cards are squircles, icons are SF Symbols, and the tab bar and controls are liquid glass. Every colour pair passes WCAG 2.2 AA.</p>
   </section>
 
   <!-- DESIGN BREAKDOWN: one stop at Harbor Foods DC, captured from the shipped
        prototype at 3x. -->
   <section id="breakdown" class="cap-section">
     <div class="cap-eyebrow">Design Breakdown</div>
-    <h2 class="cap-title">One stop, from pulling in to payday</h2>
-    <p class="cap-body">Every screen is the working prototype, at Harbor Foods DC. The BOL and settlement are samples made for the demo, read by the app’s real reader.</p>
+    <h2 class="cap-title">Eight moments, from sign-up to payday</h2>
+    <p class="cap-body">Each phone is the working prototype, looping one step of a stop at Harbor Foods DC. The BOL and settlement are samples, read by the app’s real reader.</p>
     <p class="proto-open">
       <a href="https://docket-cmu-3139.netlify.app" class="pill-button" target="_blank" rel="noopener" data-cursor="view">Open the prototype</a>
       <button type="button" class="motion-toggle lg-glass">Pause motion</button>
     </p>
 
-    <h3 class="cap-moment">An account, then the company's rules, once</h3>
+    <h3 class="cap-moment">Setting up, once</h3>
     <p class="cap-body">
-      Sign-up is a phone number and a texted code. Setup then copies the driver's policy: free time, the hourly rate, whether the clock starts at arrival or the appointment, and whether off-duty breaks count.
+      A phone number, a texted code, then the company's rules: free time, the rate, when the clock starts, and whether breaks count.
     </p>
     <div class="phone-two">
       <figure class="phone-fig">
@@ -334,7 +303,7 @@
       </div>
       <div class="split-text">
         <h3 class="cap-moment">The clock starts when you pull in</h3>
-        <p class="cap-body">After 30 minutes parked somewhere new, Docket asks if this is a stop. Yes counts the wait from when the truck pulled in, not from the tap.</p>
+        <p class="cap-body">After 30 minutes parked somewhere new, Docket asks if this is a stop. Yes counts from when the truck pulled in.</p>
       </div>
     </div>
 
@@ -347,7 +316,7 @@
       </div>
       <div class="split-text">
         <h3 class="cap-moment">Free time, then detention</h3>
-        <p class="cap-body">The times card fills in through the stop. When free time runs out, the top of the screen changes from time waited to money owed.</p>
+        <p class="cap-body">When free time runs out, the top of the screen turns from time waited to money owed.</p>
       </div>
     </div>
 
@@ -359,8 +328,8 @@
         </figure>
       </div>
       <div class="split-text">
-        <h3 class="cap-moment">On the lock screen, so the phone stays down</h3>
-        <p class="cap-body">A Live Activity shows the free time left, then the detention so far. Checking in is one tap from the lock screen. The web prototype draws it; the iPhone build uses a real Live Activity.</p>
+        <h3 class="cap-moment">On the lock screen</h3>
+        <p class="cap-body">A Live Activity shows free time left, then detention so far, so the phone stays down. Checking in is one tap.</p>
       </div>
     </div>
 
@@ -373,7 +342,7 @@
       </div>
       <div class="split-text">
         <h3 class="cap-moment">The BOL, read from a photo</h3>
-        <p class="cap-body">After leaving, Docket asks for the signed bill of lading. A photo of it is read for the facility’s in and out times, which sit beside the phone’s own.</p>
+        <p class="cap-body">A photo of the signed bill of lading is read for the facility’s in and out times, which sit beside the phone’s own.</p>
       </div>
     </div>
 
@@ -386,7 +355,7 @@
       </div>
       <div class="split-text">
         <h3 class="cap-moment">A claim from the dock</h3>
-        <p class="cap-body">Docket works out what the company owes and drafts the claim: the amount, the load, arrival and departure times, and the policy. It goes out from the driver’s own texting app.</p>
+        <p class="cap-body">Docket drafts the claim with the amount, the load, the times and the policy, and sends it from the driver’s own texting app.</p>
       </div>
     </div>
 
@@ -398,8 +367,8 @@
         </figure>
       </div>
       <div class="split-text">
-        <h3 class="cap-moment">Claims, checked against the settlement</h3>
-        <p class="cap-body">Claims holds what’s still owed. On payday, a photo of the settlement is read, each load is found by its number, and the claim is marked paid or short.</p>
+        <h3 class="cap-moment">Checked against the settlement</h3>
+        <p class="cap-body">On payday, a photo of the settlement is read, each load is matched by its number, and the claim is marked paid or short.</p>
       </div>
     </div>
 
@@ -412,7 +381,7 @@
       </div>
       <div class="split-text">
         <h3 class="cap-moment">Your company next to the rest</h3>
-        <p class="cap-body">Companies sets the driver’s rules beside other companies’ published waiting policies, each with its source, and shows what their usual wait would pay there.</p>
+        <p class="cap-body">Other companies’ published waiting policies, each with its source, and what the driver’s usual wait would pay there.</p>
       </div>
     </div>
 
@@ -424,15 +393,15 @@
     <div class="cap-eyebrow">Testing</div>
     <h2 class="cap-title">Nine drivers on UserTesting</h2>
     <p class="cap-body">
-      After the truck stop, we tested online. Nine company drivers on long-haul or regional runs, screened for waits past two hours, used Docket on their phones on UserTesting.com, thinking out loud with no one guiding them.
+      Company drivers on long-haul or regional runs, screened for waits past two hours, used Docket on their phones with no one guiding them.
     </p>
 
     <div class="finding">
       <figure class="chart" data-chart="testers" aria-label="Drivers we heard from: 6 in person at the truck stop, 9 on UserTesting.com."></figure>
       <div class="finding__text">
         <h3 class="cap-moment">Automatic tracking was the draw</h3>
-        <p class="cap-body">&ldquo;I don't have to manually take any notes.&rdquo; Drivers explained Docket back in their own words and read a scanned settlement to find what they were owed.</p>
-        <p class="cap-body">The drivers who'd gone unpaid hadn't fought it. One let it go, another reported it and expected nothing back. The harder part was knowing what they were owed at all.</p>
+        <p class="cap-body">&ldquo;I don't have to manually take any notes.&rdquo; Drivers explained Docket in their own words and found what they were owed.</p>
+        <p class="cap-body">Drivers who'd gone unpaid hadn't fought it. The hard part was knowing what they were owed.</p>
         <p class="finding__cap">Drivers we heard from, in person on November 3 and on UserTesting.com in November 2026.</p>
       </div>
     </div>
@@ -441,15 +410,15 @@
     <div class="cap-cards">
       <div class="cap-card">
         <h3>Account first, then rules</h3>
-        <p>One tester skipped setup and landed on Claims. Now the account, the company and its rules come before anything else.</p>
+        <p>One tester skipped setup. Now the account and the company's rules come first.</p>
       </div>
       <div class="cap-card">
         <h3>No sample data</h3>
-        <p>Every number comes from the driver's rules and the stops they time, and the settlement scan reads a real statement.</p>
+        <p>Every number comes from the driver's own rules and stops.</p>
       </div>
       <div class="cap-card">
         <h3>A badge when a claim needs you</h3>
-        <p>The Claims tab shows a count when a claim needs sending or following up.</p>
+        <p>Claims shows a count when one needs sending.</p>
       </div>
     </div>
   </section>
@@ -462,15 +431,15 @@
     <div class="cap-cards">
       <div class="cap-card">
         <h3>Short, unguided sessions</h3>
-        <p>Drivers at the truck stop had a minute or two, and UserTesting has no one to ask follow-ups. Most of the praise may be politeness.</p>
+        <p>Truck stop talks lasted a minute or two, and UserTesting allows no follow-ups. Some praise may be politeness.</p>
       </div>
       <div class="cap-card">
         <h3>When the company doesn't pay</h3>
-        <p>One tester's wait wasn't covered by her company's policy, so Docket had nothing to claim. Setup doesn't ask about that yet.</p>
+        <p>One tester's wait wasn't covered by her company's policy, so there was nothing to claim.</p>
       </div>
       <div class="cap-card">
         <h3>The real Live Activity</h3>
-        <p>Testers used the web build. The iPhone build, with its Live Activity and background location, hasn't been tested with drivers.</p>
+        <p>Testers used the web build. The iPhone build, with background location, hasn't met drivers yet.</p>
       </div>
     </div>
   </section>
