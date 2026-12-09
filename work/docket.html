@@ -205,67 +205,26 @@
       Docket is dark only, with one lime light on the most important thing on each screen: detention while it runs, the total still owed, the selected tab.
     </p>
 
-    <!-- BRAND KIT: every value is the app's own, from src/theme/tokens.ts
-         and src/components/Logo.tsx in the Docket repo; the type is set in
-         the app's font, Google Sans Flex (OFL, fonts/docket). -->
-    <div class="dk-kit">
-      <div class="dk-kit__row is-logo">
-        <div class="dk-icon" role="img" aria-label="The Docket app icon: a lime hourglass on a dark tile">
-          <svg viewBox="0 0 124 240" aria-hidden="true"><path d="M22.3256 82.1687C10.9695 68.0681 5.29137 61.0178 3.07737 55.6687C-6.07801 33.5492 5.97092 8.37469 28.9408 1.63083C34.4955 0 43.548 0 61.6529 0C79.7578 0 88.8103 0 94.365 1.63083C117.335 8.37469 129.384 33.5492 120.228 55.6687C118.014 61.0178 112.336 68.0681 100.98 82.1687L89.6359 96.2544C83.8381 103.453 80.9392 107.053 79.4834 110.92C77.2799 116.773 77.2799 123.227 79.4834 129.08C80.9392 132.947 83.8381 136.547 89.6359 143.746L100.98 157.831C112.336 171.932 118.014 178.982 120.228 184.331C129.384 206.451 117.335 231.625 94.365 238.369C88.8103 240 79.7578 240 61.6529 240C43.548 240 34.4955 240 28.9408 238.369C5.97092 231.625 -6.07801 206.451 3.07737 184.331C5.29137 178.982 10.9695 171.932 22.3256 157.831L33.6698 143.746C39.4677 136.547 42.3666 132.947 43.8224 129.08C46.0259 123.227 46.0259 116.773 43.8224 110.92C42.3666 107.053 39.4677 103.453 33.6699 96.2544L22.3256 82.1687Z" /></svg>
-        </div>
-        <div class="dk-lockup" role="img" aria-label="The Docket wordmark: the hourglass and the word Docket">
-          <svg viewBox="0 0 124 240" aria-hidden="true"><path d="M22.3256 82.1687C10.9695 68.0681 5.29137 61.0178 3.07737 55.6687C-6.07801 33.5492 5.97092 8.37469 28.9408 1.63083C34.4955 0 43.548 0 61.6529 0C79.7578 0 88.8103 0 94.365 1.63083C117.335 8.37469 129.384 33.5492 120.228 55.6687C118.014 61.0178 112.336 68.0681 100.98 82.1687L89.6359 96.2544C83.8381 103.453 80.9392 107.053 79.4834 110.92C77.2799 116.773 77.2799 123.227 79.4834 129.08C80.9392 132.947 83.8381 136.547 89.6359 143.746L100.98 157.831C112.336 171.932 118.014 178.982 120.228 184.331C129.384 206.451 117.335 231.625 94.365 238.369C88.8103 240 79.7578 240 61.6529 240C43.548 240 34.4955 240 28.9408 238.369C5.97092 231.625 -6.07801 206.451 3.07737 184.331C5.29137 178.982 10.9695 171.932 22.3256 157.831L33.6698 143.746C39.4677 136.547 42.3666 132.947 43.8224 129.08C46.0259 123.227 46.0259 116.773 43.8224 110.92C42.3666 107.053 39.4677 103.453 33.6699 96.2544L22.3256 82.1687Z" /></svg><span>Docket</span>
-        </div>
-        <p class="dk-kit__note">An hourglass, for time spent waiting. One solid shape with rounded corners, in the only colour Docket lights up.</p>
-      </div>
-
-      <div class="dk-kit__row">
-        <p class="dk-kit__label">Colour</p>
-        <ul class="dk-swatches">
-          <li><span class="dk-sw" style="background:#151515"></span><b>Canvas</b><i>#151515</i></li>
-          <li><span class="dk-sw" style="background:#262626"></span><b>Surface</b><i>#262626</i></li>
-          <li><span class="dk-sw" style="background:#2C2C2A"></span><b>Card</b><i>#2C2C2A</i></li>
-          <li><span class="dk-sw" style="background:#FFFFFF"></span><b>Ink</b><i>#FFFFFF</i></li>
-          <li><span class="dk-sw" style="background:rgba(255,255,255,0.68)"></span><b>Secondary</b><i>White 68%</i></li>
-          <li><span class="dk-sw is-lime" style="background:#D4F54C"></span><b>Lime</b><i>#D4F54C</i></li>
-          <li><span class="dk-sw" style="background:#FF6B5E"></span><b>Short pay</b><i>#FF6B5E</i></li>
-        </ul>
-      </div>
-
-      <div class="dk-kit__row">
-        <p class="dk-kit__label">Type <span>Google Sans Flex</span></p>
-        <ul class="dk-type">
-          <li><span class="dk-t is-timer">30<small>m</small></span><i>Timer · Medium 84</i></li>
-          <li><span class="dk-t is-h1">$202.33</span><i>Figure · Medium 48</i></li>
-          <li><span class="dk-t is-h2">Harbor Foods DC</span><i>Title · Medium 24</i></li>
-          <li><span class="dk-t is-strong">Checked in</span><i>Body strong · SemiBold 17</i></li>
-          <li><span class="dk-t is-body">Tap when you check in at the window</span><i>Body · Regular 16</i></li>
-          <li><span class="dk-t is-small">1 hour free after arrival</span><i>Small · Regular 14</i></li>
-        </ul>
-      </div>
+    <!-- Type and colour side by side, components under them on one board,
+         as the Gemini case study sets its kit. Every value is the app's own
+         (src/theme/tokens.ts); the board is crops of the working prototype at
+         3x, on the app's canvas colour. -->
+    <div class="kit-duo">
+      <h3 class="kit-duo__label is-type">Typography</h3>
+      <h3 class="kit-duo__label is-colour">Colour</h3>
+      <p class="kit-duo__text is-type">One family, Google Sans Flex, with tight tracking on the figures so money reads first.</p>
+      <p class="kit-duo__text is-colour">Dark surfaces, white ink, and one lime light. Red only when pay comes up short.</p>
+      <a class="kit-duo__sheet is-type" href="../images/docket/kit/typography.png" data-viewer data-cursor="view"><img loading="lazy" decoding="async" src="../images/docket/kit/typography.png" width="1912" height="1320" alt="Typography sheet: Google Sans Flex in Regular, Medium and SemiBold, with the scale of figures, text and labels and each style's weight and size" /></a>
+      <a class="kit-duo__sheet is-colour" href="../images/docket/kit/colors.png" data-viewer data-cursor="view"><img loading="lazy" decoding="async" src="../images/docket/kit/colors.png" width="1138" height="1320" alt="Colour sheet: lime, canvas and ink, three dark surfaces, the lime glow, short-pay red and secondary grey" /></a>
     </div>
-    <p class="dk-kit__cap">Brand kit, from the app's own tokens</p>
 
-    <!-- COMPONENTS: cropped at 3x from the working prototype's screens. -->
-    <div class="dk-comps" id="dk-components">
-      <figure class="dk-tile is-3"><figcaption>Amount card, lit</figcaption><div class="dk-tile__body"><img loading="lazy" decoding="async" src="../images/docket/kit/amount-lit.webp" width="1080" height="800" style="width:100%" alt="Still owed to you, $202.33, lit in lime, with a glass Scan settlement pill" /></div></figure>
-      <figure class="dk-tile is-3"><figcaption>Amount card, short pay</figcaption><div class="dk-tile__body"><img loading="lazy" decoding="async" src="../images/docket/kit/amount-short.webp" width="1080" height="624" style="width:100%" alt="Short on this settlement, $52.33, lit in red" /></div></figure>
-      <figure class="dk-tile is-3"><figcaption>Stop timeline</figcaption><div class="dk-tile__body"><img loading="lazy" decoding="async" src="../images/docket/kit/timeline.webp" width="1080" height="1064" style="width:100%" alt="Your times: arrived at gate, checked in, free time ends, detention" /></div></figure>
-      <figure class="dk-tile is-3"><figcaption>Pay chart</figcaption><div class="dk-tile__body"><img loading="lazy" decoding="async" src="../images/docket/kit/chart.webp" width="1080" height="1104" style="width:100%" alt="Your usual wait of 11 hours 7 minutes, Sysco $376 against yours $202" /></div></figure>
-      <figure class="dk-tile is-3"><figcaption>Times against the BOL</figcaption><div class="dk-tile__body"><img loading="lazy" decoding="async" src="../images/docket/kit/times.webp" width="1080" height="772" style="width:100%" alt="In, out and at the dock, the phone's times beside the BOL's" /></div></figure>
-      <figure class="dk-tile is-3"><figcaption>Rows</figcaption><div class="dk-tile__body"><img loading="lazy" decoding="async" src="../images/docket/kit/row-claim.webp" width="1080" height="312" style="width:100%" alt="Harbor Foods DC, Sun Dec 6, load 48262, with an hourglass" /><img loading="lazy" decoding="async" src="../images/docket/kit/row-short.webp" width="1080" height="320" style="width:100%" alt="Harbor Foods DC, short, paid $150.00, with a red minus" /><img class="is-fade" loading="lazy" decoding="async" src="../images/docket/kit/company-rows.webp" width="1080" height="776" style="width:100%" alt="Sysco, Penske Logistics and J.B. Hunt with their logos and hourly rates" /></div></figure>
-      <figure class="dk-tile is-2"><figcaption>Buttons</figcaption><div class="dk-tile__body"><img loading="lazy" decoding="async" src="../images/docket/kit/buttons.webp" width="1080" height="432" style="width:100%" alt="Ask your fleet manager about $52.33, a hint under it, and Done" /></div></figure>
-      <figure class="dk-tile is-2"><figcaption>Search and filters</figcaption><div class="dk-tile__body"><img loading="lazy" decoding="async" src="../images/docket/kit/search-chips.webp" width="1080" height="336" style="width:100%" alt="Search companies, with Top rate selected and Guaranteed" /><img loading="lazy" decoding="async" src="../images/docket/kit/choices.webp" width="1080" height="536" style="width:100%" alt="Clock starts at: Arrival selected, Appointment time" /></div></figure>
-      <figure class="dk-tile is-2"><figcaption>Fields</figcaption><div class="dk-tile__body"><img loading="lazy" decoding="async" src="../images/docket/kit/money-field.webp" width="1080" height="184" style="width:100%" alt="$20 per hour" /><img loading="lazy" decoding="async" src="../images/docket/kit/field-check.webp" width="1080" height="664" style="width:100%" alt="Detention total on the settlement, a dollar field, and Check it greyed out" /></div></figure>
-      <figure class="dk-tile is-3"><figcaption>Company picker</figcaption><div class="dk-tile__body"><img loading="lazy" decoding="async" src="../images/docket/kit/company-tiles.webp" width="1080" height="1168" style="width:100%" alt="Swift, Schneider, J.B. Hunt, FedEx Freight, Werner and Prime" /></div></figure>
-      <figure class="dk-tile is-3"><figcaption>Sheet</figcaption><div class="dk-tile__body"><img class="is-fade-low" loading="lazy" decoding="async" src="../images/docket/kit/send-sheet.webp" width="1176" height="1528" style="width:100%" alt="Send claim, a phone number, the drafted message, Text it" /></div></figure>
-      <figure class="dk-tile is-2"><figcaption>Tab bar</figcaption><div class="dk-tile__body"><img loading="lazy" decoding="async" src="../images/docket/kit/tabbar.webp" width="1096" height="232" style="width:100%" alt="Today, Claims selected with a badge of 1, and Companies" /></div></figure>
-      <figure class="dk-tile is-2"><figcaption>Live Activity and notification</figcaption><div class="dk-tile__body"><img loading="lazy" decoding="async" src="../images/docket/kit/live-activity.webp" width="1103" height="563" style="width:100%" alt="On the lock screen: Detention started, $0.33, the stop's four steps, and a notification to get the BOL signed" /><img loading="lazy" decoding="async" src="../images/docket/kit/notification.webp" width="1101" height="242" style="width:100%" alt="A notification: Detention started. Get your BOL signed with in and out times before you leave." /></div></figure>
-      <figure class="dk-tile is-2"><figcaption>System prompt</figcaption><div class="dk-tile__body"><img loading="lazy" decoding="async" src="../images/docket/kit/alert.webp" width="807" height="810" style="width:74.7%" alt="Allow Docket to use your location? It's never shared with your company." /></div></figure>
+    <h3 class="kit-duo__label kit-duo-components">Components</h3>
+    <p class="cap-body">
+      Buttons are pills, cards are squircles, icons are SF Symbols, and the tab bar and controls are liquid glass. Every colour pair passes WCAG 2.2 AA.
+    </p>
+    <div class="kit-board is-canvas">
+      <a href="../images/docket/kit/canvas.webp" data-viewer data-cursor="view"><img loading="lazy" decoding="async" src="../images/docket/kit/canvas.webp" width="4560" height="2854" alt="Every Docket component on one board: the stop timeline, amount cards lit in lime and for short pay, the pay chart, claim and company rows, search and filters, choices, company tiles, fields, buttons, the send claim sheet, the glass tab bar, the Live Activity and notification, and the location prompt" /></a>
     </div>
-    <p class="dk-kit__cap">Components, cropped from the working prototype at 3x</p>
-
-    <p class="kc-kept"><span class="kc-kept__label">Rules</span>Buttons are pills, cards are squircles, icons are SF Symbols, and the tab bar and controls are liquid glass. Every colour pair passes WCAG 2.2 AA.</p>
   </section>
 
   <!-- DESIGN BREAKDOWN: one stop at Harbor Foods DC, captured from the shipped
