@@ -131,6 +131,18 @@
     tick: function (v) { return v ? v.toFixed(1) : '0'; }
   };
 
+  /* Docket. The six drivers stopped at the Neville Island truck stop on
+     November 3, 2026, by how they were paid, from the Concept Lock's
+     participant table (P1 to P6). Docket is for the one paid by the mile. */
+  var PAY = {
+    bands: [['Company,', 'by the hour'], ['Company,', 'by the mile'], ['Owner-', 'operator']],
+    values: [4, 1, 1],
+    focus: [1],
+    max: 6,
+    ticks: [0, 3, 6],
+    fmt: function (v) { return String(Math.round(v)); }
+  };
+
   /* ---------- helpers ---------- */
   var uid = 0;
   function el(name, attrs, parent) {
@@ -450,7 +462,7 @@
   /* ---------- wiring ---------- */
   var builders = {
     share: bars(SHARE), substantiation: bars(SUBST), forfeit: gauge(FORFEIT),
-    boundary: bars(BOUNDARY), presence: bars(PRESENCE), observed: bars(OBSERVED)
+    boundary: bars(BOUNDARY), presence: bars(PRESENCE), observed: bars(OBSERVED), pay: bars(PAY)
   };
   var charts = [].slice.call(document.querySelectorAll('.chart[data-chart]')).map(function (fig) {
     var build = builders[fig.getAttribute('data-chart')];
