@@ -143,6 +143,17 @@
     fmt: function (v) { return String(Math.round(v)); }
   };
 
+  /* Docket. Every driver the team heard from: six in person at the truck
+     stop, nine on UserTesting.com. */
+  var TESTERS = {
+    bands: [['In person'], ['UserTesting']],
+    values: [6, 9],
+    focus: [1],
+    max: 10,
+    ticks: [0, 5, 10],
+    fmt: function (v) { return String(Math.round(v)); }
+  };
+
   /* ---------- helpers ---------- */
   var uid = 0;
   function el(name, attrs, parent) {
@@ -462,7 +473,7 @@
   /* ---------- wiring ---------- */
   var builders = {
     share: bars(SHARE), substantiation: bars(SUBST), forfeit: gauge(FORFEIT),
-    boundary: bars(BOUNDARY), presence: bars(PRESENCE), observed: bars(OBSERVED), pay: bars(PAY)
+    boundary: bars(BOUNDARY), presence: bars(PRESENCE), observed: bars(OBSERVED), pay: bars(PAY), testers: bars(TESTERS)
   };
   var charts = [].slice.call(document.querySelectorAll('.chart[data-chart]')).map(function (fig) {
     var build = builders[fig.getAttribute('data-chart')];
