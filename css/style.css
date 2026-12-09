@@ -5774,3 +5774,129 @@ p, li, figcaption { text-wrap: pretty; }
   .rs-vis { grid-template-columns: 1fr; }
   .rs-row { grid-template-columns: 1fr; gap: 6px; }
 }
+
+/* ---------- DOCKET BRAND KIT ----------
+   A dark plate in the app's own canvas, so the colours and the lime read as
+   they do on the phone. Type is the app's font. */
+@font-face { font-family: "Google Sans Flex"; src: url("../fonts/docket/GoogleSansFlex-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Google Sans Flex"; src: url("../fonts/docket/GoogleSansFlex-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Google Sans Flex"; src: url("../fonts/docket/GoogleSansFlex-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+.dk-kit {
+  margin-top: var(--s-visual, 40px);
+  background: #151515;
+  border-radius: var(--radius);
+  padding: 48px 52px;
+  color: #FFFFFF;
+  font-family: "Google Sans Flex", Inter, sans-serif;
+}
+.dk-kit__row + .dk-kit__row {
+  margin-top: 44px;
+  padding-top: 40px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.dk-kit__row.is-logo { display: flex; align-items: center; gap: 40px; }
+.dk-icon {
+  width: 120px; height: 120px; flex: none;
+  border-radius: 27px;
+  background: #151515;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  display: grid; place-items: center;
+}
+.dk-icon svg { height: 70px; fill: #D4F54C; }
+.dk-lockup { display: flex; align-items: center; gap: 14px; flex: none; }
+.dk-lockup svg { height: 44px; fill: #D4F54C; }
+.dk-lockup span { font-weight: 600; font-size: 40px; letter-spacing: -0.01em; }
+.dk-kit__note,
+.dk-kit__label {
+  font-family: Inter, sans-serif;
+  font-weight: 300;
+  font-size: 15px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.68);
+  margin: 0;
+}
+.dk-kit__note { max-width: 300px; margin-left: auto; }
+.dk-kit__label { margin-bottom: 22px; }
+.dk-kit__label span { margin-left: 10px; color: rgba(255, 255, 255, 0.45); }
+.dk-swatches {
+  list-style: none; padding: 0; margin: 0;
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 16px;
+}
+.dk-swatches li { display: flex; flex-direction: column; gap: 3px; font-size: 14px; }
+.dk-swatches b { font-weight: 500; margin-top: 10px; }
+.dk-swatches i { font-style: normal; color: rgba(255, 255, 255, 0.55); font-size: 13px; }
+.dk-sw {
+  display: block; aspect-ratio: 1; border-radius: 20px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+.dk-sw.is-lime { box-shadow: 0 0 28px rgba(212, 245, 76, 0.45); }
+.dk-type { list-style: none; padding: 0; margin: 0; display: grid; gap: 18px; }
+.dk-type li { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
+.dk-type i { font-style: normal; font-family: Inter, sans-serif; font-weight: 300; font-size: 13px; color: rgba(255, 255, 255, 0.5); white-space: nowrap; }
+.dk-t.is-timer { font-weight: 500; font-size: 84px; line-height: 0.92; letter-spacing: -0.045em; }
+.dk-t.is-timer small { font-size: 0.4em; letter-spacing: 0; margin-left: 2px; }
+.dk-t.is-h1 { font-weight: 500; font-size: 48px; line-height: 1; letter-spacing: -0.03em; }
+.dk-t.is-h2 { font-weight: 500; font-size: 24px; letter-spacing: -0.018em; }
+.dk-t.is-strong { font-weight: 600; font-size: 17px; letter-spacing: -0.005em; }
+.dk-t.is-body { font-size: 16px; }
+.dk-t.is-small { font-size: 14px; color: rgba(255, 255, 255, 0.68); }
+.cap-page .dk-kit__cap {
+  margin: 12px 0 0;
+  font-size: 15px;
+  color: var(--grey);
+}
+@media (max-width: 720px) {
+  .dk-kit { padding: 28px 22px; }
+  .dk-kit__row.is-logo { flex-wrap: wrap; gap: 24px; }
+  .dk-kit__note { margin-left: 0; }
+  .dk-swatches { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .dk-t.is-timer { font-size: 64px; }
+  .dk-type li { flex-direction: column; gap: 4px; }
+}
+
+/* Docket components: crops of the prototype on the app's own canvas. */
+.dk-comps {
+  margin-top: 16px;
+  background: #151515;
+  border-radius: var(--radius);
+  padding: 48px 52px 52px;
+}
+.dk-comps__group + .dk-comps__group {
+  margin-top: 44px;
+  padding-top: 40px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.dk-comps__label {
+  margin: 0 0 22px;
+  font-weight: 300;
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.68);
+}
+.dk-comps__grid {
+  columns: 3;
+  column-gap: 32px;
+}
+.dk-comp {
+  margin: 0 0 28px;
+  break-inside: avoid;
+}
+.dk-comp img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.dk-comp figcaption {
+  margin-top: 8px;
+  font-weight: 300;
+  font-size: 13px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.5);
+}
+@media (max-width: 900px) {
+  .dk-comps__grid { columns: 2; }
+}
+@media (max-width: 720px) {
+  .dk-comps { padding: 28px 22px; }
+  .dk-comps__grid { columns: 1; }
+}
+.dk-comp img.is-fade { -webkit-mask-image: linear-gradient(180deg, #000 75%, transparent); mask-image: linear-gradient(180deg, #000 75%, transparent); }
