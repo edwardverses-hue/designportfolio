@@ -154,6 +154,19 @@
     fmt: function (v) { return String(Math.round(v)); }
   };
 
+  /* Docket. ATRI, Costs and Consequences of Truck Driver Detention (Sept
+     2024): drivers reported detention at 39.3% of stops in 2023 (p. 10), and
+     hours detained a year per driver by sector (Table 3, p. 20). */
+  var STOPS = { percent: 39, under: 'of stops ran into detention' };
+  var HOURS = {
+    bands: [['Refrigerated'], ['Truckload'], ['Specialized']],
+    values: [209, 173, 118],
+    focus: [1],
+    max: 250,
+    ticks: [0, 125, 250],
+    fmt: function (v) { return String(Math.round(v)); }
+  };
+
   /* ---------- helpers ---------- */
   var uid = 0;
   function el(name, attrs, parent) {
@@ -473,7 +486,7 @@
   /* ---------- wiring ---------- */
   var builders = {
     share: bars(SHARE), substantiation: bars(SUBST), forfeit: gauge(FORFEIT),
-    boundary: bars(BOUNDARY), presence: bars(PRESENCE), observed: bars(OBSERVED), pay: bars(PAY), testers: bars(TESTERS)
+    boundary: bars(BOUNDARY), presence: bars(PRESENCE), observed: bars(OBSERVED), pay: bars(PAY), stops: gauge(STOPS), hours: bars(HOURS), testers: bars(TESTERS)
   };
   var charts = [].slice.call(document.querySelectorAll('.chart[data-chart]')).map(function (fig) {
     var build = builders[fig.getAttribute('data-chart')];
