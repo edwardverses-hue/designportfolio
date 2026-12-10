@@ -14,9 +14,9 @@
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/hero-ink.css" />
   <!-- Hold the first paint until the last card is in the page, so a visit to
-       #work, #work-gemini, #work-typepass, #work-sessions or #work-docket opens there rather
-       than at the top. -->
-  <link rel="expect" href="#work-docket" blocking="render" />
+       #work (Docket), #work-cvs, #work-gemini, #work-typepass or #work-sessions opens there
+       rather than at the top. -->
+  <link rel="expect" href="#work-sessions" blocking="render" />
   <script src="js/page-transition.js"></script>
 </head>
 <body>
@@ -72,6 +72,22 @@
   <!-- WORK -->
   <section class="work-section">
     <div class="project" id="work">
+      <p class="project-label">Docket</p>
+      <p class="project-line">Detention pay tracking for truck drivers</p>
+      <div class="project-frame">
+        <!-- Locked while the case study is reworked. To open it again, make
+             this div <a href="work/docket.html"> and drop is-locked and the pill. -->
+        <div class="project-card is-locked" aria-disabled="true">
+          <video class="hero-film" data-film src="images/docket/hero.webm" poster="images/docket/hero-poster.webp" muted loop playsinline preload="metadata" aria-label="Docket: the timeline fills through check-in to detention, the Live Activity counts on the lock screen, and the pay chart sets Sysco's rate against yours"></video>
+          <span class="lock-pill">
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="3" y="7" width="10" height="7.5" rx="2" fill="currentColor"/><path d="M5.25 7V5a2.75 2.75 0 0 1 5.5 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+            Case study coming soon
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="project" id="work-cvs">
       <p class="project-label">CVS Benefits</p>
       <p class="project-line">Split FSA payment at checkout</p>
       <div class="project-frame">
@@ -108,22 +124,6 @@
         <a href="work/sessions.html" class="project-card">
           <img src="images/sessions/Render_2_phones.png" srcset="images/sessions/Render_2_phones-1100.png 1100w, images/sessions/Render_2_phones-2100.png 2100w, images/sessions/Render_2_phones.png 3987w" sizes="(max-width: 600px) 100vw, 1050px" alt="Sessions study app" class="art-fit" style="view-transition-name: proj-sessions" />
         </a>
-      </div>
-    </div>
-
-    <div class="project" id="work-docket">
-      <p class="project-label">Docket</p>
-      <p class="project-line">Detention pay tracking for truck drivers</p>
-      <div class="project-frame">
-        <!-- Locked while the case study is reworked. To open it again, make
-             this div <a href="work/docket.html"> and drop is-locked and the pill. -->
-        <div class="project-card is-locked" aria-disabled="true">
-          <video class="hero-film" data-film src="images/docket/hero.webm" poster="images/docket/hero-poster.webp" muted loop playsinline preload="metadata" aria-label="Docket: the timeline fills through check-in to detention, the Live Activity counts on the lock screen, and the pay chart sets Sysco's rate against yours"></video>
-          <span class="lock-pill">
-            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="3" y="7" width="10" height="7.5" rx="2" fill="currentColor"/><path d="M5.25 7V5a2.75 2.75 0 0 1 5.5 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-            Case study coming soon
-          </span>
-        </div>
       </div>
     </div>
   </section>
