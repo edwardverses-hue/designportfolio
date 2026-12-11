@@ -157,7 +157,7 @@
   /* Docket. ATRI, Costs and Consequences of Truck Driver Detention (Sept
      2024): drivers reported detention at 39.3% of stops in 2023 (p. 10), and
      hours detained a year per driver by sector (Table 3, p. 20). */
-  var STOPS = { percent: 39, under: 'of stops ran into detention' };
+  var STOPS = { percent: 39, under: 'of stops held drivers up' };
   var HOURS = {
     bands: [['Refrigerated'], ['Truckload'], ['Specialized']],
     values: [209, 173, 118],
