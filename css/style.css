@@ -5899,17 +5899,15 @@ p, li, figcaption { text-wrap: pretty; }
 .dk-tile img.is-fade-low { -webkit-mask-image: linear-gradient(180deg, #000 93%, transparent); mask-image: linear-gradient(180deg, #000 93%, transparent); }
 .kit-board.is-canvas { background: #151515; }
 
-/* Docket's testing results: what each written-up tester did, a row per task.
-   A filled dot is done; a ring is skipped. Two testers, shown as two, not as a rate. */
-.dk-score { margin: 0; display: grid; gap: 0; font-size: 15px; color: var(--ink, #1c1c1c); }
-.dk-score__head, .dk-score__row { display: grid; grid-template-columns: minmax(0, 1fr) 56px 56px; align-items: center; }
-.dk-score__head { color: #8a8a8a; font-size: 13px; padding-bottom: 10px; border-bottom: 1px solid #e6e6e6; }
-.dk-score__head span { text-align: center; }
-.dk-score__row { padding: 16px 0; border-bottom: 1px solid #e6e6e6; }
-.dk-score__row .dk-score__dot { justify-self: center; }
-.dk-score__dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid #c8c8c8; box-sizing: border-box; }
-.dk-score__dot.is-yes { background: #3C6FD8; border-color: #3C6FD8; }
-.dk-score__dot.is-skip { border-color: #3C6FD8; background: transparent; }
-.dk-score__key { display: flex; gap: 20px; flex-wrap: wrap; padding-top: 14px; color: #8a8a8a; font-size: 13px; }
-.dk-score__key > span { display: inline-flex; align-items: center; gap: 8px; }
-.dk-score__key .dk-score__dot { width: 10px; height: 10px; }
+/* Docket's testing results: three plain counts, each out of the two testers
+   written up, so a reader needs no key. */
+.dk-stats { margin: 0; display: grid; }
+.dk-stats__row { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: baseline; gap: 24px; padding: 18px 0; border-bottom: 1px solid #e6e6e6; }
+.dk-stats__row:first-child { border-top: 1px solid #e6e6e6; }
+.dk-stats__num { font-size: 32px; line-height: 1.1; letter-spacing: -0.01em; white-space: nowrap; min-width: 3.4em; color: var(--ink, #1c1c1c); }
+.dk-stats__label { font-size: 17px; line-height: 1.4; color: #6b6b6b; }
+@media (max-width: 720px) {
+  .dk-stats__row { grid-template-columns: 1fr; gap: 4px; padding: 16px 0; }
+  .dk-stats__num { font-size: 28px; }
+  .dk-stats__label { font-size: 16px; }
+}
