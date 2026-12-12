@@ -1886,20 +1886,41 @@ h1, h2, h3, h4, h5, h6 {
   align-items: center;
   justify-content: center;
   padding: 72px 24px 24px;
+  cursor: zoom-out;
+  outline: none;
+}
+
+/* The ground: the frosted wash over the page, on its own layer under the
+   picture and the close button. It is not on .viewer itself because an
+   element with a backdrop filter (or fading) walls off what its children can
+   see behind them, and the close button's liquid glass would then bend
+   nothing but the wash over black, which read as a dark ball. */
+.viewer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background: rgba(255, 255, 255, 0.86);
   -webkit-backdrop-filter: blur(18px) saturate(120%);
   backdrop-filter: blur(18px) saturate(120%);
-  cursor: zoom-out;
-  outline: none;
+  animation: viewer-in 0.34s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.viewer-close {
   animation: viewer-in 0.34s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
 /* Closing is its own animation rather than the element simply disappearing.
    The script holds the overlay on screen for the length of it and only then
-   sets hidden, so the way out is as considered as the way in. */
+   sets hidden, so the way out is as considered as the way in. Each layer
+   fades on its own, for the reason above. */
 .viewer.is-closing {
-  animation: viewer-out 0.26s cubic-bezier(0.4, 0, 0.7, 1) both;
   pointer-events: none;
+}
+
+.viewer.is-closing::before,
+.viewer.is-closing .viewer-close {
+  animation: viewer-out 0.26s cubic-bezier(0.4, 0, 0.7, 1) both;
 }
 
 @keyframes viewer-out {
@@ -2033,12 +2054,19 @@ h1, h2, h3, h4, h5, h6 {
   border: 0;
   outline: none;
   background: transparent;
+  border-radius: 999px;
   color: #000000;
   cursor: pointer;
+}
+
+/* The close button is the site's liquid glass (.lg-glass in the markup, bent
+   by js/liquid-glass.js), as the nav pills and Pause motion are. On hover only
+   the cross dims, so the glass itself stays as it is. */
+.viewer-close svg {
   transition: opacity 0.2s ease;
 }
 
-.viewer-close:hover {
+.viewer-close:hover svg {
   opacity: 0.6;
 }
 
@@ -2065,12 +2093,15 @@ h1, h2, h3, h4, h5, h6 {
    window: a light tint keeps the page in view behind it, the sheet itself
    sits in the middle with a margin all round, no panel around it, and a
    click anywhere, the sheet included, closes it, as do Esc and the close
-   button, drawn on a white disc so it reads over the tint. The caption hangs
+   button, in the site's liquid glass. The caption hangs
    below the sheet on a white pill, out of the layout, so the sheet stays
    centred whether it has one or not; the sheet's height leaves room for it
    on both sides. */
 .cap-page .viewer {
   padding: 7vh 6vw;
+}
+
+.cap-page .viewer::before {
   background: rgba(0, 0, 0, 0.32);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
@@ -2105,16 +2136,13 @@ h1, h2, h3, h4, h5, h6 {
   display: none;
 }
 
-.cap-page .viewer-close {
-  background: #FFFFFF;
-  border-radius: 999px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
-}
 
 @media (prefers-reduced-motion: reduce) {
-  .viewer,
+  .viewer::before,
+  .viewer-close,
   .viewer-frame,
-  .viewer.is-closing,
+  .viewer.is-closing::before,
+  .viewer.is-closing .viewer-close,
   .viewer.is-closing .viewer-frame {
     animation: none;
   }
