@@ -67,7 +67,13 @@
   var DISS = 0.6, VISC = 0.35;  // the water slows, and moves in smooth sheets
   var SCALE = 1.3, DRIFT = 0.3; // size of the current's eddies; its sideways stream
   var FADE = 0.4;               // ink thinned by the water fades, leaving clean paper between pools
-  var INK = [0.1, 0.35];        // ink density from paper to core
+  // Ink density from paper to core, and the curve between them. The core
+  // takes more ink to reach (0.5, was 0.35) so the darkest violet stays in
+  // the thickest pools, and the curve (below 1) lifts the middle so the rest
+  // reads as azure, not pale. Matched to Edward's own capture (11 Dec): the
+  // darkest share of the ink about 6 to 11% (was 20 to 29%).
+  var INK = [0.1, 0.5];
+  var DEEP = 0.75;
   var FILMT = [0.03, 0.4, 0.17]; // film density range, and how far up the colours it reaches
   var SHED = 2, DECAY = 0.15, SPREAD = 0.22; // the film: taken up from the ink, fading, spreading
   var ALL = 1e6;                // uGrow for the whole name: far past every point of it
@@ -230,13 +236,13 @@
     // the picture: how dark each point is, from paper (0) to core (1), read
     // through the reference's measured colours. The ink sets it; where there
     // is only film, it stays in the reference's palest steps.
-    show: HEAD + 'uniform sampler2D uDye; uniform sampler2D uFilm; uniform sampler2D uRamp; uniform sampler2D uVel; uniform vec2 uInk; uniform vec3 uFilmT; uniform float uOpacity; uniform float uReveal; uniform vec4 uCopy; uniform float uAspect; uniform float uClear; uniform sampler2D uMask; uniform float uMaskOn; uniform float uMaskAll; uniform float uMaskFilm;\n' +
+    show: HEAD + 'uniform sampler2D uDye; uniform sampler2D uFilm; uniform sampler2D uRamp; uniform sampler2D uVel; uniform vec2 uInk; uniform float uDeep; uniform vec3 uFilmT; uniform float uOpacity; uniform float uReveal; uniform vec4 uCopy; uniform float uAspect; uniform float uClear; uniform sampler2D uMask; uniform float uMaskOn; uniform float uMaskAll; uniform float uMaskFilm;\n' +
       'void main(){ float d = texture(uDye, vUv).r, fm = texture(uFilm, vUv).r;\n' +
       // while the name is being written, the ink shows only where the brush
       // has been (uMask), the pale film out to its fainter edge (uMaskFilm
       // times as far up), as a wet brush bleeds; all of it as uMaskAll rises
       '  float mv = max(texture(uMask, vUv).r, uMaskAll), mi = mix(1., min(mv, 1.), uMaskOn), mf = mix(1., min(max(mv * uMaskFilm, uMaskAll), 1.), uMaskOn);\n' +
-      '  float t = max(smoothstep(uInk.x, uInk.y, d) * mi, uFilmT.z * smoothstep(uFilmT.x, uFilmT.y, fm) * mf);\n' +
+      '  float t = max(pow(smoothstep(uInk.x, uInk.y, d), uDeep) * mi, uFilmT.z * smoothstep(uFilmT.x, uFilmT.y, fm) * mf);\n' +
       '  float sp = length(texture(uVel, vUv).xy);\n' +
       '  float op = clamp(uOpacity + uReveal * smoothstep(4., 45., sp), 0., 1.);\n' +
       // the ink thins behind the copy: a soft rounded box around it
@@ -644,7 +650,7 @@
     if (!hold && this.th) this.thread(dt);
     if (!hold) this.step(dt, t);
     var rv = this.th && this.th.reveal ? this.th : null;
-    this.run('show', null, { uDye: this.dye.r.t, uFilm: this.film.r.t, uVel: this.vel.r.t, uRamp: this.rampTex, uMask: rv ? (REVEAL.soak ? this.seen : this.mask).r.t : this.dye.r.t }, { uInk: INK, uFilmT: FILMT, uOpacity: this.opacity, uReveal: this.reveal, uCopy: this.copyBox, uAspect: this.aspect, uClear: this.clearNow == null ? this.clear : this.clearNow, uMaskOn: rv ? 1 : 0, uMaskAll: rv ? rv.all : 1, uMaskFilm: REVEAL.film }, [this.canvas.width, this.canvas.height]);
+    this.run('show', null, { uDye: this.dye.r.t, uFilm: this.film.r.t, uVel: this.vel.r.t, uRamp: this.rampTex, uMask: rv ? (REVEAL.soak ? this.seen : this.mask).r.t : this.dye.r.t }, { uInk: INK, uDeep: DEEP, uFilmT: FILMT, uOpacity: this.opacity, uReveal: this.reveal, uCopy: this.copyBox, uAspect: this.aspect, uClear: this.clearNow == null ? this.clear : this.clearNow, uMaskOn: rv ? 1 : 0, uMaskAll: rv ? rv.all : 1, uMaskFilm: REVEAL.film }, [this.canvas.width, this.canvas.height]);
     // in the thread the canvas shows at once, from its first, empty frame
     if (this.th && this.canvas.style.opacity === '0') { this.canvas.style.transition = 'none'; this.canvas.style.opacity = '1'; }
     if (!hold) this.kick();
