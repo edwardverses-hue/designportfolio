@@ -5927,15 +5927,16 @@ p, li, figcaption { text-wrap: pretty; }
 .dk-tile img.is-fade-low { -webkit-mask-image: linear-gradient(180deg, #000 93%, transparent); mask-image: linear-gradient(180deg, #000 93%, transparent); }
 .kit-board.is-canvas { background: #151515; }
 
-/* Docket's testing results: three plain counts, each out of the two testers
-   written up, so a reader needs no key. */
-.dk-stats { margin: 0; display: grid; }
-.dk-stats__row { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: baseline; gap: 24px; padding: 18px 0; border-bottom: 1px solid #e6e6e6; }
-.dk-stats__row:first-child { border-top: 1px solid #e6e6e6; }
-.dk-stats__num { font-size: 32px; line-height: 1.1; letter-spacing: -0.01em; white-space: nowrap; min-width: 3.4em; color: var(--ink, #1c1c1c); }
-.dk-stats__label { font-size: 17px; line-height: 1.4; color: #6b6b6b; }
+/* Docket's testing results, one row per finding: how many of the two
+   written-up testers, what they did, and the evidence. Read down the first
+   two columns to scan; the third is there to check. */
+.dk-results { margin: 32px 0 48px; }
+.dk-results__head { font-size: 14px; color: #8a8a8a; padding-bottom: 12px; border-bottom: 1px solid #e6e6e6; }
+.dk-results__row { display: grid; grid-template-columns: 5.5em minmax(0, 19em) minmax(0, 1fr); gap: 24px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid #e6e6e6; }
+.dk-results__num { font-size: 24px; line-height: 1.2; white-space: nowrap; color: var(--ink, #1c1c1c); }
+.dk-results__what { font-size: 17px; line-height: 1.4; color: var(--ink, #1c1c1c); }
+.dk-results__proof { font-size: 15px; line-height: 1.45; color: #6b6b6b; }
 @media (max-width: 720px) {
-  .dk-stats__row { grid-template-columns: 1fr; gap: 4px; padding: 16px 0; }
-  .dk-stats__num { font-size: 28px; }
-  .dk-stats__label { font-size: 16px; }
+  .dk-results__row { grid-template-columns: 4.6em minmax(0, 1fr); gap: 4px 16px; }
+  .dk-results__num { grid-row: span 2; font-size: 22px; }
 }
