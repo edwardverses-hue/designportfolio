@@ -5940,3 +5940,18 @@ p, li, figcaption { text-wrap: pretty; }
   .dk-results__row { grid-template-columns: 4.6em minmax(0, 1fr); gap: 4px 16px; }
   .dk-results__num { grid-row: span 2; font-size: 22px; }
 }
+
+/* Docket research: a typed figure where the source gives a share in words
+   ("just over one-third"), not a count, so no bar or dial implies more
+   precision than the source has. */
+.dk-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 260px;
+}
+.dk-stat__pre { margin: 0 0 4px; font-size: 14px; line-height: 1.5; color: var(--grey); }
+.chart__big.dk-stat__num { font-size: 72px; line-height: 1; }
+@media (max-width: 900px) { .dk-stat { min-height: 200px; } }
