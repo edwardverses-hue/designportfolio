@@ -167,6 +167,18 @@
     fmt: function (v) { return String(Math.round(v)); }
   };
 
+  /* Docket. ATRI Table 6 (p. 23): truckload average driver pay $28.14 an
+     hour against a median detention pay of $23 an hour. */
+  var RATE = {
+    bands: [['Driving'], ['Detention']],
+    values: [28.14, 23],
+    focus: [1],
+    max: 30,
+    ticks: [0, 15, 30],
+    fmt: function (v) { return '$' + v.toFixed(2); },
+    tick: function (v) { return '$' + v; }
+  };
+
   /* ---------- helpers ---------- */
   var uid = 0;
   function el(name, attrs, parent) {
@@ -486,7 +498,7 @@
   /* ---------- wiring ---------- */
   var builders = {
     share: bars(SHARE), substantiation: bars(SUBST), forfeit: gauge(FORFEIT),
-    boundary: bars(BOUNDARY), presence: bars(PRESENCE), observed: bars(OBSERVED), pay: bars(PAY), stops: gauge(STOPS), hours: bars(HOURS), testers: bars(TESTERS)
+    boundary: bars(BOUNDARY), presence: bars(PRESENCE), observed: bars(OBSERVED), pay: bars(PAY), stops: gauge(STOPS), hours: bars(HOURS), rate: bars(RATE), testers: bars(TESTERS)
   };
   var charts = [].slice.call(document.querySelectorAll('.chart[data-chart]')).map(function (fig) {
     var build = builders[fig.getAttribute('data-chart')];
