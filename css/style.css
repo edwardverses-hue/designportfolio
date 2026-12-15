@@ -5780,23 +5780,25 @@ p, li, figcaption { text-wrap: pretty; }
 }
 .rs-key i.is-us { background: #000000; }
 .rs-key i.is-alt { background: #F5F5F5; border: 1px solid #E5E5E5; }
-.rs-head { margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: var(--grey); }
+.rs-head { margin: 0 0 12px; font-size: 14px; line-height: 1.5; letter-spacing: 0.01em; color: var(--grey); }
 .rs-rows { border-top: 1px solid #E5E5E5; }
 .rs-row {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 32px;
   padding: 20px 0;
   border-bottom: 1px solid #E5E5E5;
   align-items: baseline;
 }
 .rs-row p { margin: 0; }
-.rs-did { font-size: 18px; line-height: 1.4; font-weight: 500; color: #000000; }
-.rs-did { position: relative; padding-left: 1.4em; }
-.rs-did::before { content: "\2192"; position: absolute; left: 0; top: 0; font-weight: 400; }
-.rs-why p { font-size: 16px; line-height: 1.5; color: #000000; }
-.rs-why .rs-quote { margin-top: 6px; font-size: 15px; color: #6b6b6b; }
-.rs-quote span { display: block; margin-top: 2px; color: var(--grey); font-size: 14px; }
+/* Type from the system: the change is a 20px subhead, the finding 16px body,
+   the quote 16px in the system grey, the speaker a 14px caption. Light 300
+   throughout, black and #999 only. */
+.rs-did { position: relative; padding-left: 1.4em; font-size: 20px; line-height: 1.2; font-weight: 300; color: #000000; }
+.rs-did::before { content: "\2192"; position: absolute; left: 0; top: 0; }
+.rs-why p { font-size: 16px; line-height: 1.6; letter-spacing: 0.03em; color: #000000; }
+.rs-why .rs-quote { margin-top: 8px; color: var(--grey); }
+.rs-quote span { display: block; margin-top: 2px; font-size: 14px; line-height: 1.5; letter-spacing: 0.01em; color: var(--grey); }
 @media (max-width: 720px) {
   .rs-vis { grid-template-columns: 1fr; }
   .rs-row { grid-template-columns: 1fr; gap: 8px; }
@@ -5930,14 +5932,14 @@ p, li, figcaption { text-wrap: pretty; }
    written-up testers, what they did, and the evidence. Read down the first
    two columns to scan; the third is there to check. */
 .dk-results { margin: 32px 0 48px; }
-.dk-results__head { font-size: 14px; color: #8a8a8a; padding-bottom: 12px; border-bottom: 1px solid #e6e6e6; }
-.dk-results__row { display: grid; grid-template-columns: 5.5em minmax(0, 19em) minmax(0, 1fr); gap: 24px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid #e6e6e6; }
-.dk-results__num { font-size: 24px; line-height: 1.2; white-space: nowrap; color: var(--ink, #1c1c1c); }
-.dk-results__what { font-size: 17px; line-height: 1.4; color: var(--ink, #1c1c1c); }
-.dk-results__proof { font-size: 15px; line-height: 1.45; color: #6b6b6b; }
+.dk-results__head { font-size: 14px; line-height: 1.5; letter-spacing: 0.01em; color: var(--grey); padding-bottom: 12px; border-bottom: 1px solid #E5E5E5; }
+.dk-results__row { display: grid; grid-template-columns: 5.5em minmax(0, 19em) minmax(0, 1fr); gap: 24px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid #E5E5E5; }
+.dk-results__num { font-size: 24px; line-height: 1.2; font-weight: 300; white-space: nowrap; color: #000000; }
+.dk-results__what { font-size: 16px; line-height: 1.6; letter-spacing: 0.03em; color: #000000; }
+.dk-results__proof { font-size: 16px; line-height: 1.6; letter-spacing: 0.03em; color: var(--grey); }
 @media (max-width: 720px) {
   .dk-results__row { grid-template-columns: 4.6em minmax(0, 1fr); gap: 4px 16px; }
-  .dk-results__num { grid-row: span 2; font-size: 22px; }
+  .dk-results__num { grid-row: span 2; font-size: 20px; }
 }
 
 /* Docket research: a typed figure where the source gives a share in words
@@ -5951,8 +5953,7 @@ p, li, figcaption { text-wrap: pretty; }
   text-align: center;
   min-height: 260px;
 }
-.dk-stat__pre { margin: 0 0 4px; font-size: 14px; line-height: 1.5; color: var(--grey); }
-.chart__big.dk-stat__num { font-size: 72px; line-height: 1; }
+.dk-stat__pre { margin: 0 0 4px; font-size: 14px; line-height: 1.5; letter-spacing: 0.01em; color: var(--grey); }
 @media (max-width: 900px) { .dk-stat { min-height: 200px; } }
 
 /* Docket research: the interview source line reads as the heading's caption
