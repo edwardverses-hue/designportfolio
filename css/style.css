@@ -5952,3 +5952,8 @@ p, li, figcaption { text-wrap: pretty; }
 .dk-stat__pre { margin: 0 0 4px; font-size: 14px; line-height: 1.5; color: var(--grey); }
 .chart__big.dk-stat__num { font-size: 72px; line-height: 1; }
 @media (max-width: 900px) { .dk-stat { min-height: 200px; } }
+
+/* Docket research: the interview source line reads as the heading's caption
+   and sits on the list it describes. */
+.space-system .cap-moment + .rs-head { margin-top: var(--s-tight); }
+.space-system .rs-head + .rs-rows { margin-top: 12px; }
