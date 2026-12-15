@@ -5784,7 +5784,7 @@ p, li, figcaption { text-wrap: pretty; }
 .rs-rows { border-top: 1px solid #E5E5E5; }
 .rs-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
   gap: 32px;
   padding: 20px 0;
   border-bottom: 1px solid #E5E5E5;
@@ -5792,6 +5792,8 @@ p, li, figcaption { text-wrap: pretty; }
 }
 .rs-row p { margin: 0; }
 .rs-did { font-size: 18px; line-height: 1.4; font-weight: 500; color: #000000; }
+.rs-did { position: relative; padding-left: 1.4em; }
+.rs-did::before { content: "\2192"; position: absolute; left: 0; top: 0; font-weight: 400; }
 .rs-why p { font-size: 16px; line-height: 1.5; color: #000000; }
 .rs-why .rs-quote { margin-top: 6px; font-size: 15px; color: #6b6b6b; }
 .rs-quote span { display: block; margin-top: 2px; color: var(--grey); font-size: 14px; }
