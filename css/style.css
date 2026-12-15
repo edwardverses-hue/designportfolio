@@ -5781,9 +5781,12 @@ p, li, figcaption { text-wrap: pretty; }
 .rs-key i.is-us { background: #000000; }
 .rs-key i.is-alt { background: #F5F5F5; border: 1px solid #E5E5E5; }
 .rs-rows {
-  margin-top: 18px;
-  border-top: 1px solid #E5E5E5;
+  margin-top: 0;
 }
+.rs-head { margin: 0; padding-bottom: 12px; font-size: 14px; line-height: 1.5; color: var(--grey); }
+.rs-row.rs-cols { padding: 10px 0; border-top: 1px solid #E5E5E5; }
+.rs-row.rs-cols p { font-size: 13px; color: var(--grey); }
+.rs-cols + .rs-row { border-top: 0; }
 .rs-row {
   display: grid;
   grid-template-columns: 1fr 1.4fr 1fr;
@@ -5793,7 +5796,7 @@ p, li, figcaption { text-wrap: pretty; }
   align-items: baseline;
 }
 .rs-row p { margin: 0; font-size: 16px; line-height: 1.45; }
-.rs-find { color: #000000; }
+.rs-find { color: #000000; font-weight: 500; }
 .rs-quote { color: #000000; font-weight: 300; }
 .rs-quote span { display: block; font-size: 14px; color: var(--grey); margin-top: 4px; }
 .rs-did { color: #000000; }
@@ -5801,6 +5804,8 @@ p, li, figcaption { text-wrap: pretty; }
 @media (max-width: 720px) {
   .rs-vis { grid-template-columns: 1fr; }
   .rs-row { grid-template-columns: 1fr; gap: 6px; }
+  .rs-row.rs-cols { display: none; }
+  .rs-head { border-bottom: 1px solid #E5E5E5; }
 }
 
 /* ---------- DOCKET BRAND KIT ----------
