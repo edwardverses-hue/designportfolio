@@ -5791,14 +5791,17 @@ p, li, figcaption { text-wrap: pretty; }
   align-items: baseline;
 }
 .rs-row p { margin: 0; }
-/* Type from the system: the change is a 20px subhead, the finding 16px body,
-   the quote 16px in the system grey, the speaker a 14px caption. Light 300
-   throughout, black and #999 only. */
-.rs-did { position: relative; padding-left: 1.4em; font-size: 20px; line-height: 1.2; font-weight: 300; color: #000000; }
+/* One size in the rows, after the system's rule that labels share the body
+   size and are told apart by the grey: every line 16px Light. Black for the
+   finding and the change, the system grey for the quote and who said it. */
+.rs-did,
+.rs-why p,
+.rs-quote span { font-size: 16px; line-height: 1.6; letter-spacing: 0.03em; font-weight: 300; }
+.rs-did { position: relative; padding-left: 1.4em; color: #000000; }
 .rs-did::before { content: "\2192"; position: absolute; left: 0; top: 0; }
-.rs-why p { font-size: 16px; line-height: 1.6; letter-spacing: 0.03em; color: #000000; }
-.rs-why .rs-quote { margin-top: 8px; color: var(--grey); }
-.rs-quote span { display: block; margin-top: 2px; font-size: 14px; line-height: 1.5; letter-spacing: 0.01em; color: var(--grey); }
+.rs-why p { color: #000000; }
+.rs-why .rs-quote { margin-top: 4px; color: var(--grey); }
+.rs-quote span { display: block; color: var(--grey); }
 @media (max-width: 720px) {
   .rs-vis { grid-template-columns: 1fr; }
   .rs-row { grid-template-columns: 1fr; gap: 8px; }
