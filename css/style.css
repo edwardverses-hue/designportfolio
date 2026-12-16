@@ -5944,11 +5944,10 @@ p, li, figcaption { text-wrap: pretty; }
   .dk-results__row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }
 
-/* Docket process, v1 to v2: each v1 screen with the problem it shows under
-   it, after Wendy Yu's CMUCal page, but with the note next to its picture
-   so nothing has to be matched by eye. Title at card-title size, the problem
-   in body text, and what v2 did behind the same arrow the interview rows use
-   for "what we changed". */
+/* Docket process, v1 to v2, after Wendy Yu's CMUCal page: the v1 screens,
+   then what didn't work as full-width cards, each an icon, a title and one
+   line. The icons are the app's own SF Symbols (src/components/sfGlyphs.ts),
+   one per problem: hand.tap, pencil, doc.text. */
 .v1-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -5956,16 +5955,29 @@ p, li, figcaption { text-wrap: pretty; }
 }
 .v1-item { margin: 0; }
 .v1-item > img { display: block; width: 100%; height: auto; border-radius: 0; }
-.v1-item figcaption { margin-top: var(--s-para, 20px); }
-.v1-item__title { margin: 0 0 var(--s-tight, 8px); font-size: 20px; font-weight: 300; line-height: 1.25; color: #000; }
-.v1-item__why,
-.v1-item__did { margin: 0; font-size: 16px; line-height: 1.6; letter-spacing: 0.03em; font-weight: 300; color: #000; }
-.v1-item__did { position: relative; margin-top: var(--s-tight, 8px); padding-left: 1.4em; }
-.v1-item__did::before { content: "\2192"; position: absolute; left: 0; top: 0; }
-.space-system .cap-title + .cap-body + .proto-open + .cap-moment { margin-top: var(--s-visual); }
+.v1-item .proto-cap { margin-top: var(--s-bound, 10px); }
+.v1-cards { display: grid; gap: 12px; }
+.space-system .cap-moment + .v1-cards { margin-top: var(--s-para); }
+.v1-card {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  column-gap: 24px;
+  align-items: start;
+  padding: 28px 32px;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.v1-card__icon { width: 24px; height: 24px; margin-top: 2px; fill: #000; }
+.v1-card__title { margin: 0 0 var(--s-tight, 8px); font-size: 20px; font-weight: 300; line-height: 1.25; color: #000; }
+.v1-card__text { margin: 0; font-size: 16px; line-height: 1.6; letter-spacing: 0.03em; font-weight: 300; color: #000; }
+.space-system .cap-title + .cap-body + .proto-open + .v1-grid { margin-top: var(--s-visual); }
 @media (max-width: 900px) {
-  .v1-grid { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-group, 48px); }
+  .v1-grid { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-group, 48px); justify-items: start; }
   .v1-item > img { width: min(100%, 320px); }
+  .v1-item { width: min(100%, 320px); }
+}
+@media (max-width: 720px) {
+  .v1-card { padding: 22px 20px; column-gap: 16px; }
 }
 
 /* Docket research: a typed figure where the source gives a share in words
