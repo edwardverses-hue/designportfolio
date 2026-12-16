@@ -5931,18 +5931,17 @@ p, li, figcaption { text-wrap: pretty; }
 .dk-tile img.is-fade-low { -webkit-mask-image: linear-gradient(180deg, #000 93%, transparent); mask-image: linear-gradient(180deg, #000 93%, transparent); }
 .kit-board.is-canvas { background: #151515; }
 
-/* Docket's testing results, one row per finding: how many of the two
-   written-up testers, what they did, and the evidence. Read down the first
-   two columns to scan; the third is there to check. */
+/* Docket's testing results, one row per finding: what happened, then the
+   evidence for it. Read down the first column to scan; the second is there
+   to check. With two testers there is no count column: "Both" or "One"
+   opens each finding in words. */
 .dk-results { margin: 32px 0 48px; }
 .dk-results__head { font-size: 14px; line-height: 1.5; letter-spacing: 0.01em; color: var(--grey); padding-bottom: 12px; border-bottom: 1px solid #E5E5E5; }
-.dk-results__row { display: grid; grid-template-columns: 5.5em minmax(0, 19em) minmax(0, 1fr); gap: 24px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid #E5E5E5; }
-.dk-results__num { font-size: 24px; line-height: 1.2; font-weight: 300; white-space: nowrap; color: #000000; }
+.dk-results__row { display: grid; grid-template-columns: minmax(0, 18em) minmax(0, 1fr); gap: 24px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid #E5E5E5; }
 .dk-results__what { font-size: 16px; line-height: 1.6; letter-spacing: 0.03em; color: #000000; }
 .dk-results__proof { font-size: 16px; line-height: 1.6; letter-spacing: 0.03em; color: var(--grey); }
 @media (max-width: 720px) {
-  .dk-results__row { grid-template-columns: 4.6em minmax(0, 1fr); gap: 4px 16px; }
-  .dk-results__num { grid-row: span 2; font-size: 20px; }
+  .dk-results__row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }
 
 /* Docket research: a typed figure where the source gives a share in words
