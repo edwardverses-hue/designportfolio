@@ -5967,7 +5967,14 @@ p, li, figcaption { text-wrap: pretty; }
   border-radius: var(--radius);
   background: var(--surface);
 }
-.v1-card__icon { width: 24px; height: 24px; margin-top: 2px; fill: #000; }
+/* SF Symbols keep their own proportions at the text's size (20px title, so
+   0.2px per pt of a 100pt glyph) and centre on the middle of the title's
+   capitals, as iOS sets them beside a label. The box is the title's line
+   (20px x 1.25) and 24px wide, each symbol centred in it. Each svg's own
+   translateY is what was left between its ink and the capitals' middle,
+   measured the same at 2x, 3x and 4x. */
+.v1-card__ico { display: flex; align-items: center; justify-content: center; width: 24px; height: 25px; }
+.v1-card__icon { display: block; fill: #000; flex: none; }
 .v1-card__title { margin: 0 0 var(--s-tight, 8px); font-size: 20px; font-weight: 300; line-height: 1.25; color: #000; }
 .v1-card__text { margin: 0; font-size: 16px; line-height: 1.6; letter-spacing: 0.03em; font-weight: 300; color: #000; }
 .space-system .cap-title + .cap-body + .proto-open + .v1-grid { margin-top: var(--s-visual); }
