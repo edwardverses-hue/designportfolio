@@ -5944,6 +5944,30 @@ p, li, figcaption { text-wrap: pretty; }
   .dk-results__row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }
 
+/* Docket process, v1 to v2: each v1 screen with the problem it shows under
+   it, after Wendy Yu's CMUCal page, but with the note next to its picture
+   so nothing has to be matched by eye. Title at card-title size, the problem
+   in body text, and what v2 did behind the same arrow the interview rows use
+   for "what we changed". */
+.v1-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--s-visual, 40px);
+}
+.v1-item { margin: 0; }
+.v1-item > img { display: block; width: 100%; height: auto; border-radius: 0; }
+.v1-item figcaption { margin-top: var(--s-para, 20px); }
+.v1-item__title { margin: 0 0 var(--s-tight, 8px); font-size: 20px; font-weight: 300; line-height: 1.25; color: #000; }
+.v1-item__why,
+.v1-item__did { margin: 0; font-size: 16px; line-height: 1.6; letter-spacing: 0.03em; font-weight: 300; color: #000; }
+.v1-item__did { position: relative; margin-top: var(--s-tight, 8px); padding-left: 1.4em; }
+.v1-item__did::before { content: "\2192"; position: absolute; left: 0; top: 0; }
+.space-system .cap-title + .cap-body + .proto-open + .cap-moment { margin-top: var(--s-visual); }
+@media (max-width: 900px) {
+  .v1-grid { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-group, 48px); }
+  .v1-item > img { width: min(100%, 320px); }
+}
+
 /* Docket research: a typed figure where the source gives a share in words
    ("just over one-third"), not a count, so no bar or dial implies more
    precision than the source has. */

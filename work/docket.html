@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&display=swap" />
-  <link rel="stylesheet" href="../css/style.css?v=2f450fe9" />
+  <link rel="stylesheet" href="../css/style.css?v=7cf30890" />
   <script src="../js/page-transition.js"></script>
 </head>
 <body class="cap-page">
@@ -66,6 +66,7 @@
       <a href="#research">Research</a>
       <a href="#reframe">Reframe</a>
       <a href="#solution">Solution</a>
+      <a href="#process">Process</a>
       <a href="#system">Components</a>
       <a href="#breakdown">Design</a>
       <a href="#changes">Testing</a>
@@ -175,7 +176,7 @@
     <div class="cap-eyebrow">Reframe</div>
     <h2 class="cap-title">From proving the wait to checking the pay</h2>
     <p class="cap-body">
-      Our first prototype sent claims to brokers, who already had owner-operators' times. Company drivers had no record of their own and no way to check their settlement.
+      Our concept prototype sent claims to brokers, who already had owner-operators' times. Company drivers had no record of their own and no way to check their settlement.
     </p>
 
     <div class="reframe">
@@ -205,6 +206,49 @@
       <span class="flow-small is-1">The clock starts on its own</span>
       <span class="flow-small is-2">Free time, rate and when it starts</span>
       <span class="flow-small is-3">Claim sent, settlement scanned</span>
+    </div>
+  </section>
+
+  <!-- PROCESS: v1 (Nov 9, docket-v1.netlify.app, one HTML page) to v2, after
+       Wendy Yu's CMUCal page. The notes are the Nov 10 team-to-team critique
+       as the team's README records them; each sits under the v1 screen it was
+       about, captured from the live v1 at 3x in the same frame as the clips. -->
+  <section id="process" class="cap-section">
+    <div class="cap-eyebrow">Process</div>
+    <h2 class="cap-title">Iterating from v1 to v2</h2>
+    <p class="cap-body">
+      Our first build, on November 9, was one web page that played a set demo of a stop. Other teams tried it in critique the next day. Three of their notes, under the screens they were about:
+    </p>
+    <p class="proto-open">
+      <a href="https://docket-v1.netlify.app" class="pill-button" target="_blank" rel="noopener" data-cursor="view">Open v1</a>
+    </p>
+
+    <h3 class="cap-moment">What didn&rsquo;t work in v1</h3>
+    <div class="v1-grid">
+      <figure class="v1-item">
+        <img loading="lazy" decoding="async" src="../images/docket/v1-checkin.webp?v=a4bce8d1" width="1200" height="2446" alt="Docket v1 at the dock: 2:30 waited, $12.50 of detention so far, and a timeline with an I checked in button under Checked in" />
+        <figcaption>
+          <h4 class="v1-item__title">Checking in took the app</h4>
+          <p class="v1-item__why">&ldquo;I checked in&rdquo; was a button inside Docket. Critique pointed out that drivers&rsquo; hands are busy at the dock.</p>
+          <p class="v1-item__did">v2 moved the button to the lock screen.</p>
+        </figcaption>
+      </figure>
+      <figure class="v1-item">
+        <img loading="lazy" decoding="async" src="../images/docket/v1-fix.webp?v=03452b50" width="1200" height="2446" alt="Docket v1 Fix a time sheet after the stop: Arrived, Left and Off-duty break, each with minus and plus buttons" />
+        <figcaption>
+          <h4 class="v1-item__title">Fixing a time came late</h4>
+          <p class="v1-item__why">A time could only be fixed after leaving, one minute per tap.</p>
+          <p class="v1-item__did">v2 edits any time on the timeline, during the stop.</p>
+        </figcaption>
+      </figure>
+      <figure class="v1-item">
+        <img loading="lazy" decoding="async" src="../images/docket/v1-less.webp?v=1a146cdb" width="1200" height="2446" alt="Docket v1 Paycheck check: $188.75 expected, and each load with three buttons, Paid, Less and Not there" />
+        <figcaption>
+          <h4 class="v1-item__title">&ldquo;Less&rdquo; was unclear</h4>
+          <p class="v1-item__why">Other teams couldn&rsquo;t tell what &ldquo;Less&rdquo; meant on the paycheck check.</p>
+          <p class="v1-item__did">v2 scans the settlement and shows any shortfall on the claim itself.</p>
+        </figcaption>
+      </figure>
     </div>
   </section>
 
