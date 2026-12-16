@@ -5986,6 +5986,20 @@ p, li, figcaption { text-wrap: pretty; }
   .v1-card { padding: 22px 20px; column-gap: 16px; }
 }
 
+/* Docket reflections, after Wendy Yu's CMUCal cards: grey, no border, the
+   icon on top, then a title and one short line. SF Symbols at the title's
+   size (0.2px per pt), left-aligned in a 24px row. */
+.learn-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.learn-card { padding: 28px 28px 30px; border-radius: var(--radius); background: var(--surface); }
+.learn-card__ico { display: flex; align-items: center; height: 24px; margin-bottom: 16px; }
+.learn-card__ico svg { display: block; fill: #000; }
+.learn-card__title { text-wrap: balance; margin: 0 0 var(--s-tight, 8px); font-size: 20px; font-weight: 300; line-height: 1.25; color: #000; }
+.learn-card__text { margin: 0; font-size: 16px; line-height: 1.6; letter-spacing: 0.03em; font-weight: 300; color: #000; }
+@media (max-width: 900px) {
+  .learn-cards { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .learn-card { padding: 24px 20px 26px; }
+}
+
 /* Docket research: a typed figure where the source gives a share in words
    ("just over one-third"), not a count, so no bar or dial implies more
    precision than the source has. */
