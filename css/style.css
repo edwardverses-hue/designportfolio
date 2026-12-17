@@ -859,8 +859,9 @@ h1, h2, h3, h4, h5, h6 {
   max-width: 720px;
 }
 
+/* Grey fill, no stroke, as everywhere on the site (Edward, Dec 16). */
 .cap-card {
-  border: 1px solid #E5E5E5;
+  background: var(--surface);
   border-radius: var(--radius);
   padding: 18px 20px 20px;
 }
@@ -873,11 +874,11 @@ h1, h2, h3, h4, h5, h6 {
   margin: 34px 0 0;
 }
 .cmp-scroll {
+  background: var(--surface);
   /* relative, so the table's screen-reader spans (absolute) are held inside
      the scroller; without it they hung out past the plate and a phone could
      drag the whole page sideways. */
   position: relative;
-  border: 1px solid #E5E5E5;
   border-radius: var(--radius);
   overflow-x: auto;
 }
@@ -907,7 +908,8 @@ h1, h2, h3, h4, h5, h6 {
   white-space: nowrap;
 }
 .cmp-table .is-us {
-  background: var(--surface);
+  /* White on the grey plate, so the project's own column still stands out. */
+  background: #FFFFFF;
   color: #000000;
 }
 .cmp-table thead .is-us {
@@ -3753,13 +3755,18 @@ html:not(.nav-blend) .nav .nav-right.is-current.is-dark {
   max-width: 520px;
 }
 
+/* The sheets are white panels (images), so they sit on a grey plate rather
+   than carry a stroke: no stroke anywhere on the site, and the images' own
+   colours stay exact. */
 .kit-duo__sheet {
   display: block;
   width: 100%;
   height: auto;
+  padding: 16px;
   border-radius: var(--radius);
-  border: 1px solid #E5E5E5;
+  background: var(--surface);
 }
+a.kit-duo__sheet img { border-radius: calc(var(--radius) - 8px); }
 
 .kit-duo-components {
   margin-top: 56px;
@@ -4459,7 +4466,8 @@ html:not(.nav-blend) .nav .nav-right.is-current.is-dark {
   display: block;
   width: 100%;
   height: auto;
-  border: 1px solid #E5E5E5;
+  padding: 16px;
+  background: var(--surface);
   border-radius: var(--radius);
 }
 
