@@ -299,7 +299,9 @@
   }
 
   Ink.prototype.init = function () {
-    var gl = this.gl = this.canvas.getContext('webgl2', { alpha: false, antialias: false, preserveDrawingBuffer: false });
+    // alpha on, so a canvas shown before its first frame lands is the white
+    // page and not black; every frame drawn is opaque, so nothing else changes
+    var gl = this.gl = this.canvas.getContext('webgl2', { alpha: true, antialias: false, preserveDrawingBuffer: false });
     if (!gl || !gl.getExtension('EXT_color_buffer_float')) return false;
     gl.getExtension('OES_texture_float_linear');
     var self = this;

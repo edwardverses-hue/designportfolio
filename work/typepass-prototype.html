@@ -20,6 +20,8 @@ body{margin:0;background:var(--surface);color:var(--ink);font-family:var(--ui);
 .device{position:relative;height:min(100%,852px);aspect-ratio:393/852;max-width:100%;border-radius:46px;overflow:hidden;background:var(--surface);
   box-shadow:0 0 0 10px var(--ink),0 24px 60px rgba(1,13,1,.22)}
 .screen{position:absolute;left:0;top:0;width:393px;height:852px;transform-origin:0 0}
+/* on a phone, the phone is the frame: no drawn bezel, no note, as the CVS and Sessions prototypes do */
+@media (max-width:440px){html:not(.embed) body{padding:0;gap:0}html:not(.embed) .device{border-radius:0;box-shadow:none}html:not(.embed) body>footer.note{display:none}}
 .status{position:absolute;left:0;right:0;top:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 32px 0 46px;font:600 17px/1 var(--ui);z-index:50;pointer-events:none}
 /* status bar: the Figma Status Bar component (SF Pro 17 Semibold time, SF Symbols cellularbars, wifi, battery.100), outlined */
 /* the Dynamic Island, as the Sessions and CVS prototypes draw it (126 x 36, 11 from the top, round, black), centred on this 393 screen.

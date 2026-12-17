@@ -949,6 +949,24 @@ h1, h2, h3, h4, h5, h6 {
 .cmp .is-y { color: #000000; }
 .cmp .is-n,
 .cmp .is-q { color: var(--grey); }
+/* On a phone the chart is wider than the screen, so the row names stay put
+   while the columns swipe past, and take two lines to leave them room. */
+@media (max-width: 720px) {
+  .cmp-table { min-width: 600px; }
+  .cmp-table tbody th,
+  .cmp-table thead th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--surface);
+  }
+  .cmp-table tbody th {
+    width: 128px;
+    min-width: 128px;
+    padding-left: 16px;
+    white-space: normal;
+  }
+}
 .cmp-key {
   display: flex;
   flex-wrap: wrap;
@@ -2232,6 +2250,13 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--grey);
   transition: opacity 0.4s ease;
   z-index: 2;
+}
+
+/* A phone held sideways has no room under the pictures for the welcome: it
+   was printed across them. The room and its hint are what is left there. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .gallery-welcome { display: none; }
+  .gallery-hint { bottom: 12px; }
 }
 
 /* Page transitions.
@@ -3684,6 +3709,38 @@ html.has-cursor .proto-screen iframe {
   backdrop-filter: var(--lg-backdrop, blur(0.5px));
 }
 
+/* The header where the bend cannot be drawn: Safari, so every iPhone, and
+   Firefox (.lg-frost, set by js/liquid-glass.js). The glass there was the
+   0.5px frost alone, and on a phone, where the copy starts right under the
+   wordmark, the two ran through each other. A proper blur and a white tint
+   keep the header's words readable over anything. */
+.lg-aave.lg-frost .nav-lit .nav-logo,
+.lg-aave.lg-frost .nav-lit .nav-right,
+.lg-aave.lg-frost .nav-lit .nav-center,
+.lg-aave.lg-frost.play-page .nav-logo.is-over,
+.lg-aave.lg-frost.play-page .nav-right.is-over,
+.lg-aave.lg-frost .nav-rain .nav-logo,
+.lg-aave.lg-frost .nav-rain .nav-right,
+.lg-aave.lg-frost .nav-rain .nav-center {
+  background: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: blur(14px) saturate(170%);
+  backdrop-filter: blur(14px) saturate(170%);
+}
+
+/* On a phone the bend stays, under the same tint, for the same reason. */
+@media (max-width: 720px) {
+  .lg-aave .nav-lit .nav-logo,
+  .lg-aave .nav-lit .nav-right,
+  .lg-aave .nav-lit .nav-center,
+  .lg-aave.play-page .nav-logo.is-over,
+  .lg-aave.play-page .nav-right.is-over,
+  .lg-aave .nav-rain .nav-logo,
+  .lg-aave .nav-rain .nav-right,
+  .lg-aave .nav-rain .nav-center {
+    background: rgba(255, 255, 255, 0.78);
+  }
+}
+
 @media (prefers-reduced-transparency: reduce) {
   .lg-aave .nav-lit .nav-logo,
   .lg-aave .nav-lit .nav-right,
@@ -3851,6 +3908,12 @@ a.kit-duo__sheet img { border-radius: calc(var(--radius) - 8px); }
   padding: 6px;
   background: rgba(255, 255, 255, 0.3);
   background-clip: content-box;
+}
+
+/* A finger needs 24px; the dots themselves stay 6px. */
+@media (hover: none) and (pointer: coarse) {
+  .widget-demo.is-sliding .widget-dots { gap: 0; margin-top: 11px; }
+  .widget-demo.is-sliding .widget-dot { padding: 9px; }
 }
 
 .widget-demo.is-sliding .widget-dot.is-on {

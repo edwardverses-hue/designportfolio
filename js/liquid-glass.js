@@ -37,7 +37,10 @@
 
   var brands = navigator.userAgentData && navigator.userAgentData.brands;
   var chromium = !!(brands && brands.some(function (b) { return /Chromium/.test(b.brand); }));
-  if (!chromium) return;
+  // Without the bend, Aave's 0.5px frost leaves page text running straight
+  // through the header's words, so those browsers get a real frost on the
+  // header instead (.lg-frost in the stylesheet).
+  if (!chromium) { document.documentElement.classList.add('lg-frost'); return; }
   if (window.matchMedia('(prefers-reduced-transparency: reduce)').matches) return;
 
   var NS = 'http://www.w3.org/2000/svg';
