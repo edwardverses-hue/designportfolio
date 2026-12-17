@@ -1,3 +1,24 @@
+/* ---------- TYPE ----------
+   The whole site is set in Google Sans Flex, the Google Sans that has a
+   Light: plain Google Sans stops at Regular, and most of the site is 300.
+   One variable file carries every weight. It has no left or right arrow, so
+   those two come from Inter, cut down to just the arrows. */
+@font-face {
+  font-family: "Google Sans Flex";
+  src: url("../fonts/site/GoogleSansFlex-Variable.woff2") format("woff2");
+  font-weight: 1 1000;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Site Arrows";
+  src: url("../fonts/site/Inter-Arrows.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+2190, U+2192;
+}
+
 /* ---------- RESET ---------- */
 *, *::before, *::after {
   margin: 0;
@@ -18,6 +39,7 @@ html {
    work previews are meant to read as the same material, so they take it from
    here rather than each carrying their own copy of the value. */
 :root {
+  --font: "Google Sans Flex", "Site Arrows", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --surface: #F5F5F5;
   /* The secondary text grey: labels, captions, sources, the section menus.
      The same #999999 the design system spec uses for its small print. */
@@ -37,8 +59,7 @@ html {
 }
 
 body {
-  /* Inter ahead of Helvetica, which Windows quietly swaps for Arial. */
-  font-family: 'Helvetica Neue', 'HelveticaNeue', 'Inter', 'Helvetica', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font);
   font-weight: 300;
   color: #000000;
   background: #FFFFFF;
@@ -4265,6 +4286,8 @@ a.kit-duo__sheet img { border-radius: calc(var(--radius) - 8px); }
   min-width: 100%;
   font-size: 15px;
   color: var(--grey);
+  /* These are too short for no-orphans.js, so the lines are evened here. */
+  text-wrap: balance;
 }
 
 .flow-big.is-1, .flow-small.is-1 { grid-column: 1; }
@@ -4647,20 +4670,11 @@ a.kit-duo__sheet img { border-radius: calc(var(--radius) - 8px); }
 /* Weights, after her page. It sets them on its variable font's weight axis
    (read from font-variation-settings, which font-weight alone does not
    show): body 360, title 401, section titles, subheads and labels 440, fact
-   values 480, rail 400. Helvetica Neue comes in fixed weights, so her steps
-   are kept in order on its real faces, by Edward's call: the body lightest,
-   titles and labels a step up, the facts heaviest.
-
-     every role Light 300, the fact values included
-     (lowered by Edward's call: on a machine with only Light and Medium,
-     Regular falls through to Medium and read too bold)
-
-   Where Helvetica Neue is not installed, Inter is next, ahead of Helvetica,
-   which Windows quietly swaps for Arial, a font with no weights between
-   Regular and Bold. Inter is loaded as a variable font and takes these
-   weights exactly. */
+   values 480, rail 400. Here, by Edward's call, every role is Light 300, the
+   fact values included. Google Sans Flex is loaded as a variable font and
+   takes the weight exactly. */
 .type-wendy body {
-  font-family: 'Helvetica Neue', 'HelveticaNeue', 'Inter', 'Helvetica', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font);
 }
 
 .type-wendy .case-description,
@@ -5818,16 +5832,13 @@ p, li, figcaption { text-wrap: pretty; }
 /* ---------- DOCKET BRAND KIT ----------
    A dark plate in the app's own canvas, so the colours and the lime read as
    they do on the phone. Type is the app's font. */
-@font-face { font-family: "Google Sans Flex"; src: url("../fonts/docket/GoogleSansFlex-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Google Sans Flex"; src: url("../fonts/docket/GoogleSansFlex-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
-@font-face { font-family: "Google Sans Flex"; src: url("../fonts/docket/GoogleSansFlex-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
 .dk-kit {
   margin-top: var(--s-visual, 40px);
   background: #151515;
   border-radius: var(--radius);
   padding: 48px 52px;
   color: #FFFFFF;
-  font-family: "Google Sans Flex", Inter, sans-serif;
+  font-family: var(--font);
 }
 .dk-kit__row + .dk-kit__row {
   margin-top: 44px;
@@ -5848,7 +5859,6 @@ p, li, figcaption { text-wrap: pretty; }
 .dk-lockup span { font-weight: 600; font-size: 40px; letter-spacing: -0.01em; }
 .dk-kit__note,
 .dk-kit__label {
-  font-family: Inter, sans-serif;
   font-weight: 300;
   font-size: 15px;
   line-height: 1.5;
@@ -5872,7 +5882,7 @@ p, li, figcaption { text-wrap: pretty; }
 .dk-sw.is-lime { box-shadow: 0 0 28px rgba(212, 245, 76, 0.45); }
 .dk-type { list-style: none; padding: 0; margin: 0; display: grid; gap: 18px; }
 .dk-type li { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
-.dk-type i { font-style: normal; font-family: Inter, sans-serif; font-weight: 300; font-size: 13px; color: rgba(255, 255, 255, 0.5); white-space: nowrap; }
+.dk-type i { font-style: normal; font-weight: 300; font-size: 13px; color: rgba(255, 255, 255, 0.5); white-space: nowrap; }
 .dk-t.is-timer { font-weight: 500; font-size: 84px; line-height: 0.92; letter-spacing: -0.045em; }
 .dk-t.is-timer small { font-size: 0.4em; letter-spacing: 0; margin-left: 2px; }
 .dk-t.is-h1 { font-weight: 500; font-size: 48px; line-height: 1; letter-spacing: -0.03em; }
