@@ -53,6 +53,7 @@
   // from them. To go back, set this to false; the look lives under
   // .nav-blend and .nav-ghost in the stylesheet.
   var LABEL_BLEND = true;
+  var blendCheck = null;
   if (LABEL_BLEND) {
     document.documentElement.classList.add('nav-blend');
     var ghost = document.createElement('div');
@@ -90,6 +91,31 @@
     };
     placeWords();
     window.addEventListener('resize', placeWords);
+
+    // The copies are only drawn while a picture is under their pill. On a
+    // plain white page they gave nothing a black word doesn't, and on Windows
+    // a white word inverted onto white renders far darker than the same word
+    // in black: measured in Edward's Chrome (Dec 17), "Edward Chen Work Play
+    // About" at 300 carried 363 units of ink in black and 563 inverted, and
+    // still 452 inverted at weight 190. So the real black words show unless
+    // the pill has something behind it (blendCheck, run with the header's
+    // other checks).
+    var pillOf = function (w) { return w.closest('.nav-logo, .nav-center, .nav-right'); };
+    blendCheck = function () {
+      var seen = [];
+      words.forEach(function (w) {
+        var pill = pillOf(w);
+        if (seen.indexOf(pill) < 0) {
+          seen.push(pill);
+          var on = somethingUnder(pill);
+          if (pill.classList.contains('is-blend') !== on) pill.classList.toggle('is-blend', on);
+        }
+      });
+      words.forEach(function (w, i) {
+        var on = pillOf(w).classList.contains('is-blend');
+        copies[i].style.visibility = on ? 'visible' : 'hidden';
+      });
+    };
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeWords);
   }
 
@@ -121,6 +147,24 @@
     return false;
   }
 
+  // Anything that can sit behind a header word: a picture, a video, a demo
+  // panel, the home page's rain, or a work in the Play room (hit-tested, as
+  // its facets are slanted shapes).
+  function somethingUnder(pill) {
+    var p = pill.getBoundingClientRect();
+    var els = document.querySelectorAll(BEHIND + ', video, ' + PANELS);
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (nav.contains(el)) continue;
+      var r = el.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      if (r.right <= p.left || r.left >= p.right || r.bottom <= p.top || r.top >= p.bottom) continue;
+      if (!shown(el)) continue;
+      return true;
+    }
+    return room ? workUnder(pill) : false;
+  }
+
   function check() {
     var height = nav.getBoundingClientRect().height;
     var next = window.scrollY > 4 || overlapsBar(height);
@@ -135,6 +179,7 @@
       onRain = rain;
       nav.classList.toggle('nav-rain', rain);
     }
+    if (blendCheck) blendCheck();
     slow();
   }
 

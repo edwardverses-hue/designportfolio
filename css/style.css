@@ -3656,9 +3656,12 @@ html.has-cursor .proto-screen iframe {
    white over dark with no judging needed, as the cursor's "View" is drawn.
    The real words go transparent and white copies in .nav-ghost, a layer on
    the page itself, are drawn over them; see the script for why. */
-.nav-blend .nav .nav-logo,
-.nav-blend .nav .nav-right,
-.nav-blend .nav .nav-center a {
+/* Only while something is behind the pill (is-blend, set by nav.js): over
+   the plain page the real black words show, since the inverted copies render
+   much darker than black text on Windows. */
+.nav-blend .nav .nav-logo.is-blend,
+.nav-blend .nav .nav-right.is-blend,
+.nav-blend .nav .nav-center.is-blend a {
   color: transparent;
 }
 
