@@ -6099,3 +6099,11 @@ p, li, figcaption { text-wrap: pretty; }
    and sits on the list it describes. */
 .space-system .cap-moment + .rs-head { margin-top: var(--s-tight); }
 .space-system .rs-head + .rs-rows { margin-top: 12px; }
+
+/* The Apple Watch films: Apple's Series 11 46mm bezel, drawn at the watch's true size beside the
+   phone films in the same column width. The bezel art is 43.6 mm across (its 416 px screen is
+   32.4 mm at 326 ppi); a phone film is 72.5 mm across (its 71.6 mm body in 1186 of 1200 px). */
+.split-art.is-watch .phone-fig > video.phone-film {
+  width: 60.2%;
+  margin: 0 auto;
+}
