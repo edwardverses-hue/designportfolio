@@ -8,7 +8,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <script src="js/intro.js"></script>
   <link rel="preload" href="fonts/site/GoogleSansFlex-Variable.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="css/style.css?v=0eb3dbea" />
+  <link rel="stylesheet" href="css/style.css?v=4ca3d588" />
 </head>
 <body>
 
@@ -184,7 +184,12 @@
       var EASE      = 0.12;
       var PER_PX    = 1.0;    // one pixel of gesture, one unit along the path
       var PAD       = 1.25;   // overlap between neighbouring facets, in pixels
-      var PHONE_BASE = 0.72;  // on phones, a work's height as a share of the screen's width, at most
+      // On a phone the room is laid out as it is on a desktop, ROOM_W wide, and
+      // drawn smaller to fit, so the whole room shows, walls and corners, and
+      // not a close-up of two works: the desktop picture, drawn smaller. Captions, corners and gestures are kept at their phone size.
+      var ROOM_W = 1100;
+      var zoom = 1;
+      var small = window.matchMedia('(max-width: 720px), (max-height: 500px) and (orientation: landscape)');
 
       var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var viewerOpen = false;
@@ -216,17 +221,18 @@
       }
 
       function measure() {
-        var vw = stage.clientWidth, vh = stage.clientHeight;
+        var sw = stage.clientWidth, sh = stage.clientHeight;
+        zoom = small.matches ? Math.min(1, sw / ROOM_W, sh / (ROOM_W * 0.42)) : 1;
+        var vw = sw / zoom, vh = sh / zoom;
+        // A flat zoom on the whole view, after the room has been drawn in 3D,
+        // so every browser shrinks the same finished picture.
+        viewport.style.scale = zoom < 1 ? String(zoom) : '';
         var base = Math.min(0.6 * vh, 560);
-        // A phone is far narrower than it is tall, so sized by height alone the
-        // back wall came out wider than the screen: the walls fell outside it
-        // and each work passed flat across the middle, over the welcome. Sized
-        // by the width there, the room keeps the depth it has on a desktop.
-        if (phone.matches) base = Math.min(base, PHONE_BASE * vw);
         var sum = 0;
         for (var i = 0; i < works.length; i++) {
           works[i].h = base;
           works[i].w = base * works[i].aspect;
+          if (works[i].cap) works[i].cap.style.fontSize = zoom < 1 ? (13 / zoom).toFixed(2) + 'px' : '';
           sum += works[i].w;
         }
         var d = sum / works.length;
@@ -288,7 +294,7 @@
 
       // 24px, 16px on phones: the same as the closer look (style.css).
       var phone = window.matchMedia('(max-width: 720px)');
-      function radius() { return phone.matches ? 16 : 24; }
+      function radius() { return (phone.matches ? 16 : 24) / zoom; }
 
       // Where cut i of n falls along a work: the first and last cuts at endCut
       // from the ends, the rest evenly between.
@@ -373,7 +379,7 @@
         pointAt(head + 2, p1);
         var cang = Math.atan2(-(p1.z - p0.z), p1.x - p0.x) * 180 / Math.PI;
         work.cap.style.transform =
-          'translate3d(' + p0.x.toFixed(2) + 'px,' + (work.h / 2 + 16).toFixed(2) +
+          'translate3d(' + p0.x.toFixed(2) + 'px,' + (work.h / 2 + 16 / zoom).toFixed(2) +
           'px,' + p0.z.toFixed(2) + 'px) rotateY(' + cang.toFixed(3) + 'deg)';
       }
 
@@ -422,8 +428,8 @@
         }
         // A width on screen at the back wall, in units along the path: the
         // camera is 2000px from the room's centre and the back wall D beyond.
-        var turnBy = TURN * stage.clientWidth * (2000 + geom.D) / 2000;
-        var drop = RISE * stage.clientHeight;
+        var turnBy = TURN * stage.clientWidth / zoom * (2000 + geom.D) / 2000;
+        var drop = RISE * stage.clientHeight / zoom;  // the rise is drawn inside the zoom
         lead = -turnBy;
         viewport.style.transform = 'translateY(' + drop.toFixed(2) + 'px)';
         render();
@@ -719,7 +725,7 @@
         e.preventDefault();
         var x = e.touches[0].clientX, y = e.touches[0].clientY;
         var dx = x - lastX, dy = y - lastY;
-        turn((Math.abs(dx) > Math.abs(dy) ? -dx : dy) * PER_PX * 1.6);
+        turn((Math.abs(dx) > Math.abs(dy) ? -dx : dy) * PER_PX * 1.6 / zoom);
         lastX = x; lastY = y;
       }, { passive: false });
 

@@ -3709,11 +3709,15 @@ html.has-cursor .proto-screen iframe {
   backdrop-filter: var(--lg-backdrop, blur(0.5px));
 }
 
-/* The header where the bend cannot be drawn: Safari, so every iPhone, and
-   Firefox (.lg-frost, set by js/liquid-glass.js). The glass there was the
-   0.5px frost alone, and on a phone, where the copy starts right under the
-   wordmark, the two ran through each other. A proper blur and a white tint
-   keep the header's words readable over anything. */
+/* The glass where the bend cannot be drawn: Safari, so every browser on an
+   iPhone, and Firefox (.lg-frost, set by js/liquid-glass.js). Neither runs an
+   SVG filter as a backdrop-filter, so the lens itself is out of reach there,
+   and Aave's 0.5px frost alone left the page running straight through the
+   header's words. This is the rest of the same glass in plain CSS: Aave's 12
+   per cent white, the page softened under it as the bend softens it at the
+   rim, its colour lifted, and the rim catching the light along the top left
+   and bottom right, at the 45 degrees the bend's own light comes in at.
+   Chromium, desktop and Android, keeps the bend exactly as it was. */
 .lg-aave.lg-frost .nav-lit .nav-logo,
 .lg-aave.lg-frost .nav-lit .nav-right,
 .lg-aave.lg-frost .nav-lit .nav-center,
@@ -3721,24 +3725,15 @@ html.has-cursor .proto-screen iframe {
 .lg-aave.lg-frost.play-page .nav-right.is-over,
 .lg-aave.lg-frost .nav-rain .nav-logo,
 .lg-aave.lg-frost .nav-rain .nav-right,
-.lg-aave.lg-frost .nav-rain .nav-center {
-  background: rgba(255, 255, 255, 0.78);
-  -webkit-backdrop-filter: blur(14px) saturate(170%);
-  backdrop-filter: blur(14px) saturate(170%);
-}
-
-/* On a phone the bend stays, under the same tint, for the same reason. */
-@media (max-width: 720px) {
-  .lg-aave .nav-lit .nav-logo,
-  .lg-aave .nav-lit .nav-right,
-  .lg-aave .nav-lit .nav-center,
-  .lg-aave.play-page .nav-logo.is-over,
-  .lg-aave.play-page .nav-right.is-over,
-  .lg-aave .nav-rain .nav-logo,
-  .lg-aave .nav-rain .nav-right,
-  .lg-aave .nav-rain .nav-center {
-    background: rgba(255, 255, 255, 0.78);
-  }
+.lg-aave.lg-frost .nav-rain .nav-center,
+.lg-aave.lg-frost .lg-glass:not(.cursor__shape) {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: transparent;
+  -webkit-backdrop-filter: blur(5px) saturate(180%);
+  backdrop-filter: blur(5px) saturate(180%);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.75),
+              inset -1px -1px 0 rgba(255, 255, 255, 0.45),
+              inset 0 0 6px rgba(255, 255, 255, 0.3);
 }
 
 @media (prefers-reduced-transparency: reduce) {
