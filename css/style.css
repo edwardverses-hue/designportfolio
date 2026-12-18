@@ -936,16 +936,17 @@ h1, h2, h3, h4, h5, h6 {
 .cmp-table thead .is-us {
   font-weight: 400;
 }
+/* SF Symbols (checkmark, xmark, questionmark; Regular), drawn at one
+   13px symbol size so they keep their own proportions, on the baseline. */
 .cmp svg {
-  width: 16px;
-  height: 16px;
-  vertical-align: -3px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  font-size: 13px;
+  width: auto;
+  height: 0.834em;
+  vertical-align: -0.079em;
+  fill: currentColor;
 }
+.cmp svg[data-sf="xmark"] { height: 0.774em; vertical-align: -0.035em; }
+.cmp svg[data-sf="questionmark"] { height: 0.93em; vertical-align: -0.115em; }
 .cmp .is-y { color: #000000; }
 .cmp .is-n,
 .cmp .is-q { color: var(--grey); }
@@ -1672,7 +1673,15 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .next-arrow {
+  display: flex;
   transition: transform 0.2s ease;
+}
+
+/* SF Symbol arrow.left, Regular, at the label's 18px. */
+.next-arrow svg {
+  width: auto;
+  height: 0.74em;
+  fill: currentColor;
 }
 
 .next-link:hover .next-arrow {
@@ -2117,17 +2126,12 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: 999px;
 }
 
+/* SF Symbol xmark, Light, spanning the same 11px the drawn cross did. */
 .viewer-close svg {
   display: block;
-  width: 20px;
-  height: 20px;
-}
-
-.viewer-close path {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.25;
-  stroke-linecap: round;
+  width: 11px;
+  height: 11px;
+  fill: currentColor;
 }
 
 /* On a case study a picture (mostly a screenshot on white) opens over the page rather than filling the
@@ -4239,13 +4243,14 @@ a.kit-duo__sheet img { border-radius: calc(var(--radius) - 8px); }
   border-radius: var(--radius-inset);
 }
 
+/* SF Symbols arrow.right, and arrow.down on a phone; Light, like the
+   solution diagram's. */
 .kc-arrow {
-  width: 40px;
-  height: 12px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
+  width: auto;
+  height: 13px;
+  fill: currentColor;
 }
+.kc-arrow.is-v { display: none; }
 
 /* The column heads say which side is which; on a phone each crop says it. */
 .kc-tag {
@@ -4276,9 +4281,11 @@ a.kit-duo__sheet img { border-radius: calc(var(--radius) - 8px); }
     justify-items: stretch;
   }
 
-  .kc-arrow {
+  .kc-arrow.is-h { display: none; }
+  .kc-arrow.is-v {
+    display: block;
     justify-self: center;
-    transform: rotate(90deg);
+    height: 16px;
     margin: 8px 0;
   }
 
@@ -4360,13 +4367,15 @@ a.kit-duo__sheet img { border-radius: calc(var(--radius) - 8px); }
 .flow-arrow.is-2 { grid-column: 4; grid-row: 1; }
 .flow-big.is-3, .flow-small.is-3 { grid-column: 5; }
 
+/* SF Symbols arrow.right, and arrow.down on a phone, at the words' size and
+   the page's symbol weight (Light on CVS and Gemini, Regular on Docket). */
 .flow-arrow {
-  width: clamp(28px, 3.5vw, 64px);
-  height: 12px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
+  font-size: clamp(18px, 1.9vw, 30px);
+  width: auto;
+  height: 0.74em;
+  fill: currentColor;
 }
+.flow-arrow.is-v { display: none; }
 
 /* On a phone, top to bottom: each step with its label under it. */
 @media (max-width: 720px) {
@@ -4386,10 +4395,11 @@ a.kit-duo__sheet img { border-radius: calc(var(--radius) - 8px); }
   .flow-big.is-3 { grid-row: 7; }
   .flow-small.is-3 { grid-row: 8; }
 
-  .flow-arrow {
-    width: 40px;
+  .flow-arrow.is-h { display: none; }
+  .flow-arrow.is-v {
+    display: block;
+    height: 0.92em;
     margin: 6px 0;
-    transform: rotate(90deg);
   }
 }
 
@@ -5886,7 +5896,18 @@ p, li, figcaption { text-wrap: pretty; }
 .rs-why p,
 .rs-quote span { font-size: 16px; line-height: 1.6; letter-spacing: 0.03em; font-weight: 300; }
 .rs-did { position: relative; padding-left: 1.4em; color: #000000; }
-.rs-did::before { content: "\2192"; position: absolute; left: 0; top: 0; }
+/* SF Symbol arrow.right, Light, set on the baseline like a character. */
+.rs-did::before {
+  content: "";
+  display: inline-block;
+  width: 0.907em;
+  height: 0.730em;
+  margin: 0 0.493em 0 -1.4em;
+  vertical-align: -0.013em;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90.7 73.0'%3E%3Cpath d='M54.2 73Q52.7 73 51.7 72.1Q50.7 71.1 50.7 69.7Q50.7 69 51 68.3Q51.2 67.6 51.7 67.2L65.6 53.1L83.5 36.5L65.6 19.9L51.7 5.9Q51.2 5.4 51 4.7Q50.7 4.1 50.7 3.4Q50.7 1.9 51.7 1Q52.7 0 54.2 0Q54.9 0 55.5 0.3Q56.2 0.6 56.9 1.3L89.5 33.9Q90.7 35 90.7 36.5Q90.7 38 89.5 39.1L56.7 71.9Q55.6 73 54.2 73ZM3.4 40Q1.9 40 1 39Q0 38 0 36.5Q0 35 1 34Q1.9 33 3.4 33H69L83.6 33.8Q84.8 33.9 85.6 34.6Q86.3 35.3 86.3 36.5Q86.3 37.7 85.6 38.4Q84.8 39.1 83.6 39.3L69 40Z'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90.7 73.0'%3E%3Cpath d='M54.2 73Q52.7 73 51.7 72.1Q50.7 71.1 50.7 69.7Q50.7 69 51 68.3Q51.2 67.6 51.7 67.2L65.6 53.1L83.5 36.5L65.6 19.9L51.7 5.9Q51.2 5.4 51 4.7Q50.7 4.1 50.7 3.4Q50.7 1.9 51.7 1Q52.7 0 54.2 0Q54.9 0 55.5 0.3Q56.2 0.6 56.9 1.3L89.5 33.9Q90.7 35 90.7 36.5Q90.7 38 89.5 39.1L56.7 71.9Q55.6 73 54.2 73ZM3.4 40Q1.9 40 1 39Q0 38 0 36.5Q0 35 1 34Q1.9 33 3.4 33H69L83.6 33.8Q84.8 33.9 85.6 34.6Q86.3 35.3 86.3 36.5Q86.3 37.7 85.6 38.4Q84.8 39.1 83.6 39.3L69 40Z'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%;
+}
 .rs-why p { color: #000000; }
 .rs-why .rs-quote { margin-top: 4px; color: var(--grey); }
 .rs-quote span { display: block; color: var(--grey); }
