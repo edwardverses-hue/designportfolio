@@ -6042,11 +6042,20 @@ p, li, figcaption { text-wrap: pretty; }
    opens each finding in words. */
 .dk-results { margin: 32px 0 48px; }
 .dk-results__head { font-size: 14px; line-height: 1.5; letter-spacing: 0.01em; color: var(--grey); padding-bottom: 12px; border-bottom: 1px solid #E5E5E5; }
-.dk-results__row { display: grid; grid-template-columns: minmax(0, 18em) minmax(0, 1fr); gap: 24px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid #E5E5E5; }
+/* Three columns, labelled: the finding, how many drivers and in which round, then the
+   evidence. Rows sit under "Worked" and "Tripped people up", so the good and the bad read
+   apart (Edward, 18 Dec: say what the table means, make it scannable). */
+.dk-results__row { display: grid; grid-template-columns: minmax(0, 17em) minmax(0, 9em) minmax(0, 1fr); gap: 24px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid #E5E5E5; }
+.dk-results__cols { padding: 12px 0 8px; border-bottom: 1px solid #E5E5E5; }
+.dk-results__cols span { font-size: 14px; line-height: 1.5; letter-spacing: 0.01em; color: var(--grey); }
+.dk-results__group { font-size: 14px; line-height: 1.5; letter-spacing: 0.01em; color: var(--grey); padding: 28px 0 8px; border-bottom: 1px solid #E5E5E5; }
 .dk-results__what { font-size: 16px; line-height: 1.6; letter-spacing: 0.03em; color: #000000; }
+.dk-results__who { font-size: 16px; line-height: 1.6; letter-spacing: 0.03em; color: #000000; white-space: nowrap; }
 .dk-results__proof { font-size: 16px; line-height: 1.6; letter-spacing: 0.03em; color: var(--grey); }
 @media (max-width: 720px) {
   .dk-results__row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .dk-results__cols { display: none; }
+  .dk-results__who { color: var(--grey); font-size: 14px; }
 }
 
 /* Docket process, v1 to v2, after Wendy Yu's CMUCal page: the v1 screens,
