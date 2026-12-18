@@ -3656,9 +3656,10 @@ html.has-cursor .proto-screen iframe {
    white over dark with no judging needed, as the cursor's "View" is drawn.
    The real words go transparent and white copies in .nav-ghost, a layer on
    the page itself, are drawn over them; see the script for why. */
-/* Only while something is behind the pill (is-blend, set by nav.js): over
-   the plain page the real black words show, since the inverted copies render
-   much darker than black text on Windows. */
+/* Only where the pill's backdrop can't be read (is-blend, set by nav.js).
+   Everywhere else the real words show, black, or white over a dark picture
+   (is-dark), since the inverted copies render much darker than plain text on
+   Windows. */
 .nav-blend .nav .nav-logo.is-blend,
 .nav-blend .nav .nav-right.is-blend,
 .nav-blend .nav .nav-center.is-blend a {
@@ -3795,7 +3796,9 @@ html.has-cursor .proto-screen iframe {
 /* The grey stays light over dark, so its own label stays black. Under
    LABEL_BLEND the difference layer already gets this right. */
 html:not(.nav-blend) .nav .nav-center.is-dark a.is-current,
-html:not(.nav-blend) .nav .nav-right.is-current.is-dark {
+html:not(.nav-blend) .nav .nav-right.is-current.is-dark,
+.nav-blend .nav .nav-center.is-dark:not(.is-blend) a.is-current,
+.nav-blend .nav .nav-right.is-current.is-dark:not(.is-blend) {
   color: #000000;
 }
 

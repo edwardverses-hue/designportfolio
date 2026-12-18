@@ -92,14 +92,13 @@
     placeWords();
     window.addEventListener('resize', placeWords);
 
-    // The copies are only drawn while a picture is under their pill. On a
-    // plain white page they gave nothing a black word doesn't, and on Windows
+    // The copies are only drawn where the pill's backdrop can't be read
+    // (somethingUnder). Elsewhere black or white words do the same job, and on Windows
     // a white word inverted onto white renders far darker than the same word
     // in black: measured in Edward's Chrome (Dec 17), "Edward Chen Work Play
     // About" at 300 carried 363 units of ink in black and 563 inverted, and
-    // still 452 inverted at weight 190. So the real black words show unless
-    // the pill has something behind it (blendCheck, run with the header's
-    // other checks).
+    // still 452 inverted at weight 190. blendCheck runs with the header's
+    // other checks.
     var pillOf = function (w) { return w.closest('.nav-logo, .nav-center, .nav-right'); };
     blendCheck = function () {
       var seen = [];
@@ -147,12 +146,18 @@
     return false;
   }
 
-  // Anything that can sit behind a header word: a picture, a video, a demo
-  // panel, the home page's rain, or a work in the Play room (hit-tested, as
-  // its facets are slanted shapes).
+  // Whether a pill needs the inverted copies: only when something behind it
+  // can't be read for light or dark. Pictures and videos are read from their
+  // pixels (darkBehind, below), and the pill's words turn white over dark ones
+  // and stay black over light ones, glass or not, so they keep the plain
+  // words' weight. The copies are left for what one colour can't handle: a
+  // backdrop that is part light and part dark under the words (darkBehind
+  // marks it), a picture from another site, or a work in the Play room (its
+  // facets, hit-tested).
   function somethingUnder(pill) {
+    if (pill.__mixed) return true;
     var p = pill.getBoundingClientRect();
-    var els = document.querySelectorAll(BEHIND + ', video, ' + PANELS);
+    var els = document.querySelectorAll('img, video');
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
       if (nav.contains(el)) continue;
@@ -160,7 +165,7 @@
       if (!r.width || !r.height) continue;
       if (r.right <= p.left || r.left >= p.right || r.bottom <= p.top || r.top >= p.bottom) continue;
       if (!shown(el)) continue;
-      return true;
+      if (thumb(el) === false) return true;
     }
     return room ? workUnder(pill) : false;
   }
@@ -327,6 +332,21 @@
   var thumbs = {};  // src -> { w, h, data } at no more than 96px wide, or false
 
   function thumb(img) {
+    // A video is read from the frame showing now, so it isn't kept.
+    if (img.tagName === 'VIDEO') {
+      if (img.readyState < 2 || !img.videoWidth) return null;
+      try {
+        var vw = Math.min(96, img.videoWidth);
+        var vh = Math.max(1, Math.round(vw * img.videoHeight / img.videoWidth));
+        var vc = document.createElement('canvas');
+        vc.width = vw; vc.height = vh;
+        var vctx = vc.getContext('2d', { willReadFrequently: true });
+        vctx.drawImage(img, 0, 0, vw, vh);
+        return { w: vw, h: vh, data: vctx.getImageData(0, 0, vw, vh).data };
+      } catch (e) {
+        return false;
+      }
+    }
     var src = img.currentSrc || img.src;
     if (!src || !img.complete || !img.naturalWidth) return null;
     if (src in thumbs) return thumbs[src];
@@ -373,23 +393,41 @@
     return 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
   }
 
+  // The box the words themselves draw in, so a picture's edge under the
+  // pill's padding doesn't count: the union of its text's own boxes.
+  function wordsBox(pill) {
+    var w = document.createTreeWalker(pill, NodeFilter.SHOW_TEXT), n, box = null;
+    while ((n = w.nextNode())) {
+      if (!n.textContent.trim()) continue;
+      var rg = document.createRange();
+      rg.selectNodeContents(n);
+      var r = rg.getBoundingClientRect();
+      if (!r.width) continue;
+      box = box ? { left: Math.min(box.left, r.left), top: Math.min(box.top, r.top), right: Math.max(box.right, r.right), bottom: Math.max(box.bottom, r.bottom) } : { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+    }
+    if (!box) return pill.getBoundingClientRect();
+    box.width = box.right - box.left;
+    box.height = box.bottom - box.top;
+    return box;
+  }
+
   function darkBehind(pill) {
-    var p = pill.getBoundingClientRect();
+    var p = wordsBox(pill);
     var under = [];
-    var els = document.querySelectorAll('img, ' + PANELS);
+    var els = document.querySelectorAll('img, video, ' + PANELS);
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
       if (nav.contains(el)) continue;
       var r = el.getBoundingClientRect();
       if (r.right <= p.left || r.left >= p.right || r.bottom <= p.top || r.top >= p.bottom) continue;
       if (!shown(el)) continue;
-      under.push({ el: el, r: r, img: el.tagName === 'IMG' });
+      under.push({ el: el, r: r, img: el.tagName === 'IMG' || el.tagName === 'VIDEO' });
     }
-    if (!under.length) return false;
+    if (!under.length) { pill.__mixed = false; return false; }
     // Pictures sit on top of panels, and a later picture on top of an earlier one.
     under.sort(function (a, b) { return (b.img - a.img) || (a.el.compareDocumentPosition(b.el) & 4 ? 1 : -1); });
 
-    var dark = 0, total = 0;
+    var dark = 0, light = 0, total = 0;
     for (var gy = 0; gy < 3; gy++) {
       for (var gx = 0; gx < 6; gx++) {
         var x = p.left + p.width * (gx + 0.5) / 6, y = p.top + p.height * (gy + 0.5) / 3;
@@ -402,8 +440,12 @@
         }
         total++;
         if (lum < 110) dark++;
+        if (lum >= 170) light++;
       }
     }
+    // Mixed: neither clearly dark nor clearly light under the words, so
+    // neither black nor white words read across all of it.
+    pill.__mixed = dark / total >= 0.2 && light / total >= 0.2;
     return dark / total > 0.5;
   }
 
@@ -412,6 +454,7 @@
       var d = darkBehind(pills[i]);
       if (pills[i].classList.contains('is-dark') !== d) pills[i].classList.toggle('is-dark', d);
     }
+    if (blendCheck) blendCheck();
   }
 
   /* ---------- wiring ---------- */
