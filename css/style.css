@@ -6110,3 +6110,7 @@ p, li, figcaption { text-wrap: pretty; }
   width: 60.2%;
   margin: 0 auto;
 }
+
+/* Docket's sentence rule (js/sentence-lines.js): once a block wraps, each
+   sentence starts its own line. */
+.sentence-line { display: block; }
