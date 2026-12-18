@@ -5025,9 +5025,8 @@ a.kit-duo__sheet img { display: block; width: 100%; height: auto; }
   pointer-events: none;
 }
 
-/* The type system's title, exactly as a case study's (36px, 30px on phones,
-   Light, leading 1.2, its 0.66px outline with the same letter spacing to
-   give the gaps back), one span to a line, and the system's 16px body (leading
+/* The type system's title at a case study's size (36px, 30px on phones,
+   Light, leading 1.2), one span to a line, and the system's 16px body (leading
    1.6, +0.03em) a bound's step (10px) under it. */
 .beyond__title {
   margin: 0;
@@ -5035,8 +5034,11 @@ a.kit-duo__sheet img { display: block; width: 100%; height: auto; }
   font-size: 36px;
   font-weight: 300;
   line-height: 1.2;
-  letter-spacing: 0.66px;
-  -webkit-text-stroke: 0.66px currentColor;
+  /* No outline (Edward, Dec 17: it read too dark). The outline was 0.66px
+     with 0.66px of spacing to give its gaps back, so with neither the gaps
+     between letters stay exactly as they were, and the letters are plain
+     Light. */
+  letter-spacing: 0;
   text-wrap: balance;
 }
 
