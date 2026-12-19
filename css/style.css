@@ -3760,6 +3760,10 @@ html.has-cursor .proto-screen iframe {
 .lg-aave.lg-mirror .lg-glass:not(.cursor__shape) {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+  /* The rim light, drawn once from the bend's own map (js/liquid-glass.js). */
+  background-image: var(--lg-spec, none);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
 }
 
 .lg-mirror-layer {
@@ -3781,6 +3785,13 @@ html.has-cursor .proto-screen iframe {
   opacity: 1;
   visibility: visible;
   transition: opacity 0.35s ease, visibility 0s;
+}
+
+.lg-mirror-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  contain: strict;
 }
 
 .lg-mirror-bounce,

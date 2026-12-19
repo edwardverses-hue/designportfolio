@@ -576,13 +576,13 @@
       c = document.createElement('canvas');
       c.className = n.className;
       styleLike(n, c);
-      var vm = { o: n, c: c, video: true, t: -1, vis: false };
+      var vm = { o: n, c: c, video: true, t: -1, vis: false, owner: this };
       this.media.push(vm);
       // A new video frame is painted the moment the video presents it.
       if (n.requestVideoFrameCallback) {
         var onFrame = function () {
           if (!c.isConnected) return;
-          if (vm.vis) drawVideo(vm);
+          if (vm.vis) { drawVideo(vm); vm.owner.touch(); }
           n.requestVideoFrameCallback(onFrame);
         };
         n.requestVideoFrameCallback(onFrame);
@@ -642,6 +642,8 @@
     var bg = !clear(hcs) ? hcs : (!clear(bcs) ? bcs : null);
     if (bg) { inner.style.backgroundColor = bg.backgroundColor; inner.style.backgroundImage = bg.backgroundImage; }
     rec.m = new DocMirror(d, inner, { frame: rec.o });
+    rec.m.parent = this;
+    this.touch();
     var self = this;
     var win = rec.o.contentWindow, follow = function () {
       if (rec.m) rec.m.html.style.transform = 'translate(' + (-win.scrollX) + 'px,' + (-win.scrollY) + 'px)';
@@ -675,7 +677,12 @@
     this.scrolled = [];
   };
 
+  DocMirror.prototype.touch = function () {
+    for (var m = this; m; m = m.parent) m.changed = true;
+  };
+
   DocMirror.prototype.apply = function (list) {
+    this.touch();
     var rebuild = new Set();
     for (var i = 0; i < list.length; i++) {
       var r = list[i], t = r.target;
@@ -781,10 +788,12 @@
         if (m.video) {
           if (m.t === o.currentTime && m.drawnAt === m.key) continue;  // same frame, same place
           drawVideo(m);
+          this.touch();
         } else {
           if (!o.width || !o.height) continue;
           if (m.c.width !== o.width || m.c.height !== o.height) { m.c.width = o.width; m.c.height = o.height; }
           drawPart(o, m.c, o.width, o.height, r, box);
+          this.touch();
         }
       } catch (e) {}
     }
@@ -876,10 +885,17 @@
     this.bounce.className = 'lg-mirror-bounce';
     this.page = document.createElement('div');
     this.page.className = 'lg-mirror-page';
+    // The copy is clipped to the glass's box inside the filtered layer, so
+    // the filter's source is only that box: Safari drops or breaks a filter
+    // whose source graphic is large (noted by Aave and Outpace Studios).
+    this.clip = document.createElement('div');
+    this.clip.className = 'lg-mirror-clip';
     this.bounce.appendChild(this.page);
-    l.appendChild(this.bounce);
+    this.clip.appendChild(this.bounce);
+    l.appendChild(this.clip);
     document.body.appendChild(l);
     this.key = '';
+    this.gen = 0;
     this.on = false;
     this.box = null;
     this.dm = null;
@@ -917,6 +933,58 @@
       'H' + (x + r) + 'A' + r + ' ' + r + ' 0 0 1 ' + x + ' ' + (y + h - r) +
       'V' + (y + r) + 'A' + r + ' ' + r + ' 0 0 1 ' + (x + r) + ' ' + y + 'Z';
   }
+
+  // One pass, as Outpace Studios run it in Safari, where SVG filters are
+  // drawn in software every frame the page moves: the bend and the rim
+  // light. Chrome's spectrum of seven bends (the colour fringe) is more than
+  // a phone's frame allows in software, so Safari bends once, at the
+  // spectrum's middle strength. The middle of the glass is untouched by the
+  // bend (the map is neutral there), so it stays sharp as in Chrome.
+  function mirrorFilter(url, short) {
+    var f = el('filter', { x: '0', y: '0', width: '1', height: '1',
+      primitiveUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB' });
+    var map = el('feImage', { preserveAspectRatio: 'none', result: 'map' });
+    map.setAttribute('href', url);
+    map.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', url);
+    f.appendChild(map);
+    f.appendChild(el('feDisplacementMap', { in: 'SourceGraphic', in2: 'map',
+      scale: (AV.scale * short * (1 + 0.1 * AV.chroma)).toFixed(3),
+      xChannelSelector: 'R', yChannelSelector: 'G' }));
+    return f;
+  }
+
+  // The rim light does not depend on what is behind the glass, so instead
+  // of being added in the filter every frame it is drawn once, from the
+  // same map's blue channel, as a picture on the pill itself.
+  var SPEC_MEM = {};
+  function specUrl(w, h, r, done) {
+    var k = w + 'x' + h + 'x' + r;
+    if (SPEC_MEM[k]) return done(SPEC_MEM[k]);
+    var m = pillMap(w, h, r), c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    var src = m.getContext('2d').getImageData(0, 0, w, h).data, ctx = c.getContext('2d'), img = ctx.createImageData(w, h), d = img.data;
+    for (var i = 0; i < src.length; i += 4) {
+      d[i] = d[i + 1] = d[i + 2] = 255;
+      d[i + 3] = Math.max(0, Math.min(255, Math.round((src[i + 2] - 128) / 127 * 255 * AV.specular)));
+    }
+    ctx.putImageData(img, 0, 0);
+    c.toBlob(function (b) { if (b) done(SPEC_MEM[k] = URL.createObjectURL(b)); });
+  }
+
+  // Safari keeps a filter's output by its id and shows it again however the
+  // content under it changes, so every new frame of the glass (the page
+  // scrolled, a video moved on, the copy changed) is drawn through a fresh
+  // id, and the old one is removed.
+  Layer.prototype.refresh = function () {
+    if (!this.template) return;
+    var id = 'lg-mirror-' + (++filterSeq), f = this.template.cloneNode(true);
+    f.id = id;
+    defs.appendChild(f);
+    this.el.style.filter = this.el.style.webkitFilter = 'url(#' + id + ')';
+    var old = this.filterId && document.getElementById(this.filterId);
+    if (old) old.remove();
+    this.filterId = id;
+  };
 
   var filterSeq = 0;
   Layer.prototype.layout = function (max) {
@@ -968,28 +1036,30 @@
       ctx.fillStyle = 'rgb(128,128,128)';
       ctx.fillRect(0, 0, W, H);
       var short = Infinity;
-      pieces.forEach(function (p) {
+      pieces.forEach(function (p, i) {
         ctx.drawImage(pillMap(p.w, p.h, p.r), p.x, p.y);
         short = Math.min(short, p.w, p.h);
+        var pill = glass[i];
+        specUrl(p.w, p.h, p.r, function (u) { pill.style.setProperty('--lg-spec', 'url("' + u + '")'); });
       });
-      var id = 'lg-mirror-' + (++filterSeq), url = c.toDataURL();
-      var old = this.filterId && document.getElementById(this.filterId);
-      defs.appendChild(avFilter(id, W, H, 0, url, short));
-      var apply = function () {
-        l.style.filter = l.style.webkitFilter = 'none';
-        void l.offsetWidth;
-        l.style.filter = l.style.webkitFilter = 'url(#' + id + ')';
-      };
-      apply();
-      // WebKit draws the filter once before the map has decoded, comes out
-      // white, and keeps that; set again once the map is ready.
-      var probe = new Image();
-      probe.onload = function () { requestAnimationFrame(apply); };
-      probe.src = url;
+      // Safari will not load a data: URL in feImage, so the map goes in as
+      // a blob: URL; the filter is set once it exists.
+      var self = this, gen = ++this.gen;
+      this.short = short;
       l.style.clipPath = 'path("' + parts.join('') + '")';
       l.style.webkitClipPath = l.style.clipPath;
-      if (old) old.remove();
-      this.filterId = id;
+      c.toBlob(function (blob) {
+        if (!blob || gen !== self.gen) return;
+        if (self.mapUrl) URL.revokeObjectURL(self.mapUrl);
+        self.mapUrl = URL.createObjectURL(blob);
+        self.template = mirrorFilter(self.mapUrl, short);
+        self.refresh();
+        // Once more after the map has decoded, so the first draw never
+        // happens without it.
+        var probe = new Image();
+        probe.onload = function () { requestAnimationFrame(function () { self.refresh(); }); };
+        probe.src = self.mapUrl;
+      });
     }
     if (!this.on) { this.on = true; l.classList.add('is-on'); }
   };
@@ -1096,6 +1166,19 @@
         }
         if (!ly.dm || v.bottom < 0 || v.top > window.innerHeight) return;
         ly.dm.paint(v);
+        // A fresh frame of the glass whenever what is under it may have
+        // changed: the page moved, a picture or the copy changed (and for a
+        // moment after, while transitions run), or at least once a second.
+        var y = window.scrollY;
+        if (ly.dm.changed) { ly.dm.changed = false; ly.until = now + 800; }
+        if (api.hold) return;  // for checking the copy against the page
+        // At most 60 times a second, which a 120Hz iPhone would otherwise
+        // double for a strip of glass.
+        if (now - (ly.drawn || 0) < 15) return;
+        if (y !== ly.lastY || now < (ly.until || 0) || now - (ly.drawn || 0) > 1000) {
+          ly.lastY = y; ly.drawn = now;
+          ly.refresh();
+        }
       });
       var t1 = performance.now(); stats.paint += t1 - t0;
       if (dirtyAnims || now - animTick > 1000) { dirtyAnims = false; animTick = now; syncAnims(mirrors); }
@@ -1132,7 +1215,7 @@
       root.classList.add('lg-frost');
     }
     var root = document.documentElement;
-    window.__lgMirror = { layers: layers, layout: layoutAll, stats: stats };
+    var api = window.__lgMirror = { layers: layers, layout: layoutAll, stats: stats, hold: false };
   }
 
   function buildAll() { pills.forEach(build); }
