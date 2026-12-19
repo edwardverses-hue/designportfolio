@@ -3710,6 +3710,7 @@ html.has-cursor .proto-screen iframe {
 .lg-aave .lg-glass:not(.cursor__shape),
 .lg-aave .cursor.is-glass.is-link .cursor__shape,
 .lg-aave .cursor.is-glass.is-view .cursor__shape {
+  --lg-is-glass: 1;       /* read by the mirror in js/liquid-glass.js */
   background: rgba(255, 255, 255, 0.12);
   border-color: transparent;
   box-shadow: none;
@@ -3744,6 +3745,64 @@ html.has-cursor .proto-screen iframe {
               inset 0 0 6px rgba(255, 255, 255, 0.3);
 }
 
+/* The glass in Safari, so every browser on an iPhone (.lg-mirror, set by
+   js/liquid-glass.js). The bend is drawn on a layer under the pills, a live
+   copy of the page run through the same filter as Chromium's backdrop, so
+   the pills themselves keep Aave's 12 per cent white and nothing else. */
+.lg-aave.lg-mirror .nav-lit .nav-logo,
+.lg-aave.lg-mirror .nav-lit .nav-right,
+.lg-aave.lg-mirror .nav-lit .nav-center,
+.lg-aave.lg-mirror.play-page .nav-logo.is-over,
+.lg-aave.lg-mirror.play-page .nav-right.is-over,
+.lg-aave.lg-mirror .nav-rain .nav-logo,
+.lg-aave.lg-mirror .nav-rain .nav-right,
+.lg-aave.lg-mirror .nav-rain .nav-center,
+.lg-aave.lg-mirror .lg-glass:not(.cursor__shape) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.lg-mirror-layer {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+  opacity: 0;
+  visibility: hidden;
+  /* Comes and goes with the pills' own glass (0.35s, above). */
+  transition: opacity 0.35s ease, visibility 0s linear 0.35s;
+}
+
+.lg-mirror-layer.is-on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.35s ease, visibility 0s;
+}
+
+.lg-mirror-bounce,
+.lg-mirror-page {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+/* The copy follows the page's scroll on the scroll's own timeline, so it
+   moves in the same frame as the page. --lg-l and --lg-t are the layer's
+   place on screen and --lg-max the page's scroll range, in px. */
+.lg-mirror-page.is-scroll {
+  animation: lg-mirror-scroll linear both;
+  animation-timeline: scroll(root block);
+}
+
+@keyframes lg-mirror-scroll {
+  from { transform: translate3d(calc(var(--lg-l) * -1px), calc(var(--lg-t) * -1px), 0); }
+  to   { transform: translate3d(calc(var(--lg-l) * -1px), calc((var(--lg-t) + var(--lg-max)) * -1px), 0); }
+}
+
 @media (prefers-reduced-transparency: reduce) {
   .lg-aave .nav-lit .nav-logo,
   .lg-aave .nav-lit .nav-right,
@@ -3766,7 +3825,10 @@ html.has-cursor .proto-screen iframe {
    page is scrolled, by Edward's call; only the Work/Play pill takes the
    glass there. */
 .home-page .nav .nav-logo,
-.home-page .nav .nav-right {
+.home-page .nav .nav-right,
+.lg-frost.home-page .nav .nav-logo,
+.lg-frost.home-page .nav .nav-right {
+  --lg-is-glass: 0;
   background: transparent;
   border-color: transparent;
   -webkit-backdrop-filter: none;
@@ -3790,6 +3852,7 @@ html.has-cursor .proto-screen iframe {
    Work and Play marker takes it above; About is its own pill rather than a
    stop for the marker, so it sits after the glass rules to win over them. */
 .nav .nav-right.is-current {
+  --lg-is-glass: 0;
   background: var(--surface);
   border-color: transparent;
   -webkit-backdrop-filter: none;

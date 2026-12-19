@@ -37,11 +37,23 @@
 
   var brands = navigator.userAgentData && navigator.userAgentData.brands;
   var chromium = !!(brands && brands.some(function (b) { return /Chromium/.test(b.brand); }));
+  var reducedTransparency = window.matchMedia('(prefers-reduced-transparency: reduce)').matches;
+  // Safari, so every browser on an iPhone, ignores an SVG filter given as a
+  // backdrop-filter (WebKit bug 245510), so it cannot bend what is behind
+  // the glass. It does run the same filter on an element's own content, so
+  // there the glass is drawn over a live copy of the page behind it (MIRROR,
+  // below), which the filter bends exactly as Chromium bends the backdrop.
+  // ?glass=frost on any page's address shows the plain frost instead.
+  var webkit = !chromium && /AppleWebKit/.test(navigator.userAgent);
+  // ?glass=mirror forces it in any browser, for checking it against Chromium's own bend.
+  var MIRROR = (webkit || /[?&]glass=mirror(&|$)/.test(location.search)) && !reducedTransparency && !/[?&]glass=frost(&|$)/.test(location.search) &&
+    'attachShadow' in Element.prototype && 'adoptedStyleSheets' in Document.prototype &&
+    window.CSS && CSS.supports('clip-path', 'path("M0 0H1V1Z")');
   // Without the bend, Aave's 0.5px frost leaves page text running straight
   // through the header's words, so those browsers get a real frost on the
   // header instead (.lg-frost in the stylesheet).
-  if (!chromium) { document.documentElement.classList.add('lg-frost'); return; }
-  if (window.matchMedia('(prefers-reduced-transparency: reduce)').matches) return;
+  if (!chromium && !MIRROR) { document.documentElement.classList.add('lg-frost'); return; }
+  if (reducedTransparency) return;
 
   var NS = 'http://www.w3.org/2000/svg';
 
@@ -115,7 +127,8 @@
 
   // Their displacement map: red and green the push, blue the rim's light,
   // neutral grey outside the shape.
-  function avMap(w, h, radius) {
+  function avMap(w, h, radius) { return avMapCanvas(w, h, radius).toDataURL(); }
+  function avMapCanvas(w, h, radius) {
     var c = document.createElement('canvas');
     c.width = w; c.height = h;
     var img = c.getContext('2d').createImageData(w, h), D = img.data;
@@ -153,7 +166,7 @@
       }
     }
     c.getContext('2d').putImageData(img, 0, 0);
-    return c.toDataURL();
+    return c;
   }
 
   // Drawing a map, pixel by pixel, then encoding it as an image, is the costly
@@ -176,15 +189,24 @@
 
   // Their filter: blur, three displacements a channel each, added back
   // together, then the rim's light added on top.
-  function avFilter(id, w, h, radius) {
-    var short = Math.min(w, h), s = AV.scale * short, c = AV.chroma;
-    var f = el('filter', {
+  // The mirror (below) passes a map of its own, drawn for a whole strip of
+  // glass, and the shorter side of the glass in it. On an element's own
+  // content WebKit places a filter's user space wrongly, so there the region
+  // is the element's own box and the map fills it (the WebKit-safe form,
+  // checked against Chromium in both engines).
+  function avFilter(id, w, h, radius, mirrorMap, mirrorShort) {
+    var short = mirrorMap ? mirrorShort : Math.min(w, h), s = AV.scale * short, c = AV.chroma;
+    var f = el('filter', mirrorMap ? {
+      id: id, x: '0', y: '0', width: '1', height: '1',
+      primitiveUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB'
+    } : {
       id: id, x: '0', y: '0', width: w, height: h,
       filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse',
       'color-interpolation-filters': 'sRGB'
     });
-    var url = kept('av', [w, h, radius], avMap);
-    var map = el('feImage', { x: '0', y: '0', width: w, height: h, preserveAspectRatio: 'none', result: 'map' });
+    var url = mirrorMap || kept('av', [w, h, radius], avMap);
+    var map = el('feImage', mirrorMap ? { preserveAspectRatio: 'none', result: 'map' } :
+      { x: '0', y: '0', width: w, height: h, preserveAspectRatio: 'none', result: 'map' });
     map.setAttribute('href', url);
     map.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', url);
     f.appendChild(map);
@@ -370,7 +392,750 @@
     pill.style.setProperty('--lg-backdrop', 'url(#' + id + ')');
   }
 
+  /* ---------- MIRROR (Safari, so every browser on an iPhone) ----------
+     WebKit will not run an SVG filter on what is behind an element, only on
+     the element's own content (bug 245510). So under each strip of glass a
+     layer holds a live copy of the page, laid exactly over the real one and
+     moved with the scroll, and the same Aave filter Chromium runs on the
+     backdrop runs on that layer. Clipped to the glass's own shapes, it is the
+     same bend, colour split, rim light and sharp middle as on desktop Chrome.
+
+     The copy lives in a shadow root, so no script on the page ever finds it,
+     and carries the page's stylesheets, with html and body standing in as
+     two classes. It is kept current: attribute, text and child changes are
+     copied as they happen, scrolled panels keep their scroll, CSS and script
+     animations are put on the same clock as the real ones, pictures that
+     load late are loaded in the copy too, each playing video and drawn
+     canvas is painted into the copy every frame while it is under the glass,
+     and the prototypes in iframes are copied from their own documents. The
+     scroll is followed by a scroll-driven animation, so the copy moves in
+     the same frame as the page (Safari 26+); older Safari follows the scroll
+     event. If the phone cannot keep it smooth while scrolling, the glass
+     falls back to the frost by itself. */
+  function mirror() {
+    var root = document.documentElement;
+    root.classList.add('lg-mirror');
+    var started = false;
+    function go() { if (!started) { started = true; startMirror(); } }
+    // After every other script has set the page up, so nothing they build at
+    // the start is missed and none of them can find the copy.
+    document.addEventListener('DOMContentLoaded', go);
+    window.addEventListener('load', go);
+    if (document.readyState === 'complete') go();
+  }
+
+  var SDA = !!(window.CSS && CSS.supports('animation-timeline', 'scroll()'));
+  var URL_RX = /url\(\s*(['"]?)([^'")]+)\1\s*\)/g;
+  var SEL_RX = /(^|[\s>+~,(])(html|body|:root)(?=$|[\s.#:\[>+~,)])/g;
+
+  function rewriteSelector(sel) {
+    return sel.replace(SEL_RX, function (m, pre, t) { return pre + (t === 'body' ? '.lg-m-body' : '.lg-m-html'); });
+  }
+  function absolutize(text, base) {
+    return text.replace(URL_RX, function (m, q, u) {
+      if (/^(data:|#|blob:)/.test(u)) return m;
+      try { return 'url("' + new URL(u, base).href + '")'; } catch (e) { return m; }
+    });
+  }
+  // A document's stylesheets as one sheet for a shadow root: html, :root and
+  // body become .lg-m-html and .lg-m-body, links are made absolute, and for a
+  // prototype in an iframe its viewport units are measured on the iframe.
+  // Its @font-face rules are collected for the page, since a shadow root
+  // does not load fonts.
+  function sheetText(doc, frameUnits, fonts) {
+    var out = [];
+    function walk(rules, base) {
+      var acc = [];
+      for (var i = 0; i < rules.length; i++) {
+        var r = rules[i], t;
+        if (r.type === 3) { // @import
+          try { if (r.styleSheet) acc.push(walk(r.styleSheet.cssRules, r.styleSheet.href || base)); } catch (e) {}
+          continue;
+        }
+        if (r.type === 5) { fonts.push(absolutize(r.cssText, base)); continue; } // @font-face
+        if (r.type === 1) {
+          var css = r.cssText, sel = r.selectorText;
+          t = css.indexOf(sel) === 0 ? rewriteSelector(sel) + css.slice(sel.length)
+                                     : rewriteSelector(sel) + '{' + r.style.cssText + '}';
+        } else if (r.cssRules && r.type !== 7) {
+          t = r.cssText.slice(0, r.cssText.indexOf('{')) + '{' + walk(r.cssRules, base) + '}';
+        } else {
+          t = r.cssText;
+        }
+        acc.push(absolutize(t, base));
+      }
+      return acc.join('\n');
+    }
+    for (var i = 0; i < doc.styleSheets.length; i++) {
+      var sh = doc.styleSheets[i], rules;
+      if (sh.disabled || (sh.ownerNode && sh.ownerNode.closest && sh.ownerNode.closest('.lg-mirror-layer'))) continue;
+      try { rules = sh.cssRules; } catch (e) { continue; } // another site's sheet
+      var t = walk(rules, sh.href || doc.baseURI);
+      var media = sh.media && sh.media.mediaText;
+      out.push(media && media !== 'all' ? '@media ' + media + '{' + t + '}' : t);
+    }
+    var text = out.join('\n');
+    if (frameUnits) {
+      text = text.replace(/(-?\d*\.?\d+)(d|s|l)?v(w|h|min|max)\b/g, function (m, n, k, u) {
+        return 'calc(' + n + ' * var(--lg-v' + u + '))';
+      });
+    }
+    return text;
+  }
+
+  var fontStyle = null, fontsSeen = {};
+  function addFonts(list) {
+    var fresh = list.filter(function (f) { if (fontsSeen[f]) return false; fontsSeen[f] = 1; return true; });
+    if (!fresh.length) return;
+    if (!fontStyle) {
+      fontStyle = document.createElement('style');
+      fontStyle.className = 'lg-mirror-fonts';
+      document.head.appendChild(fontStyle);
+    }
+    fontStyle.textContent += fresh.join('\n');
+  }
+
+  // The layout of a video, given to the canvas that stands in for it, since
+  // rules written for video no longer reach it.
+  var MEDIA_PROPS = ['display', 'position', 'top', 'right', 'bottom', 'left', 'width', 'height',
+    'min-width', 'min-height', 'max-width', 'max-height', 'margin-top', 'margin-right', 'margin-bottom',
+    'margin-left', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'box-sizing',
+    'border-top-left-radius', 'border-top-right-radius', 'border-bottom-left-radius',
+    'border-bottom-right-radius', 'border-top', 'border-right', 'border-bottom', 'border-left',
+    'object-fit', 'object-position', 'transform', 'transform-origin', 'opacity', 'z-index',
+    'visibility', 'vertical-align', 'background-color', 'filter', 'clip-path', 'aspect-ratio',
+    'grid-area', 'align-self', 'justify-self', 'flex', 'order', 'mix-blend-mode', 'overflow'];
+  function styleLike(orig, c) {
+    var cs = getComputedStyle(orig), parts = [];
+    MEDIA_PROPS.forEach(function (p) { parts.push(p + ':' + cs.getPropertyValue(p)); });
+    c.setAttribute('style', parts.join(';'));
+  }
+
+  function DocMirror(doc, host, opts) {
+    var self = this;
+    this.doc = doc; this.opts = opts || {};
+    this.map = new Map(); this.back = new WeakMap();
+    this.media = []; this.frames = []; this.scrolled = [];
+    var fonts = [];
+    var sheet = new CSSStyleSheet();
+    sheet.replaceSync(sheetText(doc, this.opts.frame, fonts) +
+      '\n:host{display:block;contain:layout paint}' +
+      '\n.lg-m-hide,.lg-m-hide *{visibility:hidden!important}');
+    addFonts(fonts);
+    var sr = host.shadowRoot || host.attachShadow({ mode: 'open' });
+    sr.adoptedStyleSheets = [sheet];
+    var h = document.createElement('div'), b = document.createElement('div');
+    this.html = h; this.body = b;
+    this.copyRoot(doc.documentElement, h, 'lg-m-html');
+    this.copyRoot(doc.body, b, 'lg-m-body');
+    h.appendChild(b);
+    while (sr.firstChild) sr.removeChild(sr.firstChild);
+    sr.appendChild(h);
+    for (var n = doc.body.firstChild; n; n = n.nextSibling) { var c = this.clone(n); if (c) b.appendChild(c); }
+    this.restoreScroll();
+    this.mo = new MutationObserver(function (list) { self.apply(list); });
+    this.mo.observe(doc.documentElement, { subtree: true, attributes: true, childList: true, characterData: true });
+  }
+
+  DocMirror.prototype.copyRoot = function (orig, c, cls) {
+    for (var i = c.attributes.length - 1; i >= 0; i--) c.removeAttribute(c.attributes[i].name);
+    for (var j = 0; j < orig.attributes.length; j++) {
+      var a = orig.attributes[j];
+      if (a.name === 'id') continue;
+      c.setAttribute(a.name, a.value);
+    }
+    c.classList.add(cls);
+    if (this.opts.frame && cls === 'lg-m-html') {
+      var w = this.opts.frame.clientWidth / 100, hh = this.opts.frame.clientHeight / 100;
+      c.style.setProperty('--lg-vw', w + 'px');
+      c.style.setProperty('--lg-vh', hh + 'px');
+      c.style.setProperty('--lg-vmin', Math.min(w, hh) + 'px');
+      c.style.setProperty('--lg-vmax', Math.max(w, hh) + 'px');
+    }
+  };
+
+  DocMirror.prototype.skip = function (n) {
+    var o = this.opts;
+    if (o.skip && o.skip(n)) return true;
+    // Anything fixed to the screen is not behind the glass in the page, and
+    // inside the copy it would be fixed to the copy instead.
+    return !o.frame && getComputedStyle(n).position === 'fixed';
+  };
+
+  DocMirror.prototype.clone = function (n) {
+    var c;
+    if (n.nodeType === 3) { c = document.createTextNode(n.data); this.map.set(n, c); return c; }
+    if (n.nodeType !== 1) return null;
+    var tag = n.localName;
+    if (tag === 'script' || tag === 'noscript' || tag === 'template' || tag === 'style' || tag === 'link' || tag === 'meta') return null;
+    if (tag === 'source' && n.parentNode && n.parentNode.localName === 'picture') return null;
+    if (this.skip(n)) return null;
+    if (tag === 'video') {
+      c = document.createElement('canvas');
+      c.className = n.className;
+      styleLike(n, c);
+      var vm = { o: n, c: c, video: true, t: -1, vis: false };
+      this.media.push(vm);
+      // A new video frame is painted the moment the video presents it.
+      if (n.requestVideoFrameCallback) {
+        var onFrame = function () {
+          if (!c.isConnected) return;
+          if (vm.vis) drawVideo(vm);
+          n.requestVideoFrameCallback(onFrame);
+        };
+        n.requestVideoFrameCallback(onFrame);
+      }
+    } else if (tag === 'iframe') {
+      c = document.createElement('div');
+      c.className = n.className;
+      styleLike(n, c);
+      c.style.overflow = 'hidden';
+      var rec = { o: n, c: c, m: null, doc: null, near: false };
+      this.frames.push(rec);
+      var self = this;
+      // Copied once it is near the glass (paint, below), and again whenever
+      // it loads a new document while near.
+      n.addEventListener('load', function () { if (rec.near && rec.c.isConnected) self.attachFrame(rec); });
+    } else {
+      c = n.cloneNode(false);
+      // The glass itself is not behind the glass: it keeps its place in the
+      // copy's layout but is not drawn.
+      if (this.opts.hide && this.opts.hide(n)) c.classList.add('lg-m-hide');
+      if (tag === 'img') this.img(n, c);
+      else if (tag === 'canvas') this.media.push({ o: n, c: c, video: false });
+      for (var k = n.firstChild; k; k = k.nextSibling) { var cc = this.clone(k); if (cc) c.appendChild(cc); }
+    }
+    if (n.scrollLeft || n.scrollTop) this.scrolled.push(n);
+    this.map.set(n, c); this.back.set(c, n);
+    return c;
+  };
+
+  // A picture loads in the copy once it has loaded on the page, so the copy
+  // never asks for anything the page has not.
+  DocMirror.prototype.img = function (n, c) {
+    c.removeAttribute('loading');
+    if (n.currentSrc) { c.removeAttribute('srcset'); c.removeAttribute('sizes'); c.src = n.currentSrc; }
+    if (!n.complete) {
+      n.addEventListener('load', function () {
+        if (n.currentSrc) { c.removeAttribute('srcset'); c.removeAttribute('sizes'); c.src = n.currentSrc; }
+      }, { once: true });
+    }
+  };
+
+  DocMirror.prototype.attachFrame = function (rec) {
+    var d = null;
+    try { d = rec.o.contentDocument; } catch (e) {}
+    if (!d || !d.body || d === rec.doc || (rec.o.contentWindow && rec.o.contentWindow.location.href === 'about:blank')) return;
+    if (rec.off) { try { rec.off(); } catch (e) {} rec.off = null; }
+    if (rec.m) rec.m.stop();
+    rec.doc = d;
+    var inner = document.createElement('div');
+    inner.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;contain:strict';
+    while (rec.c.firstChild) rec.c.removeChild(rec.c.firstChild);
+    rec.c.appendChild(inner);
+    // The document's background fills the whole iframe, as the root's
+    // background does (taken from body when html has none).
+    var fw = rec.o.contentWindow, hcs = fw.getComputedStyle(d.documentElement), bcs = fw.getComputedStyle(d.body);
+    var clear = function (cs) { return cs.backgroundImage === 'none' && /rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor); };
+    var bg = !clear(hcs) ? hcs : (!clear(bcs) ? bcs : null);
+    if (bg) { inner.style.backgroundColor = bg.backgroundColor; inner.style.backgroundImage = bg.backgroundImage; }
+    rec.m = new DocMirror(d, inner, { frame: rec.o });
+    var self = this;
+    var win = rec.o.contentWindow, follow = function () {
+      if (rec.m) rec.m.html.style.transform = 'translate(' + (-win.scrollX) + 'px,' + (-win.scrollY) + 'px)';
+    };
+    // The copy's own scrolled panels, tracked like the page's.
+    var panels = function (e) { if (rec.m) self.scrollOf(rec.m, e.target); };
+    win.addEventListener('scroll', follow, { passive: true });
+    d.addEventListener('scroll', panels, { capture: true, passive: true });
+    rec.off = function () {
+      win.removeEventListener('scroll', follow, { passive: true });
+      d.removeEventListener('scroll', panels, { capture: true, passive: true });
+    };
+    follow();
+  };
+
+  DocMirror.prototype.detachFrame = function (rec) {
+    if (rec.off) { try { rec.off(); } catch (e) {} rec.off = null; }
+    if (rec.m) rec.m.stop();
+    rec.m = null; rec.doc = null;
+    while (rec.c.firstChild) rec.c.removeChild(rec.c.firstChild);
+  };
+
+  DocMirror.prototype.scrollOf = function (m, t) {
+    var c = m.map.get(t);
+    if (c && c.nodeType === 1) { c.scrollLeft = t.scrollLeft; c.scrollTop = t.scrollTop; }
+  };
+
+  DocMirror.prototype.restoreScroll = function () {
+    var self = this;
+    this.scrolled.forEach(function (n) { self.scrollOf(self, n); });
+    this.scrolled = [];
+  };
+
+  DocMirror.prototype.apply = function (list) {
+    var rebuild = new Set();
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i], t = r.target;
+      if (r.type === 'childList') { rebuild.add(t); continue; }
+      if (r.type === 'characterData') { var tc = this.map.get(t); if (tc) tc.data = t.data; continue; }
+      // attributes
+      if (t === this.doc.documentElement) { this.copyRoot(t, this.html, 'lg-m-html'); continue; }
+      if (t === this.doc.body) { this.copyRoot(t, this.body, 'lg-m-body'); continue; }
+      var c = this.map.get(t);
+      if (!c) continue;
+      var tag = t.localName, name = r.attributeName;
+      if (tag === 'video' || tag === 'iframe') {
+        if (name === 'class' || name === 'style' || name === 'hidden') { c.className = t.className; styleLike(t, c); if (tag === 'iframe') c.style.overflow = 'hidden'; }
+        continue;
+      }
+      var v = t.getAttribute(name);
+      if (tag === 'img' && (name === 'src' || name === 'srcset' || name === 'sizes' || name === 'loading')) { this.img(t, c); continue; }
+      if (v === null) c.removeAttribute(name); else c.setAttribute(name, v);
+      if (name === 'class' && this.opts.hide && this.opts.hide(t)) c.classList.add('lg-m-hide');
+    }
+    var self = this;
+    rebuild.forEach(function (t) {
+      var c = t === self.doc.body ? self.body : self.map.get(t);
+      if (!c || t === self.doc.documentElement || t.localName === 'iframe' || t.localName === 'video') return;
+      while (c.firstChild) c.removeChild(c.firstChild);
+      for (var k = t.firstChild; k; k = k.nextSibling) { var cc = self.clone(k); if (cc) c.appendChild(cc); }
+    });
+    if (rebuild.size) {
+      this.media = this.media.filter(function (m) { return m.c.isConnected; });
+      this.frames = this.frames.filter(function (f) { return f.c.isConnected; });
+      this.restoreScroll();
+    }
+    dirtyAnims = true;
+  };
+
+  DocMirror.prototype.stop = function () {
+    this.mo.disconnect();
+    var self = this;
+    this.frames.forEach(function (f) { f.near = false; self.detachFrame(f); });
+  };
+
+  // Paint each video and canvas under the glass into its stand-in.
+  // Where a picture's own pixels land inside its box, after object-fit and
+  // object-position, in CSS px.
+  function contentBox(rw, rh, iw, ih, cs) {
+    var fit = cs.objectFit, s;
+    if (fit === 'fill' || !iw || !ih) return { x: 0, y: 0, w: rw, h: rh };
+    if (fit === 'cover') s = Math.max(rw / iw, rh / ih);
+    else if (fit === 'none') s = 1;
+    else if (fit === 'scale-down') s = Math.min(1, rw / iw, rh / ih);
+    else s = Math.min(rw / iw, rh / ih);
+    var w = iw * s, h = ih * s, p = (cs.objectPosition || '50% 50%').split(' ');
+    var at = function (v, free) { return /%$/.test(v) ? free * parseFloat(v) / 100 : (parseFloat(v) || 0); };
+    return { x: at(p[0] || '50%', rw - w), y: at(p[1] || '50%', rh - h), w: w, h: h };
+  }
+
+  // Draw only the part of a picture that is under the glass (box, on
+  // screen), at the copy's own resolution: the rest of the copy is never
+  // seen, so a phone does not redraw a whole video for a strip of glass.
+  function drawPart(src, dst, iw, ih, r, box) {
+    if (!box) { dst.getContext('2d').drawImage(src, 0, 0, iw, ih, 0, 0, dst.width, dst.height); return; }
+    var x0 = Math.max(r.left, box.left - 2) - r.left, y0 = Math.max(r.top, box.top - 2) - r.top;
+    var x1 = Math.min(r.right, box.right + 2) - r.left, y1 = Math.min(r.bottom, box.bottom + 2) - r.top;
+    if (x1 <= x0 || y1 <= y0) return;
+    var cb = contentBox(r.width, r.height, iw, ih, getComputedStyle(src));
+    var sx0 = Math.max(0, (x0 - cb.x) / cb.w * iw), sy0 = Math.max(0, (y0 - cb.y) / cb.h * ih);
+    var sx1 = Math.min(iw, (x1 - cb.x) / cb.w * iw), sy1 = Math.min(ih, (y1 - cb.y) / cb.h * ih);
+    if (sx1 <= sx0 || sy1 <= sy0) return;
+    sx0 = Math.floor(sx0); sy0 = Math.floor(sy0); sx1 = Math.ceil(sx1); sy1 = Math.ceil(sy1);
+    var k = dst.width / iw, ctx = dst.getContext('2d');
+    ctx.clearRect(sx0 * k, sy0 * k, (sx1 - sx0) * k, (sy1 - sy0) * k);
+    ctx.drawImage(src, sx0, sy0, sx1 - sx0, sy1 - sy0, sx0 * k, sy0 * k, (sx1 - sx0) * k, (sy1 - sy0) * k);
+  }
+
+  function drawVideo(m) {
+    var o = m.o;
+    try {
+      if (o.readyState < 2 || !o.videoWidth) return;
+      var r = o.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1);
+      var w = Math.max(1, Math.round(Math.min(o.videoWidth, r.width * dpr)));
+      var h = Math.max(1, Math.round(w * o.videoHeight / o.videoWidth));
+      if (m.c.width !== w || m.c.height !== h) { m.c.width = w; m.c.height = h; }
+      drawPart(o, m.c, o.videoWidth, o.videoHeight, r, m.box);
+      m.t = o.currentTime; m.drawnAt = m.key;
+    } catch (e) {}
+  }
+
+  DocMirror.prototype.paint = function (box) {
+    for (var i = 0; i < this.media.length; i++) {
+      var m = this.media[i], o = m.o, r = o.getBoundingClientRect();
+      var vis = !box || !(r.right < box.left || r.left > box.right || r.bottom < box.top || r.top > box.bottom);
+      m.vis = vis;
+      if (!vis) {
+        // Far from the glass, the stand-in gives its memory back.
+        if (box && m.c.width > 1 && (r.bottom < box.top - window.innerHeight || r.top > box.bottom + window.innerHeight)) {
+          m.c.width = m.c.height = 1; m.t = -1; m.drawnAt = null;
+        }
+        continue;
+      }
+      m.box = box;
+      m.key = box ? Math.round(r.left - box.left) + ',' + Math.round(r.top - box.top) : 'all';
+      try {
+        if (m.video) {
+          if (m.t === o.currentTime && m.drawnAt === m.key) continue;  // same frame, same place
+          drawVideo(m);
+        } else {
+          if (!o.width || !o.height) continue;
+          if (m.c.width !== o.width || m.c.height !== o.height) { m.c.width = o.width; m.c.height = o.height; }
+          drawPart(o, m.c, o.width, o.height, r, box);
+        }
+      } catch (e) {}
+    }
+    for (var j = 0; j < this.frames.length; j++) {
+      var f = this.frames[j], fr = f.o.getBoundingClientRect();
+      // A prototype is copied only while it is within a screen of the glass,
+      // so a page of them holds one or two copies at a time, not all.
+      if (box) {
+        var far = fr.bottom < box.top - window.innerHeight || fr.top > box.bottom + window.innerHeight;
+        f.near = !far;
+        if (far && f.m) this.detachFrame(f);
+        else if (!far && !f.m) this.attachFrame(f);
+      }
+      if (!f.m) continue;
+      if (box && (fr.right < box.left || fr.left > box.right || fr.bottom < box.top || fr.top > box.bottom)) continue;
+      // The glass in the iframe's own coordinates (it may be drawn scaled).
+      var sc = fr.width / (f.o.clientWidth || fr.width) || 1;
+      f.m.paint(box ? {
+        left: (box.left - fr.left) / sc, top: (box.top - fr.top) / sc,
+        right: (box.right - fr.left) / sc, bottom: (box.bottom - fr.top) / sc
+      } : null);
+    }
+  };
+
+  // CSS animations and transitions in the copy start when the copy is made,
+  // so they are set to the real ones' time; script animations (Element.animate)
+  // are recreated on the copy at the same time.
+  var dirtyAnims = true;
+  function syncAnims(mirrors) {
+    if (!document.getAnimations) return;
+    var all = document.getAnimations(), byTarget = new Map();
+    all.forEach(function (a) {
+      var t = a.effect && a.effect.target;
+      if (!t) return;
+      var key = t, pseudo = a.effect.pseudoElement || '';
+      if (!byTarget.has(key)) byTarget.set(key, []);
+      byTarget.get(key).push({ a: a, pseudo: pseudo });
+    });
+    function frameMirrors(m, out) { out.push(m); m.frames.forEach(function (f) { if (f.m) frameMirrors(f.m, out); }); return out; }
+    var ms = [];
+    mirrors.forEach(function (m) { frameMirrors(m, ms); });
+    ms.forEach(function (m) {
+      var docAnims = m.doc === document ? null : (m.doc.getAnimations ? m.doc.getAnimations() : []);
+      if (docAnims) docAnims.forEach(function (a) {
+        var t = a.effect && a.effect.target; if (!t) return;
+        if (!byTarget.has(t)) byTarget.set(t, []);
+        byTarget.get(t).push({ a: a, pseudo: a.effect.pseudoElement || '' });
+      });
+      byTarget.forEach(function (list, t) {
+        var c = m.map.get(t);
+        if (!c || c.nodeType !== 1) return;
+        var mine = c.getAnimations({ subtree: true }).filter(function (b) { return b.effect && b.effect.target === c; })
+          .map(function (b) { return { a: b, pseudo: b.effect.pseudoElement || '' }; });
+        list.forEach(function (o) {
+          var a = o.a, name = a.animationName || a.transitionProperty || null, match = null;
+          for (var i = 0; i < mine.length; i++) {
+            var b = mine[i].a;
+            if (mine[i].pseudo !== o.pseudo) continue;
+            if (name ? (b.animationName || b.transitionProperty) === name : b.__lgFrom === a) { match = b; break; }
+          }
+          if (!match && !name && a.effect.getKeyframes) {
+            try {
+              match = c.animate(a.effect.getKeyframes(), a.effect.getTiming());
+              match.__lgFrom = a;
+            } catch (e) { return; }
+          }
+          if (!match) return;
+          try {
+            if (a.playbackRate !== match.playbackRate) match.playbackRate = a.playbackRate;
+            if (a.currentTime !== null && (match.currentTime === null || Math.abs(match.currentTime - a.currentTime) > 16)) match.currentTime = a.currentTime;
+            if (a.playState === 'paused' && match.playState !== 'paused') match.pause();
+            if (a.playState === 'running' && match.playState === 'paused') match.play();
+          } catch (e) {}
+        });
+      });
+    });
+  }
+
+  // One layer for a set of glass that shares a place on screen: the header's
+  // pills, or the Pause motion button.
+  function Layer(members, z) {
+    this.members = members;
+    var l = this.el = document.createElement('div');
+    l.className = 'lg-mirror-layer';
+    l.setAttribute('aria-hidden', 'true');
+    l.inert = true;
+    l.style.zIndex = z;
+    this.bounce = document.createElement('div');
+    this.bounce.className = 'lg-mirror-bounce';
+    this.page = document.createElement('div');
+    this.page.className = 'lg-mirror-page';
+    this.bounce.appendChild(this.page);
+    l.appendChild(this.bounce);
+    document.body.appendChild(l);
+    this.key = '';
+    this.on = false;
+    this.box = null;
+    this.dm = null;
+  }
+
+  var MAPS_MEM = {};
+  function pillMap(w, h, r) {
+    var k = w + 'x' + h + 'x' + r;
+    return MAPS_MEM[k] || (MAPS_MEM[k] = avMapCanvas(w, h, r));
+  }
+
+  function isGlass(p) {
+    var cs = getComputedStyle(p);
+    return cs.getPropertyValue('--lg-is-glass').trim() === '1' && cs.display !== 'none' && cs.visibility !== 'hidden';
+  }
+
+  // Glass fixed to the screen (the header) gets a layer fixed to the screen
+  // that follows the scroll; glass in the page's flow (the Pause motion
+  // button on a phone) gets a layer in the page that scrolls with it.
+  function onScreen(p) {
+    for (var n = p; n && n.nodeType === 1; n = n.parentElement) {
+      if (getComputedStyle(n).position === 'fixed') return true;
+    }
+    return false;
+  }
+
+  function radiusOf(p, w, h) {
+    var r = parseFloat(getComputedStyle(p).borderTopLeftRadius) || 0;
+    return Math.min(r, w / 2, h / 2);
+  }
+
+  function rrect(x, y, w, h, r) {
+    return 'M' + (x + r) + ' ' + y + 'H' + (x + w - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + (x + w) + ' ' + (y + r) +
+      'V' + (y + h - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + (x + w - r) + ' ' + (y + h) +
+      'H' + (x + r) + 'A' + r + ' ' + r + ' 0 0 1 ' + x + ' ' + (y + h - r) +
+      'V' + (y + r) + 'A' + r + ' ' + r + ' 0 0 1 ' + (x + r) + ' ' + y + 'Z';
+  }
+
+  var filterSeq = 0;
+  Layer.prototype.layout = function (max) {
+    var glass = this.members.filter(isGlass);
+    var l = this.el;
+    if (!glass.length) {
+      if (this.on) { this.on = false; l.classList.remove('is-on'); }
+      return;
+    }
+    var fixed = onScreen(glass[0]);
+    var sx = fixed ? 0 : window.scrollX, sy = fixed ? 0 : window.scrollY;
+    var rects = glass.map(function (p) {
+      var r = p.getBoundingClientRect();
+      return { left: r.left + sx, top: r.top + sy, right: r.right + sx, bottom: r.bottom + sy, width: r.width, height: r.height };
+    });
+    this.fixed = fixed;
+    l.style.position = fixed ? 'fixed' : 'absolute';
+    var L = Infinity, T = Infinity, R = -Infinity, B = -Infinity;
+    rects.forEach(function (r) { L = Math.min(L, r.left); T = Math.min(T, r.top); R = Math.max(R, r.right); B = Math.max(B, r.bottom); });
+    L = Math.floor(L) - 1; T = Math.floor(T) - 1; R = Math.ceil(R) + 1; B = Math.ceil(B) + 1;
+    var W = R - L, H = B - T;
+    this.box = { left: L, top: T, right: R, bottom: B };
+    var parts = [], key = [L, T, W, H].join(',');
+    var pieces = rects.map(function (r, i) {
+      var x = Math.round(r.left) - L, y = Math.round(r.top) - T, w = Math.round(r.width), h = Math.round(r.height);
+      var rad = radiusOf(glass[i], w, h);
+      parts.push(rrect(x, y, w, h, rad));
+      key += '|' + [x, y, w, h, rad].join(',');
+      return { x: x, y: y, w: w, h: h, r: rad };
+    });
+    l.style.left = L + 'px'; l.style.top = T + 'px';
+    l.style.width = W + 'px'; l.style.height = H + 'px';
+    var page = this.page;
+    page.style.width = document.documentElement.clientWidth + 'px';
+    page.style.setProperty('--lg-l', L);
+    page.style.setProperty('--lg-t', T);
+    page.style.setProperty('--lg-max', max);
+    var scrolls = fixed && SDA && max > 0;
+    page.classList.toggle('is-scroll', scrolls);
+    if (!fixed) page.style.transform = 'translate3d(' + (-L) + 'px,' + (-T) + 'px,0)';
+    else if (!scrolls) page.style.transform = 'translate3d(' + (-L) + 'px,' + (-(T + Math.max(0, Math.min(max, window.scrollY)))) + 'px,0)';
+    else page.style.transform = '';
+    if (key !== this.key) {
+      this.key = key;
+      // The pills' maps, laid into one map the size of the strip.
+      var c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      var ctx = c.getContext('2d');
+      ctx.fillStyle = 'rgb(128,128,128)';
+      ctx.fillRect(0, 0, W, H);
+      var short = Infinity;
+      pieces.forEach(function (p) {
+        ctx.drawImage(pillMap(p.w, p.h, p.r), p.x, p.y);
+        short = Math.min(short, p.w, p.h);
+      });
+      var id = 'lg-mirror-' + (++filterSeq), url = c.toDataURL();
+      var old = this.filterId && document.getElementById(this.filterId);
+      defs.appendChild(avFilter(id, W, H, 0, url, short));
+      var apply = function () {
+        l.style.filter = l.style.webkitFilter = 'none';
+        void l.offsetWidth;
+        l.style.filter = l.style.webkitFilter = 'url(#' + id + ')';
+      };
+      apply();
+      // WebKit draws the filter once before the map has decoded, comes out
+      // white, and keeps that; set again once the map is ready.
+      var probe = new Image();
+      probe.onload = function () { requestAnimationFrame(apply); };
+      probe.src = url;
+      l.style.clipPath = 'path("' + parts.join('') + '")';
+      l.style.webkitClipPath = l.style.clipPath;
+      if (old) old.remove();
+      this.filterId = id;
+    }
+    if (!this.on) { this.on = true; l.classList.add('is-on'); }
+  };
+
+  function startMirror() {
+    var skipNodes = [];
+    var skip = function (n) {
+      for (var i = 0; i < skipNodes.length; i++) if (skipNodes[i] === n) return true;
+      return n.classList && (n.classList.contains('lg-mirror-layer') || n.classList.contains('nav-ghost') || n.classList.contains('nav'));
+    };
+    skipNodes.push(defs);
+    var viewer = document.getElementById('viewer');
+    if (viewer) skipNodes.push(viewer);
+
+    var hide = function (n) { return n.classList && n.classList.contains('lg-glass'); };
+    var layers = [];
+    var navPills = [].slice.call(document.querySelectorAll('.nav .nav-logo, .nav .nav-center, .nav .nav-right'));
+    if (navPills.length) layers.push(new Layer(navPills, 99));
+    var motion = [].slice.call(document.querySelectorAll('.motion-toggle.lg-glass'));
+    if (motion.length) layers.push(new Layer(motion, 89));
+    // The header's copy is made now; glass in the page's flow gets its copy
+    // when it comes near (see frame below).
+    layers.forEach(function (ly) { ly.dm = ly.members.some(onScreen) ? new DocMirror(document, ly.page, { skip: skip, hide: hide }) : null; });
+    function liveMirrors() { return layers.filter(function (ly) { return ly.dm; }).map(function (ly) { return ly.dm; }); }
+    function clearShadow(host) { var sr = host.shadowRoot; if (sr) while (sr.firstChild) sr.removeChild(sr.firstChild); }
+    var mirrors = liveMirrors();
+
+    function maxScroll() {
+      var se = document.scrollingElement || document.documentElement;
+      return Math.max(0, se.scrollHeight - window.innerHeight);
+    }
+    var max = maxScroll();
+    function layoutAll() {
+      max = maxScroll();
+      layers.forEach(function (ly) { ly.layout(max); });
+    }
+    var pending = false;
+    function schedule() { if (!pending) { pending = true; requestAnimationFrame(function () { pending = false; layoutAll(); }); } }
+    layoutAll();
+
+    // The glass comes and goes with the header's state (scrolled, over the
+    // rain, the current page), and moves with the window and the type.
+    var watch = new MutationObserver(schedule);
+    watch.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    var nav = document.querySelector('.nav');
+    if (nav) watch.observe(nav, { attributes: true, subtree: true, attributeFilter: ['class', 'style'] });
+    motion.forEach(function (m) { watch.observe(m, { attributes: true, attributeFilter: ['class', 'style', 'hidden'] }); });
+    window.addEventListener('resize', schedule);
+    if (window.visualViewport) visualViewport.addEventListener('resize', schedule);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+    if ('ResizeObserver' in window) {
+      var ro = new ResizeObserver(schedule);
+      ro.observe(document.body);
+      navPills.concat(motion).forEach(function (p) { ro.observe(p); });
+    }
+    // The copy is laid out for one width; a new width is a new copy.
+    var lastW = document.documentElement.clientWidth;
+    window.addEventListener('resize', function () {
+      var w = document.documentElement.clientWidth;
+      if (w === lastW) return;
+      lastW = w;
+      layers.forEach(function (ly) { if (ly.dm) { ly.dm.stop(); ly.dm = new DocMirror(document, ly.page, { skip: skip, hide: hide }); } });
+      mirrors = liveMirrors();
+      dirtyAnims = true;
+    });
+
+    // Panels scrolled sideways, such as the comparison table on a phone.
+    document.addEventListener('scroll', function (e) {
+      var t = e.target;
+      if (t === document || t === document.documentElement) return;
+      mirrors.forEach(function (m) { m.scrollOf(m, t); });
+    }, { capture: true, passive: true });
+
+    // Past the top or the bottom, Safari's bounce moves the page but not the
+    // scroll timeline, so the copy is moved by the overshoot.
+    window.addEventListener('scroll', function () {
+      var y = window.scrollY, over = y < 0 ? -y : (y > max ? max - y : 0);
+      layers.forEach(function (ly) {
+        if (!ly.fixed) return;
+        ly.bounce.style.transform = over ? 'translate3d(0,' + over + 'px,0)' : '';
+        if (!ly.page.classList.contains('is-scroll') && ly.box) {
+          ly.page.style.transform = 'translate3d(' + (-ly.box.left) + 'px,' + (-(ly.box.top + Math.max(0, Math.min(max, y)))) + 'px,0)';
+        }
+      });
+    }, { passive: true });
+
+    // Each frame: paint the moving pictures under the glass, keep animations
+    // on the page's clock, and watch that scrolling stays smooth.
+    var last = performance.now(), slow = [], since = performance.now(), animTick = 0, probe = 0, prevY = window.scrollY;
+    var stats = { frames: 0, paint: 0, anims: 0 };
+    function frame(now) {
+      var dt = now - last, t0 = performance.now(); last = now;
+      stats.frames++;
+      layers.forEach(function (ly) {
+        if (!ly.on || !ly.box) return;
+        var b = ly.box, x = ly.fixed ? 0 : window.scrollX, y = ly.fixed ? 0 : window.scrollY;
+        var v = { left: b.left - x, top: b.top - y, right: b.right - x, bottom: b.bottom - y };
+        // Glass in the page's flow keeps a copy only while it is within a
+        // screen of being seen.
+        if (!ly.fixed) {
+          var near = v.bottom > -window.innerHeight && v.top < 2 * window.innerHeight;
+          if (near && !ly.dm) { ly.dm = new DocMirror(document, ly.page, { skip: skip, hide: hide }); mirrors = liveMirrors(); dirtyAnims = true; }
+          else if (!near && ly.dm) { ly.dm.stop(); ly.dm = null; clearShadow(ly.page); mirrors = liveMirrors(); }
+        }
+        if (!ly.dm || v.bottom < 0 || v.top > window.innerHeight) return;
+        ly.dm.paint(v);
+      });
+      var t1 = performance.now(); stats.paint += t1 - t0;
+      if (dirtyAnims || now - animTick > 1000) { dirtyAnims = false; animTick = now; syncAnims(mirrors); }
+      stats.anims += performance.now() - t1;
+      // A slow scroll only counts against the glass if it is the glass's
+      // doing: the layers are hidden for a moment, and only if scrolling
+      // then runs clearly faster does the page fall back to the frost.
+      var sy = window.scrollY, moved = sy !== prevY;
+      prevY = sy;
+      if (moved && now - since > 3000 && (probe || layers.some(function (ly) { return ly.on; }))) {
+        slow.push(dt);
+        if (slow.length >= 40) {
+          var med = slow.slice().sort(function (a, b) { return a - b; })[20];
+          slow = [];
+          if (!probe && med > 34) {
+            probe = med;
+            layers.forEach(function (ly) { ly.el.style.display = 'none'; });
+          } else if (probe) {
+            layers.forEach(function (ly) { ly.el.style.display = ''; });
+            if (med < probe * 0.6) return fallback();
+            probe = 0;
+            since = now + 20000;  // judged fine; look again in a while
+          }
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+
+    function fallback() {
+      layers.forEach(function (ly) { if (ly.dm) ly.dm.stop(); ly.el.remove(); });
+      watch.disconnect();
+      root.classList.remove('lg-mirror');
+      root.classList.add('lg-frost');
+    }
+    var root = document.documentElement;
+    window.__lgMirror = { layers: layers, layout: layoutAll, stats: stats };
+  }
+
   function buildAll() { pills.forEach(build); }
+
+  if (MIRROR) { window.liquidGlass = function () {}; mirror(); return; }
 
   buildAll();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(buildAll);
