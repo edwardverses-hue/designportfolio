@@ -6044,7 +6044,7 @@ p, li, figcaption { text-wrap: pretty; }
 .dk-results__head { font-size: 14px; line-height: 1.5; letter-spacing: 0.01em; color: var(--grey); padding-bottom: 12px; border-bottom: 1px solid #E5E5E5; }
 /* Each row: how many drivers, big, then the finding and its evidence under it. No column or
    group labels: the number and the finding say it (Edward, 18 Dec: "too many words"). */
-.dk-results__row { display: grid; grid-template-columns: 4.5em minmax(0, 1fr); gap: 20px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid #E5E5E5; }
+.dk-results__row { display: grid; grid-template-columns: 1.5em minmax(0, 1fr); gap: 20px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid #E5E5E5; }
 .dk-results__n { font-size: 28px; line-height: 1.2; letter-spacing: 0; color: #000000; white-space: nowrap; }
 .dk-results__what { display: block; font-size: 16px; line-height: 1.6; letter-spacing: 0.03em; color: #000000; }
 .dk-results__proof { display: block; font-size: 16px; line-height: 1.6; letter-spacing: 0.03em; color: var(--grey); }
