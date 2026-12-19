@@ -46,7 +46,9 @@
   // ?glass=frost on any page's address shows the plain frost instead.
   var webkit = !chromium && /AppleWebKit/.test(navigator.userAgent);
   // ?glass=mirror forces it in any browser, for checking it against Chromium's own bend.
-  var MIRROR = (webkit || /[?&]glass=mirror(&|$)/.test(location.search)) && !reducedTransparency && !/[?&]glass=frost(&|$)/.test(location.search) &&
+  // Off by default while it is reworked (Edward found it poor on his iPhone,
+  // Dec 19); ?glass=mirror on a page's address turns it on for testing.
+  var MIRROR = /[?&]glass=mirror(&|$)/.test(location.search) && !reducedTransparency && !/[?&]glass=frost(&|$)/.test(location.search) &&
     'attachShadow' in Element.prototype && 'adoptedStyleSheets' in Document.prototype &&
     window.CSS && CSS.supports('clip-path', 'path("M0 0H1V1Z")');
   // Without the bend, Aave's 0.5px frost leaves page text running straight
