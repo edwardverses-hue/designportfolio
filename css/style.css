@@ -3801,17 +3801,6 @@ html.has-cursor .proto-screen iframe {
   top: 0;
 }
 
-/* The copy follows the page's scroll on the scroll's own timeline, so it
-   moves in the same frame as the page. --lg-l and --lg-t are the layer's
-   place on screen and --lg-max the page's scroll range, in px. */
-.lg-mirror-page.is-scroll {
-  animation: lg-mirror-scroll linear both;
-  animation-timeline: scroll(root block);
-}
-
-@keyframes lg-mirror-scroll {
-  from { transform: translate3d(calc(var(--lg-l) * -1px), calc(var(--lg-t) * -1px), 0); }
-  to   { transform: translate3d(calc(var(--lg-l) * -1px), calc((var(--lg-t) + var(--lg-max)) * -1px), 0); }
 }
 
 @media (prefers-reduced-transparency: reduce) {

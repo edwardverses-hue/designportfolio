@@ -972,7 +972,8 @@
     var src = m.getContext('2d').getImageData(0, 0, w, h).data, ctx = c.getContext('2d'), img = ctx.createImageData(w, h), d = img.data;
     for (var i = 0; i < src.length; i += 4) {
       d[i] = d[i + 1] = d[i + 2] = 255;
-      d[i + 3] = Math.max(0, Math.min(255, Math.round((src[i + 2] - 128) / 127 * 255 * AV.specular)));
+      // Chrome's filter adds the map's blue minus one half (0 to 0.5) as white.
+      d[i + 3] = Math.max(0, Math.min(255, Math.round((src[i + 2] - 128) * AV.specular)));
     }
     ctx.putImageData(img, 0, 0);
     c.toBlob(function (b) { if (b) done(SPEC_MEM[k] = URL.createObjectURL(b)); });
@@ -993,6 +994,18 @@
     this.filterId = id;
   };
 
+  // The copy is placed from window.scrollY itself, the same scroll the
+  // filter is drawn at, so it lines up however far Safari's toolbar has
+  // shrunk the page and through the bounce at either end. (A scroll-driven
+  // animation needed the page's scroll range, which on an iPhone changes
+  // with the toolbar and left the copy off by the difference.)
+  Layer.prototype.follow = function () {
+    if (!this.box) return;
+    var y = this.fixed ? window.scrollY : 0;
+    var t = 'translate3d(' + (-this.box.left) + 'px,' + (-(this.box.top + y)) + 'px,0)';
+    if (t !== this.lastT) { this.page.style.transform = t; this.lastT = t; }
+  };
+
   var filterSeq = 0;
   Layer.prototype.layout = function (max) {
     var glass = this.members.filter(isGlass);
@@ -1008,6 +1021,7 @@
       return { left: r.left + sx, top: r.top + sy, right: r.right + sx, bottom: r.bottom + sy, width: r.width, height: r.height };
     });
     this.fixed = fixed;
+    this.rects = rects;
     l.style.position = fixed ? 'fixed' : 'absolute';
     var L = Infinity, T = Infinity, R = -Infinity, B = -Infinity;
     rects.forEach(function (r) { L = Math.min(L, r.left); T = Math.min(T, r.top); R = Math.max(R, r.right); B = Math.max(B, r.bottom); });
@@ -1029,11 +1043,7 @@
     page.style.setProperty('--lg-l', L);
     page.style.setProperty('--lg-t', T);
     page.style.setProperty('--lg-max', max);
-    var scrolls = fixed && SDA && max > 0;
-    page.classList.toggle('is-scroll', scrolls);
-    if (!fixed) page.style.transform = 'translate3d(' + (-L) + 'px,' + (-T) + 'px,0)';
-    else if (!scrolls) page.style.transform = 'translate3d(' + (-L) + 'px,' + (-(T + Math.max(0, Math.min(max, window.scrollY)))) + 'px,0)';
-    else page.style.transform = '';
+    this.follow();
     if (key !== this.key) {
       this.key = key;
       // The pills' maps, laid into one map the size of the strip.
@@ -1140,23 +1150,25 @@
       mirrors.forEach(function (m) { m.scrollOf(m, t); });
     }, { capture: true, passive: true });
 
-    // Past the top or the bottom, Safari's bounce moves the page but not the
-    // scroll timeline, so the copy is moved by the overshoot.
-    window.addEventListener('scroll', function () {
-      var y = window.scrollY, over = y < 0 ? -y : (y > max ? max - y : 0);
-      layers.forEach(function (ly) {
-        if (!ly.fixed) return;
-        ly.bounce.style.transform = over ? 'translate3d(0,' + over + 'px,0)' : '';
-        if (!ly.page.classList.contains('is-scroll') && ly.box) {
-          ly.page.style.transform = 'translate3d(' + (-ly.box.left) + 'px,' + (-(ly.box.top + Math.max(0, Math.min(max, y)))) + 'px,0)';
-        }
-      });
-    }, { passive: true });
+    window.addEventListener('scroll', function () { layers.forEach(function (ly) { ly.follow(); }); }, { passive: true });
 
     // Each frame: paint the moving pictures under the glass, keep animations
     // on the page's clock, and watch that scrolling stays smooth.
     var last = performance.now(), slow = [], since = performance.now(), animTick = 0, probe = 0, prevY = window.scrollY;
-    var stats = { frames: 0, paint: 0, anims: 0 };
+    var stats = { frames: 0, paint: 0, anims: 0 }, geoTick = 0;
+    // The pills can change size without any event this hears (a font
+    // swapping in, the marker moving); check their boxes twice a second.
+    function geometryMoved() {
+      return layers.some(function (ly) {
+        if (!ly.on || !ly.rects) return false;
+        return ly.members.filter(isGlass).some(function (p, i) {
+          var r = p.getBoundingClientRect(), o = ly.rects[i];
+          if (!o) return true;
+          var sy = ly.fixed ? 0 : window.scrollY;
+          return Math.abs(r.left - o.left) > 0.5 || Math.abs(r.top + sy - o.top) > 0.5 || Math.abs(r.width - o.width) > 0.5 || Math.abs(r.height - o.height) > 0.5;
+        });
+      });
+    }
     function frame(now) {
       var dt = now - last, t0 = performance.now(); last = now;
       stats.frames++;
@@ -1172,6 +1184,7 @@
           else if (!near && ly.dm) { ly.dm.stop(); ly.dm = null; clearShadow(ly.page); mirrors = liveMirrors(); }
         }
         if (!ly.dm || v.bottom < 0 || v.top > window.innerHeight) return;
+        ly.follow();
         ly.dm.paint(v);
         // A fresh frame of the glass whenever what is under it may have
         // changed: the page moved, a picture or the copy changed (and for a
@@ -1187,6 +1200,7 @@
           ly.refresh();
         }
       });
+      if (now - geoTick > 500) { geoTick = now; if (geometryMoved()) layoutAll(); }
       var t1 = performance.now(); stats.paint += t1 - t0;
       if (dirtyAnims || now - animTick > 1000) { dirtyAnims = false; animTick = now; syncAnims(mirrors); }
       stats.anims += performance.now() - t1;
@@ -1223,6 +1237,41 @@
     }
     var root = document.documentElement;
     var api = window.__lgMirror = { layers: layers, layout: layoutAll, stats: stats, hold: false };
+    // ?debug on a page's address (with the mirror on): the glass's boxes
+    // outlined and its numbers on screen, for checking it on a phone.
+    if (/[?&]debug(&|=|$)/.test(location.search)) {
+      var info = document.createElement('pre'), outl = [];
+      info.style.cssText = 'position:fixed;left:6px;bottom:90px;z-index:9999;margin:0;padding:6px 8px;font:11px/1.35 ui-monospace,monospace;background:rgba(0,0,0,.78);color:#0f0;border-radius:8px;pointer-events:none;white-space:pre';
+      document.body.appendChild(info);
+      var refreshes = 0, oldRefresh = Layer.prototype.refresh;
+      Layer.prototype.refresh = function () { refreshes++; return oldRefresh.apply(this, arguments); };
+      var lastF = stats.frames, lastT = performance.now(), lastR = 0;
+      setInterval(function () {
+        var now = performance.now(), fps = (stats.frames - lastF) / (now - lastT) * 1000, rps = (refreshes - lastR) / (now - lastT) * 1000;
+        lastF = stats.frames; lastT = now; lastR = refreshes;
+        outl.forEach(function (o) { o.remove(); }); outl = [];
+        var lines = ['scrollY ' + window.scrollY.toFixed(1) + '  innerH ' + window.innerHeight + '  vvH ' + (window.visualViewport ? visualViewport.height.toFixed(1) : '-') + '  dpr ' + window.devicePixelRatio,
+          'fps ' + fps.toFixed(0) + '  glass redraws/s ' + rps.toFixed(0) + '  js ms/frame ' + ((stats.paint + stats.anims) / Math.max(1, stats.frames)).toFixed(2)];
+        layers.forEach(function (ly, i) {
+          lines.push('layer' + i + ' on=' + ly.on + ' fixed=' + ly.fixed + ' box=' + (ly.box ? [ly.box.left, ly.box.top, ly.box.right, ly.box.bottom].join(',') : '-') + ' copy=' + !!ly.dm);
+          lines.push('  transform ' + (ly.page.style.transform || '-'));
+          if (!ly.on) return;
+          ly.members.filter(isGlass).forEach(function (p) {
+            var r = p.getBoundingClientRect();
+            lines.push('  pill ' + [r.left, r.top, r.width, r.height].map(function (n) { return n.toFixed(1); }).join(','));
+            var o = document.createElement('div');
+            o.style.cssText = 'position:fixed;z-index:9998;pointer-events:none;border:1px solid #f0f;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;box-sizing:border-box';
+            document.body.appendChild(o); outl.push(o);
+          });
+          if (ly.box && ly.fixed) {
+            var o2 = document.createElement('div');
+            o2.style.cssText = 'position:fixed;z-index:9998;pointer-events:none;border:1px dashed #0f0;left:' + ly.box.left + 'px;top:' + ly.box.top + 'px;width:' + (ly.box.right - ly.box.left) + 'px;height:' + (ly.box.bottom - ly.box.top) + 'px;box-sizing:border-box';
+            document.body.appendChild(o2); outl.push(o2);
+          }
+        });
+        info.textContent = lines.join('\n');
+      }, 250);
+    }
   }
 
   function buildAll() { pills.forEach(build); }
