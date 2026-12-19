@@ -48,7 +48,14 @@
   // ?glass=mirror forces it in any browser, for checking it against Chromium's own bend.
   // Off by default while it is reworked (Edward found it poor on his iPhone,
   // Dec 19); ?glass=mirror on a page's address turns it on for testing.
-  var MIRROR = /[?&]glass=mirror(&|$)/.test(location.search) && !reducedTransparency && !/[?&]glass=frost(&|$)/.test(location.search) &&
+  // The choice is kept for the visit, so links to other pages keep it.
+  var askMirror = false;
+  try {
+    if (/[?&]glass=mirror(&|$)/.test(location.search)) sessionStorage.setItem('lg-glass', 'mirror');
+    if (/[?&]glass=frost(&|$)/.test(location.search)) sessionStorage.removeItem('lg-glass');
+    askMirror = sessionStorage.getItem('lg-glass') === 'mirror';
+  } catch (e) { askMirror = /[?&]glass=mirror(&|$)/.test(location.search); }
+  var MIRROR = askMirror && !reducedTransparency && !/[?&]glass=frost(&|$)/.test(location.search) &&
     'attachShadow' in Element.prototype && 'adoptedStyleSheets' in Document.prototype &&
     window.CSS && CSS.supports('clip-path', 'path("M0 0H1V1Z")');
   // Without the bend, Aave's 0.5px frost leaves page text running straight
