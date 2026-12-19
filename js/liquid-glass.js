@@ -579,21 +579,15 @@
     if (tag === 'script' || tag === 'noscript' || tag === 'template' || tag === 'style' || tag === 'link' || tag === 'meta') return null;
     if (tag === 'source' && n.parentNode && n.parentNode.localName === 'picture') return null;
     if (this.skip(n)) return null;
-    if (tag === 'video') {
-      c = document.createElement('canvas');
+    if (tag === 'video' || tag === 'canvas') {
+      // Safari will not run an SVG filter over a live video or a canvas
+      // (Aave's write-up), so in the copy they only keep their place; the
+      // glass over them is drawn with WebGL instead (GL, below).
+      c = document.createElement('div');
       c.className = n.className;
       styleLike(n, c);
-      var vm = { o: n, c: c, video: true, t: -1, vis: false, owner: this };
-      this.media.push(vm);
-      // A new video frame is painted the moment the video presents it.
-      if (n.requestVideoFrameCallback) {
-        var onFrame = function () {
-          if (!c.isConnected) return;
-          if (vm.vis) { drawVideo(vm); vm.owner.touch(); }
-          n.requestVideoFrameCallback(onFrame);
-        };
-        n.requestVideoFrameCallback(onFrame);
-      }
+      c.style.visibility = 'hidden';
+      this.media.push({ o: n, c: c, video: tag === 'video' });
     } else if (tag === 'iframe') {
       c = document.createElement('div');
       c.className = n.className;
@@ -611,7 +605,6 @@
       // copy's layout but is not drawn.
       if (this.opts.hide && this.opts.hide(n)) c.classList.add('lg-m-hide');
       if (tag === 'img') this.img(n, c);
-      else if (tag === 'canvas') this.media.push({ o: n, c: c, video: false });
       for (var k = n.firstChild; k; k = k.nextSibling) { var cc = this.clone(k); if (cc) c.appendChild(cc); }
     }
     if (n.scrollLeft || n.scrollTop) this.scrolled.push(n);
@@ -689,20 +682,36 @@
   };
 
   DocMirror.prototype.apply = function (list) {
-    this.touch();
-    var rebuild = new Set();
+    var rebuild = new Set(), relevant = false, self0 = this;
+    // Nodes the copy leaves out (the glass's own layers, the header, the
+    // fonts' style) coming and going change nothing in it.
+    var counts = function (nodes, removed) {
+      for (var j = 0; j < nodes.length; j++) {
+        var n = nodes[j];
+        if (removed ? self0.map.has(n) : !(n.nodeType === 1 && (self0.skip(n) || /^(script|style|link|meta)$/.test(n.localName)))) return true;
+      }
+      return false;
+    };
     for (var i = 0; i < list.length; i++) {
       var r = list[i], t = r.target;
-      if (r.type === 'childList') { rebuild.add(t); continue; }
-      if (r.type === 'characterData') { var tc = this.map.get(t); if (tc) tc.data = t.data; continue; }
+      if (r.type === 'childList') {
+        if ((t === this.doc.body || this.map.has(t)) && (counts(r.addedNodes, false) || counts(r.removedNodes, true))) { rebuild.add(t); relevant = true; }
+        continue;
+      }
+      if (r.type === 'characterData') { var tc = this.map.get(t); if (tc) { tc.data = t.data; relevant = true; } continue; }
       // attributes
-      if (t === this.doc.documentElement) { this.copyRoot(t, this.html, 'lg-m-html'); continue; }
-      if (t === this.doc.body) { this.copyRoot(t, this.body, 'lg-m-body'); continue; }
+      if (t === this.doc.documentElement) { this.copyRoot(t, this.html, 'lg-m-html'); relevant = true; continue; }
+      if (t === this.doc.body) { this.copyRoot(t, this.body, 'lg-m-body'); relevant = true; continue; }
       var c = this.map.get(t);
       if (!c) continue;
+      relevant = true;
       var tag = t.localName, name = r.attributeName;
-      if (tag === 'video' || tag === 'iframe') {
-        if (name === 'class' || name === 'style' || name === 'hidden') { c.className = t.className; styleLike(t, c); if (tag === 'iframe') c.style.overflow = 'hidden'; }
+      if (tag === 'video' || tag === 'iframe' || tag === 'canvas') {
+        if (name === 'class' || name === 'style' || name === 'hidden' || name === 'width' || name === 'height') {
+          c.className = t.className; styleLike(t, c);
+          if (tag === 'iframe') c.style.overflow = 'hidden'; else c.style.visibility = 'hidden';
+          relevant = true;
+        }
         continue;
       }
       var v = t.getAttribute(name);
@@ -722,7 +731,7 @@
       this.frames = this.frames.filter(function (f) { return f.c.isConnected; });
       this.restoreScroll();
     }
-    dirtyAnims = true;
+    if (relevant) { this.touch(); dirtyAnims = true; }
   };
 
   DocMirror.prototype.stop = function () {
@@ -746,64 +755,7 @@
     return { x: at(p[0] || '50%', rw - w), y: at(p[1] || '50%', rh - h), w: w, h: h };
   }
 
-  // Draw only the part of a picture that is under the glass (box, on
-  // screen), at the copy's own resolution: the rest of the copy is never
-  // seen, so a phone does not redraw a whole video for a strip of glass.
-  function drawPart(src, dst, iw, ih, r, box) {
-    if (!box) { dst.getContext('2d').drawImage(src, 0, 0, iw, ih, 0, 0, dst.width, dst.height); return; }
-    var x0 = Math.max(r.left, box.left - 2) - r.left, y0 = Math.max(r.top, box.top - 2) - r.top;
-    var x1 = Math.min(r.right, box.right + 2) - r.left, y1 = Math.min(r.bottom, box.bottom + 2) - r.top;
-    if (x1 <= x0 || y1 <= y0) return;
-    var cb = contentBox(r.width, r.height, iw, ih, getComputedStyle(src));
-    var sx0 = Math.max(0, (x0 - cb.x) / cb.w * iw), sy0 = Math.max(0, (y0 - cb.y) / cb.h * ih);
-    var sx1 = Math.min(iw, (x1 - cb.x) / cb.w * iw), sy1 = Math.min(ih, (y1 - cb.y) / cb.h * ih);
-    if (sx1 <= sx0 || sy1 <= sy0) return;
-    sx0 = Math.floor(sx0); sy0 = Math.floor(sy0); sx1 = Math.ceil(sx1); sy1 = Math.ceil(sy1);
-    var k = dst.width / iw, ctx = dst.getContext('2d');
-    ctx.clearRect(sx0 * k, sy0 * k, (sx1 - sx0) * k, (sy1 - sy0) * k);
-    ctx.drawImage(src, sx0, sy0, sx1 - sx0, sy1 - sy0, sx0 * k, sy0 * k, (sx1 - sx0) * k, (sy1 - sy0) * k);
-  }
-
-  function drawVideo(m) {
-    var o = m.o;
-    try {
-      if (o.readyState < 2 || !o.videoWidth) return;
-      var r = o.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1);
-      var w = Math.max(1, Math.round(Math.min(o.videoWidth, r.width * dpr)));
-      var h = Math.max(1, Math.round(w * o.videoHeight / o.videoWidth));
-      if (m.c.width !== w || m.c.height !== h) { m.c.width = w; m.c.height = h; }
-      drawPart(o, m.c, o.videoWidth, o.videoHeight, r, m.box);
-      m.t = o.currentTime; m.drawnAt = m.key;
-    } catch (e) {}
-  }
-
   DocMirror.prototype.paint = function (box) {
-    for (var i = 0; i < this.media.length; i++) {
-      var m = this.media[i], o = m.o, r = o.getBoundingClientRect();
-      var vis = !box || !(r.right < box.left || r.left > box.right || r.bottom < box.top || r.top > box.bottom);
-      m.vis = vis;
-      if (!vis) {
-        // Far from the glass, the stand-in gives its memory back.
-        if (box && m.c.width > 1 && (r.bottom < box.top - window.innerHeight || r.top > box.bottom + window.innerHeight)) {
-          m.c.width = m.c.height = 1; m.t = -1; m.drawnAt = null;
-        }
-        continue;
-      }
-      m.box = box;
-      m.key = box ? Math.round(r.left - box.left) + ',' + Math.round(r.top - box.top) : 'all';
-      try {
-        if (m.video) {
-          if (m.t === o.currentTime && m.drawnAt === m.key) continue;  // same frame, same place
-          drawVideo(m);
-          this.touch();
-        } else {
-          if (!o.width || !o.height) continue;
-          if (m.c.width !== o.width || m.c.height !== o.height) { m.c.width = o.width; m.c.height = o.height; }
-          drawPart(o, m.c, o.width, o.height, r, box);
-          this.touch();
-        }
-      } catch (e) {}
-    }
     for (var j = 0; j < this.frames.length; j++) {
       var f = this.frames[j], fr = f.o.getBoundingClientRect();
       // A prototype is copied only while it is within a screen of the glass,
@@ -878,6 +830,114 @@
       });
     });
   }
+
+  /* ---------- GL: the glass over videos and canvases ----------
+     The same bend, drawn by the GPU from the playing video (or the canvas)
+     and the same map, into a canvas laid exactly over the layer and clipped
+     to the same pills. Where the bend reaches past the picture, nothing is
+     drawn, and the copy under it shows, as Chrome would show the page. */
+  var GL_VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  var GL_FS = [
+    'precision highp float;',
+    'uniform sampler2D uMap,uTex;uniform vec2 uBox,uSize;uniform float uDpr,uScale;uniform vec4 uEl,uContent;',
+    'void main(){',
+    ' vec2 local=vec2(gl_FragCoord.x,uSize.y*uDpr-gl_FragCoord.y)/uDpr;',
+    ' vec4 m=texture2D(uMap,local/uSize);',
+    ' vec2 q=uBox+local+uScale*(m.rg-0.5);',
+    ' if(q.x<uEl.x||q.y<uEl.y||q.x>uEl.x+uEl.z||q.y>uEl.y+uEl.w)discard;',
+    ' vec2 uv=(q-uContent.xy)/uContent.zw;',
+    ' if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)discard;',
+    ' gl_FragColor=texture2D(uTex,uv);',
+    '}'].join('\n');
+
+  function GLGlass(layer) {
+    var c = this.canvas = document.createElement('canvas');
+    c.className = 'lg-mirror-layer lg-mirror-gl';
+    c.setAttribute('aria-hidden', 'true');
+    c.style.zIndex = layer.el.style.zIndex;
+    document.body.appendChild(c);
+    var gl = this.gl = c.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: false });
+    if (!gl) { this.dead = true; return; }
+    function sh(type, src) { var x = gl.createShader(type); gl.shaderSource(x, src); gl.compileShader(x); return x; }
+    var pr = this.prog = gl.createProgram();
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, GL_VS));
+    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, GL_FS));
+    gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { this.dead = true; return; }
+    gl.useProgram(pr);
+    var b = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    var loc = gl.getAttribLocation(pr, 'p');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    this.u = {};
+    var self = this;
+    ['uMap', 'uTex', 'uBox', 'uSize', 'uDpr', 'uScale', 'uEl', 'uContent'].forEach(function (n) { self.u[n] = gl.getUniformLocation(pr, n); });
+    function tex() {
+      var t = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      return t;
+    }
+    this.mapTex = tex(); this.mediaTex = tex();
+    gl.uniform1i(this.u.uMap, 0); gl.uniform1i(this.u.uTex, 1);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    this.blank = true;
+  }
+
+  GLGlass.prototype.setMap = function (mapCanvas, scale, clip) {
+    if (this.dead) return;
+    var gl = this.gl;
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.mapTex);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, mapCanvas);
+    this.scale = scale;
+    this.canvas.style.clipPath = this.canvas.style.webkitClipPath = clip;
+  };
+
+  // Draw the glass for the videos and canvases under it (list), or clear it.
+  GLGlass.prototype.draw = function (box, list, fixed, on) {
+    if (this.dead) return;
+    var c = this.canvas, gl = this.gl;
+    c.classList.toggle('is-on', on && list.length > 0);
+    if (!on || !list.length) {
+      if (!this.blank) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); this.blank = true; }
+      return;
+    }
+    var W = box.right - box.left, H = box.bottom - box.top, dpr = Math.min(3, window.devicePixelRatio || 1);
+    var bw = Math.round(W * dpr), bh = Math.round(H * dpr);
+    if (c.width !== bw || c.height !== bh) { c.width = bw; c.height = bh; }
+    var sx = fixed ? 0 : window.scrollX, sy = fixed ? 0 : window.scrollY;
+    c.style.position = fixed ? 'fixed' : 'absolute';
+    c.style.left = (box.left + sx) + 'px'; c.style.top = (box.top + sy) + 'px';
+    c.style.width = W + 'px'; c.style.height = H + 'px';
+    gl.viewport(0, 0, bw, bh);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform2f(this.u.uBox, box.left, box.top);
+    gl.uniform2f(this.u.uSize, W, H);
+    gl.uniform1f(this.u.uDpr, bw / W);
+    gl.uniform1f(this.u.uScale, this.scale);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, this.mediaTex);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    for (var i = 0; i < list.length; i++) {
+      var o = list[i].o, r = list[i].r, iw, ih;
+      if (list[i].video) { iw = o.videoWidth; ih = o.videoHeight; } else { iw = o.width; ih = o.height; }
+      try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, o); } catch (e) { continue; }
+      var cb = contentBox(r.width, r.height, iw, ih, getComputedStyle(o));
+      gl.uniform4f(this.u.uEl, r.left, r.top, r.width, r.height);
+      gl.uniform4f(this.u.uContent, r.left + cb.x, r.top + cb.y, cb.w, cb.h);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    this.blank = false;
+  };
 
   // One layer for a set of glass that shares a place on screen: the header's
   // pills, or the Pause motion button.
@@ -1065,6 +1125,8 @@
       this.short = short;
       l.style.clipPath = 'path("' + parts.join('') + '")';
       l.style.webkitClipPath = l.style.clipPath;
+      if (!this.gl) this.gl = new GLGlass(this);
+      this.gl.setMap(c, AV.scale * short * (1 + 0.1 * AV.chroma), l.style.clipPath);
       c.toBlob(function (blob) {
         if (!blob || gen !== self.gen) return;
         if (self.mapUrl) URL.revokeObjectURL(self.mapUrl);
@@ -1085,7 +1147,7 @@
     var skipNodes = [];
     var skip = function (n) {
       for (var i = 0; i < skipNodes.length; i++) if (skipNodes[i] === n) return true;
-      return n.classList && (n.classList.contains('lg-mirror-layer') || n.classList.contains('nav-ghost') || n.classList.contains('nav'));
+      return n.classList && (n.classList.contains('lg-mirror-layer') || n.classList.contains('lg-mirror-dbg') || n.classList.contains('nav-ghost') || n.classList.contains('nav'));
     };
     skipNodes.push(defs);
     var viewer = document.getElementById('viewer');
@@ -1173,7 +1235,7 @@
       var dt = now - last, t0 = performance.now(); last = now;
       stats.frames++;
       layers.forEach(function (ly) {
-        if (!ly.on || !ly.box) return;
+        if (!ly.on || !ly.box) { if (ly.gl) ly.gl.draw(null, [], ly.fixed, false); return; }
         var b = ly.box, x = ly.fixed ? 0 : window.scrollX, y = ly.fixed ? 0 : window.scrollY;
         var v = { left: b.left - x, top: b.top - y, right: b.right - x, bottom: b.bottom - y };
         // Glass in the page's flow keeps a copy only while it is within a
@@ -1186,6 +1248,21 @@
         if (!ly.dm || v.bottom < 0 || v.top > window.innerHeight) return;
         ly.follow();
         ly.dm.paint(v);
+        if (ly.gl) {
+          var under = [];
+          ly.dm.media.forEach(function (m) {
+            var o = m.o, r = o.getBoundingClientRect();
+            if (r.right < v.left || r.left > v.right || r.bottom < v.top || r.top > v.bottom) return;
+            if (m.video ? (o.readyState < 2 || !o.videoWidth) : (!o.width || !o.height)) return;
+            if (getComputedStyle(o).visibility === 'hidden') return;
+            under.push({ o: o, r: r, video: m.video });
+          });
+          // Only when the picture moved on or moved under the glass.
+          var sig = under.map(function (u) {
+            return (u.video ? u.o.currentTime : now) + ':' + Math.round(u.r.left * 4) + ',' + Math.round(u.r.top * 4) + ',' + Math.round(u.r.width) + ',' + Math.round(u.r.height);
+          }).join('|') + '@' + v.left + ',' + v.top;
+          if (sig !== ly.glSig || !under.length) { ly.glSig = sig; ly.gl.draw(v, under, ly.fixed, true); }
+        }
         // A fresh frame of the glass whenever what is under it may have
         // changed: the page moved, a picture or the copy changed (and for a
         // moment after, while transitions run), or at least once a second.
@@ -1230,7 +1307,7 @@
     requestAnimationFrame(frame);
 
     function fallback() {
-      layers.forEach(function (ly) { if (ly.dm) ly.dm.stop(); ly.el.remove(); });
+      layers.forEach(function (ly) { if (ly.dm) ly.dm.stop(); ly.el.remove(); if (ly.gl) ly.gl.canvas.remove(); });
       watch.disconnect();
       root.classList.remove('lg-mirror');
       root.classList.add('lg-frost');
@@ -1241,6 +1318,7 @@
     // outlined and its numbers on screen, for checking it on a phone.
     if (/[?&]debug(&|=|$)/.test(location.search)) {
       var info = document.createElement('pre'), outl = [];
+      info.className = 'lg-mirror-dbg';
       info.style.cssText = 'position:fixed;left:6px;bottom:90px;z-index:9999;margin:0;padding:6px 8px;font:11px/1.35 ui-monospace,monospace;background:rgba(0,0,0,.78);color:#0f0;border-radius:8px;pointer-events:none;white-space:pre';
       document.body.appendChild(info);
       var refreshes = 0, oldRefresh = Layer.prototype.refresh;
@@ -1260,11 +1338,13 @@
             var r = p.getBoundingClientRect();
             lines.push('  pill ' + [r.left, r.top, r.width, r.height].map(function (n) { return n.toFixed(1); }).join(','));
             var o = document.createElement('div');
+            o.className = 'lg-mirror-dbg';
             o.style.cssText = 'position:fixed;z-index:9998;pointer-events:none;border:1px solid #f0f;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;box-sizing:border-box';
             document.body.appendChild(o); outl.push(o);
           });
           if (ly.box && ly.fixed) {
             var o2 = document.createElement('div');
+            o2.className = 'lg-mirror-dbg';
             o2.style.cssText = 'position:fixed;z-index:9998;pointer-events:none;border:1px dashed #0f0;left:' + ly.box.left + 'px;top:' + ly.box.top + 'px;width:' + (ly.box.right - ly.box.left) + 'px;height:' + (ly.box.bottom - ly.box.top) + 'px;box-sizing:border-box';
             document.body.appendChild(o2); outl.push(o2);
           }
