@@ -526,10 +526,12 @@
     this.map = new Map(); this.back = new WeakMap();
     this.media = []; this.frames = []; this.scrolled = [];
     var fonts = [];
-    var sheet = new CSSStyleSheet();
-    sheet.replaceSync(sheetText(doc, this.opts.frame, fonts) +
+    var sheet = new CSSStyleSheet(), text = sheetText(doc, this.opts.frame, fonts) +
       '\n:host{display:block;contain:layout paint}' +
-      '\n.lg-m-hide,.lg-m-hide *{visibility:hidden!important}');
+      '\n.lg-m-hide,.lg-m-hide *{visibility:hidden!important}';
+    try { sheet.replaceSync(text); } catch (e) { this.sheetErr = e.message; }
+    this.sheetRules = sheet.cssRules.length;
+    this.sheetChars = text.length;
     addFonts(fonts);
     var sr = host.shadowRoot || host.attachShadow({ mode: 'open' });
     sr.adoptedStyleSheets = [sheet];
@@ -836,6 +838,7 @@
      and the same map, into a canvas laid exactly over the layer and clipped
      to the same pills. Where the bend reaches past the picture, nothing is
      drawn, and the copy under it shows, as Chrome would show the page. */
+  var GL_DEBUG = /[?&]debug(&|=|$)/.test(location.search);
   var GL_VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
   var GL_FS = [
     'precision highp float;',
@@ -937,6 +940,12 @@
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
     this.blank = false;
+    if (GL_DEBUG) {
+      var px = new Uint8Array(4);
+      gl.readPixels(Math.floor(bw / 2), Math.floor(bh / 2), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      this.center = [].slice.call(px).join(',');
+      this.err = gl.getError();
+    }
   };
 
   // One layer for a set of glass that shares a place on screen: the header's
@@ -1157,7 +1166,12 @@
     var layers = [];
     var navPills = [].slice.call(document.querySelectorAll('.nav .nav-logo, .nav .nav-center, .nav .nav-right'));
     if (navPills.length) layers.push(new Layer(navPills, 99));
-    var motion = [].slice.call(document.querySelectorAll('.motion-toggle.lg-glass'));
+    // The Pause motion button gets a copy only where it is fixed to the
+    // screen (desktop Safari). On a phone it sits in the page, where a copy
+    // of the whole page for one small button cost a visible stall each time
+    // it was made (Edward's recording, Dec 19); there it keeps the pill's
+    // tint and rim light without the bend.
+    var motion = [].slice.call(document.querySelectorAll('.motion-toggle.lg-glass')).filter(onScreen);
     if (motion.length) layers.push(new Layer(motion, 89));
     // The header's copy is made now; glass in the page's flow gets its copy
     // when it comes near (see frame below).
@@ -1217,7 +1231,7 @@
     // Each frame: paint the moving pictures under the glass, keep animations
     // on the page's clock, and watch that scrolling stays smooth.
     var last = performance.now(), slow = [], since = performance.now(), animTick = 0, probe = 0, prevY = window.scrollY;
-    var stats = { frames: 0, paint: 0, anims: 0 }, geoTick = 0;
+    var stats = { frames: 0, paint: 0, anims: 0, gl: 0, glDraws: 0, max: 0 }, geoTick = 0;
     // The pills can change size without any event this hears (a font
     // swapping in, the marker moving); check their boxes twice a second.
     function geometryMoved() {
@@ -1261,7 +1275,13 @@
           var sig = under.map(function (u) {
             return (u.video ? u.o.currentTime : now) + ':' + Math.round(u.r.left * 4) + ',' + Math.round(u.r.top * 4) + ',' + Math.round(u.r.width) + ',' + Math.round(u.r.height);
           }).join('|') + '@' + v.left + ',' + v.top;
-          if (sig !== ly.glSig || !under.length) { ly.glSig = sig; ly.gl.draw(v, under, ly.fixed, true); }
+          if (sig !== ly.glSig || !under.length) {
+            ly.glSig = sig;
+            var g0 = performance.now();
+            ly.gl.draw(v, under, ly.fixed, true);
+            stats.gl += performance.now() - g0; stats.glDraws++;
+            api.lastMedia = under;
+          }
         }
         // A fresh frame of the glass whenever what is under it may have
         // changed: the page moved, a picture or the copy changed (and for a
@@ -1279,8 +1299,12 @@
       });
       if (now - geoTick > 500) { geoTick = now; if (geometryMoved()) layoutAll(); }
       var t1 = performance.now(); stats.paint += t1 - t0;
-      if (dirtyAnims || now - animTick > 1000) { dirtyAnims = false; animTick = now; syncAnims(mirrors); }
-      stats.anims += performance.now() - t1;
+      // Animations are put back on the page's clock at most every half
+      // second after a change, and every two seconds otherwise.
+      if ((dirtyAnims && now - animTick > 500) || now - animTick > 2000) { dirtyAnims = false; animTick = now; syncAnims(mirrors); }
+      var t2 = performance.now();
+      stats.anims += t2 - t1;
+      stats.max = Math.max(stats.max, t2 - t0);
       // A slow scroll only counts against the glass if it is the glass's
       // doing: the layers are hidden for a moment, and only if scrolling
       // then runs clearly faster does the page fall back to the frost.
@@ -1323,13 +1347,40 @@
       document.body.appendChild(info);
       var refreshes = 0, oldRefresh = Layer.prototype.refresh;
       Layer.prototype.refresh = function () { refreshes++; return oldRefresh.apply(this, arguments); };
-      var lastF = stats.frames, lastT = performance.now(), lastR = 0;
+      var lastF = stats.frames, lastT = performance.now(), lastR = 0, prev = { paint: 0, anims: 0, gl: 0, glDraws: 0 };
       setInterval(function () {
-        var now = performance.now(), fps = (stats.frames - lastF) / (now - lastT) * 1000, rps = (refreshes - lastR) / (now - lastT) * 1000;
+        var now = performance.now(), nf = Math.max(1, stats.frames - lastF), fps = (stats.frames - lastF) / (now - lastT) * 1000, rps = (refreshes - lastR) / (now - lastT) * 1000;
+        var d = { paint: stats.paint - prev.paint, anims: stats.anims - prev.anims, gl: stats.gl - prev.gl, glDraws: stats.glDraws - prev.glDraws };
+        prev = { paint: stats.paint, anims: stats.anims, gl: stats.gl, glDraws: stats.glDraws };
         lastF = stats.frames; lastT = now; lastR = refreshes;
         outl.forEach(function (o) { o.remove(); }); outl = [];
-        var lines = ['scrollY ' + window.scrollY.toFixed(1) + '  innerH ' + window.innerHeight + '  vvH ' + (window.visualViewport ? visualViewport.height.toFixed(1) : '-') + '  dpr ' + window.devicePixelRatio,
-          'fps ' + fps.toFixed(0) + '  glass redraws/s ' + rps.toFixed(0) + '  js ms/frame ' + ((stats.paint + stats.anims) / Math.max(1, stats.frames)).toFixed(2)];
+        var lines = ['v2  scrollY ' + window.scrollY.toFixed(1) + '  innerW ' + window.innerWidth + '  innerH ' + window.innerHeight + '  dpr ' + window.devicePixelRatio,
+          'fps ' + fps.toFixed(0) + '  glass redraws/s ' + rps.toFixed(0) + '  gl draws/s ' + (d.glDraws / (now - lastT + 250) * 1000).toFixed(0),
+          'js ms/frame: all ' + ((d.paint + d.anims) / nf).toFixed(2) + ' (gl ' + (d.gl / nf).toFixed(2) + ', anims ' + (d.anims / nf).toFixed(2) + ')  worst ' + stats.max.toFixed(1)];
+        stats.max = 0;
+        var L0 = layers[0];
+        if (L0 && L0.dm) {
+          lines.push('copy css rules ' + L0.dm.sheetRules + ' (' + L0.dm.sheetChars + ' chars)' + (L0.dm.sheetErr ? ' ERR ' + L0.dm.sheetErr : '') + '  media ' + L0.dm.media.length);
+          // What is under the middle of the first glass pill: the page and the copy.
+          var gp = L0.members.filter(isGlass)[0];
+          if (gp) {
+            var pr = gp.getBoundingClientRect(), cx = pr.left + pr.width / 2, cy = pr.top + pr.height / 2;
+            var real = document.elementsFromPoint(cx, cy).filter(function (e) { return !e.closest('.nav, .nav-ghost, .lg-mirror-layer, .lg-mirror-dbg'); })[0];
+            if (real) {
+              var rc = L0.dm.map.get(real), rr = real.getBoundingClientRect(), rcs = getComputedStyle(real);
+              lines.push('under: ' + real.localName + '.' + String(real.className).split(' ')[0] + ' top ' + rr.top.toFixed(1) + ' bg ' + rcs.backgroundColor);
+              if (rc && rc.nodeType === 1) {
+                var cr = rc.getBoundingClientRect(), ccs = getComputedStyle(rc);
+                lines.push('copy : top ' + cr.top.toFixed(1) + ' bg ' + ccs.backgroundColor + ' disp ' + ccs.display + ' w ' + cr.width.toFixed(0) + '/' + rr.width.toFixed(0));
+              } else lines.push('copy : (not in copy)');
+            }
+          }
+          if (L0.gl) lines.push('gl ' + (L0.gl.dead ? 'DEAD' : 'ok') + ' on=' + L0.gl.canvas.classList.contains('is-on') + ' center ' + (L0.gl.center || '-') + ' err ' + (L0.gl.err || 0));
+          (api.lastMedia || []).forEach(function (u) {
+            var o = u.o;
+            lines.push('  ' + o.localName + ' ' + (o.currentSrc || '').split('/').pop() + ' rs' + o.readyState + ' ' + (o.videoWidth || o.width) + 'x' + (o.videoHeight || o.height) + ' fit ' + getComputedStyle(o).objectFit);
+          });
+        }
         layers.forEach(function (ly, i) {
           lines.push('layer' + i + ' on=' + ly.on + ' fixed=' + ly.fixed + ' box=' + (ly.box ? [ly.box.left, ly.box.top, ly.box.right, ly.box.bottom].join(',') : '-') + ' copy=' + !!ly.dm);
           lines.push('  transform ' + (ly.page.style.transform || '-'));
