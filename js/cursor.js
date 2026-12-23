@@ -69,6 +69,18 @@
     if (running) requestAnimationFrame(frame);
   }
 
+  // "View" is black or white, whichever reads over the picture under it now,
+  // looked at again ten times a second while it shows, as the pictures are
+  // films. The gap between the two limits stops it flickering at the change.
+  var onDark = false, toneTimer = null;
+  function tone() {
+    if (!window.lumUnder) return;
+    var l = window.lumUnder(cx, cy, 30, 12), d = onDark ? l < 125 : l < 100;
+    if (d === onDark) return;
+    onDark = d;
+    each(function (e) { e.classList.toggle('is-over-dark', d); });
+  }
+
   function kick() {
     if (running) return;
     running = true;
@@ -78,6 +90,8 @@
   function setState(next) {
     if (next === state) return;
     state = next;
+    window.clearInterval(toneTimer);
+    if (GLASS && next === 'view') { tone(); toneTimer = window.setInterval(tone, 100); }
     each(function (l) {
       l.classList.toggle('is-link', next === 'link');
       l.classList.toggle('is-view', next === 'view');

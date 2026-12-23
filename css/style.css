@@ -3542,22 +3542,24 @@ html.has-cursor .proto-screen iframe {
   height: 40px;
 }
 
-/* Over work the lens is smoked, and "View" is plain white on it. In
-   difference the word came out as the opposite of the picture, which over a
-   mid tone is nearly the same tone, so it disappeared. At 55 per cent black
-   white text has 4.7:1 even over a pure white picture. */
 .cursor.is-glass.is-view .cursor__shape {
   width: 64px;
   height: 64px;
-  background: rgba(0, 0, 0, 0.55);
 }
 
 .cursor--word {
   mix-blend-mode: normal;
 }
 
+/* a soft glow of the other tone, unseen on a plain ground, holds the word
+   together where an edge in the picture runs through it */
 .cursor--word .cursor__label {
+  color: #000000;
+  text-shadow: 0 0 5px rgba(255, 255, 255, 0.7);
+}
+.cursor--word.is-over-dark .cursor__label {
   color: #FFFFFF;
+  text-shadow: 0 0 5px rgba(0, 0, 0, 0.45);
 }
 
 /* ---------- LIQUID GLASS (nav pills, and anything marked .lg-glass) ----------
@@ -3731,19 +3733,17 @@ html.has-cursor .proto-screen iframe {
 
 /* The cursor, grown, keeps an edge and a tone of its own. As Aave's bare glass
    it had neither, and over a picture it was lost (feedback, 23 Dec). The edge
-   is the resting ring's white and black pair, one of which always shows. Over
-   work the lens is smoked, with "View" in plain white: in difference the word
-   came out as the opposite of the picture, which over a mid tone is nearly
-   the same tone. At 55 per cent black, white has 4.7:1 even on pure white. */
+   is the resting ring's white and black pair, one of which always shows. The
+   glass itself stays clear: a smoked lens read best but was not to Edward's
+   taste. "View" is black or white by what is under it (js/cursor.js); in
+   difference it came out as the opposite of the picture, which over a mid
+   tone is nearly the same tone. */
 .lg-aave .cursor.is-glass.is-link .cursor__shape,
 .lg-aave .cursor.is-glass.is-view .cursor__shape {
   border-color: rgba(255, 255, 255, 0.9);
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6);
   -webkit-backdrop-filter: blur(3px);
   backdrop-filter: var(--lg-backdrop, blur(3px));
-}
-.lg-aave .cursor.is-glass.is-view .cursor__shape {
-  background: rgba(0, 0, 0, 0.55);
 }
 
 /* The glass where the bend cannot be drawn: Safari, so every browser on an

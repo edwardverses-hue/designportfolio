@@ -331,9 +331,17 @@
   var PANELS = '.widget-demo';
   var thumbs = {};  // src -> { w, h, data } at no more than 96px wide, or false
 
+  var posters = {}; // a video's poster, loaded as a picture so it can be read
+
   function thumb(img) {
     // A video is read from the frame showing now, so it isn't kept.
     if (img.tagName === 'VIDEO') {
+      // Until it has played, what shows is its poster, not its first frame
+      // (which can be blank): on a slow connection, or with reduced motion.
+      if (img.poster && img.paused && !img.played.length) {
+        if (!posters[img.poster]) { posters[img.poster] = new Image(); posters[img.poster].src = img.poster; }
+        return thumb(posters[img.poster]);
+      }
       if (img.readyState < 2 || !img.videoWidth) return null;
       try {
         var vw = Math.min(96, img.videoWidth);
@@ -448,6 +456,29 @@
     pill.__mixed = dark / total >= 0.2 && light / total >= 0.2;
     return dark / total > 0.5;
   }
+
+  // For the cursor's word (js/cursor.js): the mean luminance, 0-255, of what
+  // is under a w by h box centred on a point of the screen, pictures and
+  // videos included. The page itself counts as white.
+  window.lumUnder = function (cx, cy, w, h) {
+    var l = cx - w / 2, t = cy - h / 2, under = [], sum = 0;
+    [].forEach.call(document.querySelectorAll('img, video'), function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.right <= l || r.left >= l + w || r.bottom <= t || r.top >= t + h || !shown(el)) return;
+      under.unshift({ el: el, r: r });   // later in the page is drawn on top
+    });
+    for (var i = 0; i < 10; i++) {
+      var x = l + w * ((i % 5) + 0.5) / 5, y = t + h * (i < 5 ? 0.25 : 0.75), lum = 255;
+      for (var k = 0; k < under.length; k++) {
+        var r = under[k].r;
+        if (x < r.left || x >= r.right || y < r.top || y >= r.bottom) continue;
+        var v = pixel(under[k].el, r, x, y);
+        if (v !== null) { lum = v; break; }
+      }
+      sum += lum;
+    }
+    return sum / 10;
+  };
 
   function tone() {
     for (var i = 0; i < pills.length; i++) {
