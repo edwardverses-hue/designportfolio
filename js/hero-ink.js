@@ -63,7 +63,12 @@
   // 6, 9, 15 and 30 seconds: the share of its inked area that is pale film,
   // azure edge and violet core (37 / 28 / 34%), and how far the strokes break
   // into separate pools (13 pieces of core) with wavering outlines.
-  var CURL = 15;                // curls: rolls at the ends of strokes
+  // Retuned 23 Dec so the name stays readable (Edward: "way too much
+  // distortion, you can't tell anything"). Run at true speed, the old
+  // settings (curl 15, current 5, pull 0.25, cursor 480, core at 0.5) lost
+  // the name by 20 seconds on any computer; these keep it, let it flow, and
+  // bring it back within about 3 seconds of being stirred.
+  var CURL = 12;                // curls: rolls at the ends of strokes
   var DISS = 0.6, VISC = 0.35;  // the water slows, and moves in smooth sheets
   var SCALE = 1.3, DRIFT = 0.3; // size of the current's eddies; its sideways stream
   var FADE = 0.4;               // ink thinned by the water fades, leaving clean paper between pools
@@ -72,7 +77,7 @@
   // the thickest pools, and the curve (below 1) lifts the middle so the rest
   // reads as azure, not pale. Matched to Edward's own capture (11 Dec): the
   // darkest share of the ink about 6 to 11% (was 20 to 29%).
-  var INK = [0.1, 0.5];
+  var INK = [0.1, 0.85];
   var DEEP = 0.75;
   var FILMT = [0.03, 0.4, 0.17]; // film density range, and how far up the colours it reaches
   var SHED = 2, DECAY = 0.15, SPREAD = 0.22; // the film: taken up from the ink, fading, spreading
@@ -140,7 +145,7 @@
   // Once the homepage is up the pull eases back to the hero's own over
   // READ.over seconds. The pull is a rate, so changing it never moves the
   // picture; the name loosens through the water as it always does.
-  var READ = { pull: 0.5, over: 12 };
+  var READ = { pull: 1.5, over: 12 };
   var TWIN = 2;                        // the twin's pace (step())
   var WARM = 2;                          // steps of the water's first run per frame, built off screen (warm())
   var PULL = 2.6, SETTLE = [2.2, 1.0];   // the pull to the ink once landed; when it eases off, over how long
@@ -270,8 +275,8 @@
     // a column leaves this much room above it, for the header (px)
     this.top = parseFloat(section.getAttribute('data-top') || '120');
     // how hard the water pulls the ink back to the name, and how strong the current is
-    this.relax = parseFloat(section.getAttribute('data-relax') || '0.25');
-    this.current = parseFloat(section.getAttribute('data-current') || '5');
+    this.relax = parseFloat(section.getAttribute('data-relax') || '1');
+    this.current = parseFloat(section.getAttribute('data-current') || '2');
     this.copyBox = [0.5, 0.5, 0.5, 0.5];
     this.copy = section.querySelector('.hero-copy');
     this.canvas = document.createElement('canvas');
@@ -513,6 +518,10 @@
     this.canvas.width = Math.round(r.width * dpr); this.canvas.height = Math.round(r.height * dpr);
     this.canvas.style.width = r.width + 'px'; this.canvas.style.height = r.height + 'px';
     this.aspect = r.width / r.height;
+    // a short hero sets the name smaller, and the same current would pull it
+    // apart sooner, so there the current is gentler
+    if (this.calm == null) this.calm = this.current;
+    this.current = this.calm * Math.min(1, Math.pow(r.height / 450, 2));
     var simW = 112, simH = Math.round(simW / this.aspect);
     this.dyeW = Math.min(1280, Math.round(r.width * dpr * 0.66)); this.dyeH = Math.round(this.dyeW / this.aspect);
     [this.vel, this.prs, this.divF, this.curlF, this.dye, this.film].forEach(this.drop, this);
@@ -931,7 +940,7 @@
     var p = this.uv(e);
     if (this.prevP) {
       var dx = p[0] - this.prevP[0], dy = p[1] - this.prevP[1];
-      if (dx || dy) this.queue.push({ p: p, v: [dx * 480 * this.aspect, dy * 480], r: 0.0014 });
+      if (dx || dy) this.queue.push({ p: p, v: [dx * 240 * this.aspect, dy * 240], r: 0.0014 });
     }
     this.prevP = p; this.lastMove = performance.now(); this.kick();
   };

@@ -24,7 +24,7 @@
 .home-page {
   --peek-gap: 112px;     /* hero to project name: with the hero's 28px foot, 140px, more than a project's own 100px from name to card, so the name reads with its card and not with the hero */
   --peek-label: 90px;    /* name, line and the space under them (style.css) */
-  --peek-card: clamp(72px, 17svh, 170px);
+  --peek-card: clamp(145px, 20svh, 200px);   /* the card's own inset, about 70px, comes out of this (23 Dec: was 72 to 170, and a laptop saw 4 to 50px of card, or none) */
 }
 .home-page .work-section { padding-top: var(--peek-gap); }
 .home-page .hero.ink-hero {
@@ -34,9 +34,16 @@
 }
 /* In a short laptop window 140px would push the card under the fold, so the
    gap comes down to the project's own 100px and the hero may be shorter. */
-@media (max-height: 760px) and (min-width: 901px) {
+@media (max-height: 860px) and (min-width: 901px) {
   .home-page { --peek-gap: 72px; }
   .home-page .hero.ink-hero { min-height: 400px; }
+}
+/* The shortest laptop windows (1366 x 768 and 1280 x 720 screens, once the
+   browser has taken its share) give up more of the white space. */
+@media (max-height: 700px) and (min-width: 901px) {
+  .home-page { --peek-gap: 44px; --peek-label: 66px; }
+  .home-page .hero.ink-hero { min-height: 340px; }
+  .home-page #work .project-line { margin-bottom: 16px; }
 }
 @media (max-width: 900px) {
   .home-page { --peek-gap: 28px; --peek-label: 78px; }
@@ -46,6 +53,11 @@
 @media (max-width: 600px) {
   .home-page { --peek-card: clamp(56px, 10svh, 80px); }
   .home-page .hero.ink-hero { min-height: 460px; }
+}
+/* the smallest phones (375 x 667, less the browser's bars) */
+@media (max-width: 600px) and (max-height: 620px) {
+  .home-page { --peek-gap: 20px; }
+  .home-page .hero.ink-hero { min-height: 380px; }
 }
 /* Name first. The name is set in the room between the header and the copy
    (data-fit, js/hero-ink.js), and the copy sits under it, centred, on white:

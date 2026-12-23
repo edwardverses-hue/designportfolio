@@ -3496,9 +3496,8 @@ html.has-cursor .proto-screen iframe {
    WCAG 2.2 asks 3:1 of an indicator against what is around it (1.4.11), and
    no single colour gets that on both white and black; with the pair, one
    ring always does, the weakest case being mid-grey at 3.19:1. Any fainter
-   pair fails somewhere. The word "view" sits in a layer of its own above the glass, drawn
-   white in difference, so it reads black on the page and white over a dark
-   picture without cutting the glass off from the page behind it. */
+   pair fails somewhere. The word "View" sits in a layer of its own above the
+   glass. */
 .cursor.is-glass {
   mix-blend-mode: normal;
 }
@@ -3517,6 +3516,7 @@ html.has-cursor .proto-screen iframe {
     width 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94),
     height 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94),
     border-color 0.25s ease,
+    background-color 0.25s ease,
     box-shadow 0.25s ease;
 }
 
@@ -3530,7 +3530,9 @@ html.has-cursor .proto-screen iframe {
 .cursor.is-glass.is-view .cursor__shape {
   background: transparent;
   border-color: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.15);
+  /* the same dark ring as at rest: at 0.5px and 15 per cent the edge was
+     lost over a pale picture (Edward, 23 Dec: hard to see over pictures) */
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6);
   -webkit-backdrop-filter: blur(3px);
   backdrop-filter: var(--lg-backdrop, blur(3px));
 }
@@ -3540,9 +3542,18 @@ html.has-cursor .proto-screen iframe {
   height: 40px;
 }
 
+/* Over work the lens is smoked, and "View" is plain white on it. In
+   difference the word came out as the opposite of the picture, which over a
+   mid tone is nearly the same tone, so it disappeared. At 55 per cent black
+   white text has 4.7:1 even over a pure white picture. */
 .cursor.is-glass.is-view .cursor__shape {
   width: 64px;
   height: 64px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.cursor--word {
+  mix-blend-mode: normal;
 }
 
 .cursor--word .cursor__label {
@@ -3716,6 +3727,23 @@ html.has-cursor .proto-screen iframe {
   box-shadow: none;
   -webkit-backdrop-filter: blur(0.5px);
   backdrop-filter: var(--lg-backdrop, blur(0.5px));
+}
+
+/* The cursor, grown, keeps an edge and a tone of its own. As Aave's bare glass
+   it had neither, and over a picture it was lost (feedback, 23 Dec). The edge
+   is the resting ring's white and black pair, one of which always shows. Over
+   work the lens is smoked, with "View" in plain white: in difference the word
+   came out as the opposite of the picture, which over a mid tone is nearly
+   the same tone. At 55 per cent black, white has 4.7:1 even on pure white. */
+.lg-aave .cursor.is-glass.is-link .cursor__shape,
+.lg-aave .cursor.is-glass.is-view .cursor__shape {
+  border-color: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: var(--lg-backdrop, blur(3px));
+}
+.lg-aave .cursor.is-glass.is-view .cursor__shape {
+  background: rgba(0, 0, 0, 0.55);
 }
 
 /* The glass where the bend cannot be drawn: Safari, so every browser on an
