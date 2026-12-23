@@ -304,6 +304,30 @@
     var gl = this.gl = this.canvas.getContext('webgl2', { alpha: true, antialias: false, preserveDrawingBuffer: false });
     if (!gl || !gl.getExtension('EXT_color_buffer_float')) return false;
     gl.getExtension('OES_texture_float_linear');
+    // The water's fields are one- and two-channel half floats (R16F, RG16F).
+    // The extension above says they can be drawn into, but some graphics
+    // drivers (seen on Windows laptops) build them incomplete, and every
+    // draw into one silently does nothing: the water stops obeying its own
+    // rules and the ink runs to the bottom. So each is tried first, and the
+    // four-channel RGBA16F, which every such driver draws into, stands in
+    // where it fails. With none of them, the page is the copy on white.
+    function drawable(internal, format) {
+      var tx = gl.createTexture(), fb = gl.createFramebuffer();
+      gl.bindTexture(gl.TEXTURE_2D, tx);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D, 0, internal, 4, 4, 0, format, gl.HALF_FLOAT, null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tx, 0);
+      var ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE && !gl.getError();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); gl.deleteTexture(tx);
+      return ok;
+    }
+    var four = drawable(gl.RGBA16F, gl.RGBA) ? [gl.RGBA16F, gl.RGBA] : null;
+    this.F = {
+      r: drawable(gl.R16F, gl.RED) ? [gl.R16F, gl.RED] : drawable(gl.RG16F, gl.RG) ? [gl.RG16F, gl.RG] : four,
+      rg: drawable(gl.RG16F, gl.RG) ? [gl.RG16F, gl.RG] : four
+    };
+    if (!this.F.r || !this.F.rg) return false;
     var self = this;
     // The programs are compiled here and checked once they are done (built,
     // below). Asking whether one has compiled makes the page wait until it
@@ -372,14 +396,23 @@
 
   Ink.prototype.fbo = function (w, h, internal, format) {
     var gl = this.gl, t = gl.createTexture();
+    var f2 = internal === gl.RG16F ? this.F.rg : this.F.r; internal = f2[0]; format = f2[1];
     gl.bindTexture(gl.TEXTURE_2D, t);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texImage2D(gl.TEXTURE_2D, 0, internal, w, h, 0, format, gl.HALF_FLOAT, null);
     var f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('ink: a field could not be drawn into (' + w + 'x' + h + ')');
     gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
     return { t: t, f: f, w: w, h: h };
+  };
+  // a field (fbo()) or a pair (double()) given back to the GPU. Each new size
+  // makes new ones; kept, the old ones filled the graphics memory a little
+  // more on every resize until the browser took the whole context away.
+  Ink.prototype.drop = function (b) {
+    if (!b) return; var gl = this.gl;
+    [b.r, b.w, b.t ? b : null].forEach(function (x) { if (x && x.t) { gl.deleteFramebuffer(x.f); gl.deleteTexture(x.t); } });
   };
   Ink.prototype.double = function (w, h, internal, format) {
     var a = this.fbo(w, h, internal, format), b = this.fbo(w, h, internal, format);
@@ -390,7 +423,7 @@
   Ink.prototype.nameMap = function () {
     var gl = this.gl, W = this.W, H = this.H, cw = this.dyeW, ch = this.dyeH, s = cw / W;
     var c = document.createElement('canvas'); c.width = cw; c.height = ch;
-    var g = c.getContext('2d');
+    var g = c.getContext('2d', { willReadFrequently: true });
     g.fillStyle = '#000'; g.fillRect(0, 0, cw, ch);
     g.fillStyle = g.strokeStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
     var fs, m, asc;
@@ -439,25 +472,25 @@
     }
     g.filter = 'none';
     var soft = document.createElement('canvas'); soft.width = cw; soft.height = ch;
-    var sg = soft.getContext('2d'); sg.fillStyle = '#000'; sg.fillRect(0, 0, cw, ch);
+    var sg = soft.getContext('2d', { willReadFrequently: true }); sg.fillStyle = '#000'; sg.fillRect(0, 0, cw, ch);
     sg.filter = 'blur(' + Math.round(cw * 0.012) + 'px)'; sg.drawImage(c, 0, 0); sg.filter = 'none';
     this.filmTex = this.upload(soft, this.filmTex);
-    var t = this.nameTex || gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    this.nameTex = t;
+    this.nameTex = this.upload(c, this.nameTex);
   };
 
+  // A 2D canvas into a texture, the right way up for the water (y up). The
+  // pixels are read off the canvas and turned over here, rather than asking
+  // the browser to turn them over as it uploads (UNPACK_FLIP_Y_WEBGL): on
+  // some graphics drivers that request is lost, the name lands upside down,
+  // low in the hero, and the ink is pulled down to it.
   Ink.prototype.upload = function (cv, t) {
     var gl = this.gl; t = t || gl.createTexture();
+    var w = cv.width, h = cv.height, src = cv.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+    var px = new Uint8Array(w * h * 4), row = w * 4;
+    for (var y = 0; y < h; y++) px.set(src.subarray((h - 1 - y) * row, (h - y) * row), y * row);
     gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, px);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     return t;
@@ -482,6 +515,7 @@
     this.aspect = r.width / r.height;
     var simW = 112, simH = Math.round(simW / this.aspect);
     this.dyeW = Math.min(1280, Math.round(r.width * dpr * 0.66)); this.dyeH = Math.round(this.dyeW / this.aspect);
+    [this.vel, this.prs, this.divF, this.curlF, this.dye, this.film].forEach(this.drop, this);
     this.vel = this.double(simW, simH, gl.RG16F, gl.RG);
     this.prs = this.double(simW, simH, gl.R16F, gl.RED);
     this.divF = this.fbo(simW, simH, gl.R16F, gl.RED);
@@ -651,6 +685,7 @@
     }
     if (!hold && this.th) this.thread(dt);
     if (!hold) this.step(dt, t);
+    if (!hold) { this.check(now); if (!this.vel) return; }
     var rv = this.th && this.th.reveal ? this.th : null;
     this.run('show', null, { uDye: this.dye.r.t, uFilm: this.film.r.t, uVel: this.vel.r.t, uRamp: this.rampTex, uMask: rv ? (REVEAL.soak ? this.seen : this.mask).r.t : this.dye.r.t }, { uInk: INK, uDeep: DEEP, uFilmT: FILMT, uOpacity: this.opacity, uReveal: this.reveal, uCopy: this.copyBox, uAspect: this.aspect, uClear: this.clearNow == null ? this.clear : this.clearNow, uMaskOn: rv ? 1 : 0, uMaskAll: rv ? rv.all : 1, uMaskFilm: REVEAL.film }, [this.canvas.width, this.canvas.height]);
     // in the thread the canvas shows at once, from its first, empty frame
@@ -843,10 +878,10 @@
       // the hero's ink stays as it is, and is shown only where the brush has
       // been: an empty mask, the size of the ink
       var gm = this.gl;
-      if (!this.mask || this.mask.r.w !== this.dyeW || this.mask.r.h !== this.dyeH) this.mask = this.double(this.dyeW, this.dyeH, gm.R16F, gm.RED);
+      if (!this.mask || this.mask.r.w !== this.dyeW || this.mask.r.h !== this.dyeH) this.drop(this.mask), this.mask = this.double(this.dyeW, this.dyeH, gm.R16F, gm.RED);
       this.run('clear', this.mask.w, { uT: this.mask.r.t }, { uV: 0 }, [this.dyeW, this.dyeH]); this.mask.swap();
       if (REVEAL.soak) {
-        if (!this.seen || this.seen.r.w !== this.dyeW || this.seen.r.h !== this.dyeH) this.seen = this.double(this.dyeW, this.dyeH, gm.R16F, gm.RED);
+        if (!this.seen || this.seen.r.w !== this.dyeW || this.seen.r.h !== this.dyeH) this.drop(this.seen), this.seen = this.double(this.dyeW, this.dyeH, gm.R16F, gm.RED);
         this.run('clear', this.seen.w, { uT: this.seen.r.t }, { uV: 0 }, [this.dyeW, this.dyeH]); this.seen.swap();
       }
       this.th.reveal = true; this.th.all = 0; this.pullNow = READ.pull; this.pullBack = null;
@@ -862,6 +897,7 @@
     var tw = this.tw;
     if (!tw || tw.dye.r.w !== this.dyeW || tw.dye.r.h !== this.dyeH) {
       var gl = this.gl;
+      if (tw) { this.drop(tw.dye); this.drop(tw.film); }
       tw = { dye: this.double(this.dyeW, this.dyeH, gl.R16F, gl.RED), film: this.double(this.dyeW, this.dyeH, gl.R16F, gl.RED) };
     }
     this.copyTo(this.dye, tw.dye); this.copyTo(this.film, tw.film);
@@ -919,7 +955,8 @@
     // a new size sets the whole name in again, so a thread under way ends
     this.end(false);
     this.warming = false;
-    if (!(this.ok && this.P && this.size(later))) return;
+    if (!(this.ok && this.P)) return;
+    try { if (!this.size(later)) return; } catch (e) { this.giveUp(e); return; }
     var self = this, cv = this.canvas;
     function go() {
       if (!later) self.visible = true;
@@ -938,6 +975,35 @@
       self.visible = r.bottom > 0 && r.top < innerHeight;
       go();
     });
+  };
+
+  // The water checked every few seconds: one row of its velocity read back.
+  // A field that a driver computes wrongly shows up here first, as numbers
+  // that are not numbers (NaN) or a flow pinned at its limit. The first time,
+  // the water is started over; if it goes wrong again, the ink steps aside
+  // and the hero is the copy on white, rather than a broken picture.
+  Ink.prototype.check = function (now) {
+    if (now - (this.checked || 0) < 3000) return;
+    this.checked = now;
+    var gl = this.gl, v = this.vel.r, row = Math.floor(v.h / 2), buf = new Float32Array(v.w * 4), bad = 0, pinned = 0;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, v.f);
+    gl.readPixels(0, row, v.w, 1, gl.RGBA, gl.FLOAT, buf);
+    for (var i = 0; i < v.w; i++) {
+      var x = buf[i * 4], y = buf[i * 4 + 1];
+      if (!isFinite(x) || !isFinite(y)) bad++;
+      else if (Math.abs(x) > 990 || Math.abs(y) > 990) pinned++;
+    }
+    if (!bad && pinned < v.w * 0.2) return;
+    this.faults = (this.faults || 0) + 1;
+    if (window.console) console.warn('ink: the water went wrong (' + bad + ' NaN, ' + pinned + ' pinned of ' + v.w + '), ' + (this.faults > 1 ? 'stepping aside' : 'starting over'));
+    if (this.faults > 1) this.giveUp(); else { var self = this; window.setTimeout(function () { self.refresh(); }, 0); }
+  };
+  // the ink stops for good, and the hero shows its copy alone
+  Ink.prototype.giveUp = function (e) {
+    if (e && window.console) console.error(e);
+    this.ok = false; this.vel = null;
+    if (this.raf) cancelAnimationFrame(this.raf); this.raf = null;
+    this.canvas.style.display = 'none'; this.s.classList.add('is-fallback'); showCopy();
   };
 
   var all = [];
