@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact — Edward Chen</title>
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <script src="js/intro.js"></script>
+  <link rel="preload" href="fonts/site/GoogleSansFlex-Variable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="css/style.css?v=46f16acc" />
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <a href="index.html" class="nav-logo">Edward Chen</a>
+    <div class="nav-center">
+      <a href="index.html#work">Work</a>
+      <a href="play.html">Play</a>
+    </div>
+    <a href="about.html" class="nav-right">About</a>
+  </nav>
+
+  <!-- CONTACT: "Get in touch" leads here, not to a mail app (Edward, 23 Dec).
+       The form posts to FormSubmit, which emails each message to Edward. It
+       starts working after he confirms the one-time email FormSubmit sends on
+       the first message. -->
+  <section class="contact-page">
+    <h1 class="hero-headline">Get in touch</h1>
+    <p class="hero-sub contact-sent" id="contact-sent" hidden role="status">Thanks! Your message is on its way, and I'll get back to you&nbsp;soon.</p>
+    <form class="contact-form" id="contact-form" action="https://formsubmit.co/edwardchen530@gmail.com" method="POST">
+      <input type="hidden" name="_subject" value="New message from edwardchen.design" />
+      <input type="hidden" name="_next" value="https://edwardchen.design/contact.html?sent=1" />
+      <input type="hidden" name="_template" value="table" />
+      <input type="text" name="_honey" class="contact-honey" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <label class="contact-field">
+        <span>Name</span>
+        <input type="text" name="name" autocomplete="name" required />
+      </label>
+      <label class="contact-field">
+        <span>Email</span>
+        <input type="email" name="email" autocomplete="email" required />
+      </label>
+      <label class="contact-field">
+        <span>Message</span>
+        <textarea name="message" rows="6" required></textarea>
+      </label>
+      <button type="submit" class="pill-button contact-send">Send</button>
+    </form>
+  </section>
+
+  <script>
+    if (/[?&]sent=1/.test(location.search)) {
+      document.getElementById('contact-form').hidden = true;
+      document.getElementById('contact-sent').hidden = false;
+    }
+  </script>
+  <script src="js/nav.js?v=e6035a80" defer></script>
+  <script src="js/no-orphans.js" defer></script>
+  <script src="js/liquid-glass.js?v=089f6cec" defer></script>
+  <script src="js/cursor.js" defer></script>
+</body>
+</html>
