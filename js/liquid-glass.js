@@ -107,6 +107,12 @@
     // Only the bent rim uses it; the flat middle shows the sharp page (see
     // the filter below). Was 0.5 across the whole glass.
     blur: 1.1,          // px
+    // A light frost over the flat middle too, after iOS 27, where Apple
+    // tuned Liquid Glass to diffuse busy content behind it more, for
+    // readability, while keeping it glass (Edward, 23 Dec: "just a little
+    // bit"). Was 0: the middle showed the page sharp, so the header's labels
+    // sat straight on whatever detail was behind them.
+    frost: 3,           // px
     rotation: 45,       // the angle the rim catches the light at
     glow: 0.1, glowSpread: 1, glowExponent: 0.5,
     edge: 0.25, edgeWidth: 3, edgeExponent: 1.5,
@@ -265,7 +271,8 @@
     f.appendChild(el('feComposite', { in: 'bendR', in2: 'bendG', operator: 'arithmetic', k2: '1', k3: '1', result: 'bendHard' }));
     f.appendChild(el('feGaussianBlur', { in: 'bendHard', stdDeviation: '1', result: 'bend' }));
     f.appendChild(el('feComposite', { in: 'lensSoft', in2: 'bend', operator: 'in', result: 'bendSoft' }));
-    f.appendChild(el('feComposite', { in: 'bendSoft', in2: 'SourceGraphic', operator: 'over', result: 'lensResult' }));
+    f.appendChild(el('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: String(AV.frost), edgeMode: 'duplicate', result: 'frosted' }));
+    f.appendChild(el('feComposite', { in: 'bendSoft', in2: 'frosted', operator: 'over', result: 'lensResult' }));
     f.appendChild(el('feColorMatrix', { in: 'map', type: 'matrix', values: '0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 1 0 ' + (-128 / 255), result: 'specMask' }));
     f.appendChild(el('feComposite', { in: 'specMask', in2: 'lensResult', operator: 'arithmetic', k1: '0', k2: String(AV.specular), k3: '1', k4: '0' }));
     return f;
