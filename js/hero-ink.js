@@ -63,14 +63,23 @@
   // 6, 9, 15 and 30 seconds: the share of its inked area that is pale film,
   // azure edge and violet core (37 / 28 / 34%), and how far the strokes break
   // into separate pools (13 pieces of core) with wavering outlines.
-  // Retuned 23 Dec so the name stays readable (Edward: "way too much
-  // distortion, you can't tell anything"). Run at true speed, the old
-  // settings (curl 15, current 5, pull 0.25, cursor 480, core at 0.5) lost
-  // the name by 20 seconds on any computer; these keep it, let it flow, and
-  // bring it back within about 3 seconds of being stirred.
-  var CURL = 12;                // curls: rolls at the ends of strokes
+  // Retuned 23 Dec, between "way too much distortion" and "not enough", both
+  // Edward's. Two causes. The water was measured in windows (size()), so one
+  // setting moved the name on a phone or a wide monitor about half as much
+  // as on a small laptop. And one pull did two jobs: loose enough to flow lost the
+  // name, firm enough to read stood still (FIRM). Scored at true speed over
+  // eight strengths and five screens, 30 to 144 Hz: likeness to the still
+  // name against how much the picture changes.
+  var CURL = 14;                // curls: rolls at the ends of strokes
   var DISS = 0.6, VISC = 0.35;  // the water slows, and moves in smooth sheets
+  // cells of the water's grid to one character of the name, and the hero's
+  // height in characters where the ink was tuned (1440 x 450)
+  var CELLS = 13.4, HIGH = 2.6;
   var SCALE = 1.3, DRIFT = 0.3; // size of the current's eddies; its sideways stream
+  // The pull back to the name is firm where a stroke belongs and loose off
+  // it: a stroke refills FIRM times as fast as strayed ink is called back, so
+  // the ink can stream away while the name stays readable.
+  var FIRM = 3.6;
   var FADE = 0.4;               // ink thinned by the water fades, leaving clean paper between pools
   // Ink density from paper to core, and the curve between them. The core
   // takes more ink to reach (0.5, was 0.35) so the darkest violet stays in
@@ -79,7 +88,7 @@
   // darkest share of the ink about 6 to 11% (was 20 to 29%).
   var INK = [0.1, 0.85];
   var DEEP = 0.75;
-  var FILMT = [0.03, 0.4, 0.17]; // film density range, and how far up the colours it reaches
+  var FILMT = [0.03, 0.6, 0.2]; // film density range, and how far up the colours it reaches
   var SHED = 2, DECAY = 0.15, SPREAD = 0.22; // the film: taken up from the ink, fading, spreading
   var ALL = 1e6;                // uGrow for the whole name: far past every point of it
 
@@ -198,11 +207,11 @@
     // In the thread (below) both pulls act only inside the front, and the dye
     // is also pulled (uPullT) toward uTarget, the ink as it would be on an
     // ordinary visit; outside the thread uPullT is 0 and the front is 1.
-    dye: HEAD + CRF + FRONT + 'uniform sampler2D uVel; uniform sampler2D uSrc; uniform sampler2D uName; uniform sampler2D uTarget; uniform vec2 uVelTexel; uniform vec2 uTexel; uniform float uDt; uniform float uRelax; uniform float uSpread; uniform float uFade; uniform float uPullT;\n' +
+    dye: HEAD + CRF + FRONT + 'uniform sampler2D uVel; uniform sampler2D uSrc; uniform sampler2D uName; uniform sampler2D uTarget; uniform vec2 uVelTexel; uniform vec2 uTexel; uniform float uDt; uniform float uRelax; uniform float uFirm; uniform float uSpread; uniform float uFade; uniform float uPullT;\n' +
       'void main(){ vec2 c = vUv - uDt * texture(uVel, vUv).xy * uVelTexel; float d = cr(uSrc, c); float n = texture(uName, vUv).r; float m = front();\n' +
       '  float nb = 0.25 * (texture(uSrc, c + vec2(uTexel.x, 0.)).r + texture(uSrc, c - vec2(uTexel.x, 0.)).r + texture(uSrc, c + vec2(0., uTexel.y)).r + texture(uSrc, c - vec2(0., uTexel.y)).r);\n' +
       '  d = mix(d, nb, uSpread);\n' +
-      '  d = mix(d, n, (1. - exp(-uRelax * uDt)) * m);\n' +
+      '  d = mix(d, n, (1. - exp(-uRelax * mix(1., uFirm, n) * uDt)) * m);\n' +
       '  d = mix(d, texture(uTarget, vUv).r, (1. - exp(-uPullT * uDt)) * m) * exp(-uFade * uDt); o = vec4(d, 0., 0., 1.); }',
     // a slow current: the curl of a drifting noise, so it never piles up,
     // plus a light drift to one side, the way the reference streams right
@@ -275,8 +284,8 @@
     // a column leaves this much room above it, for the header (px)
     this.top = parseFloat(section.getAttribute('data-top') || '120');
     // how hard the water pulls the ink back to the name, and how strong the current is
-    this.relax = parseFloat(section.getAttribute('data-relax') || '1');
-    this.current = parseFloat(section.getAttribute('data-current') || '2');
+    this.relax = parseFloat(section.getAttribute('data-relax') || '0.8');
+    this.current = parseFloat(section.getAttribute('data-current') || '3');
     this.copyBox = [0.5, 0.5, 0.5, 0.5];
     this.copy = section.querySelector('.hero-copy');
     this.canvas = document.createElement('canvas');
@@ -478,7 +487,8 @@
     g.filter = 'none';
     var soft = document.createElement('canvas'); soft.width = cw; soft.height = ch;
     var sg = soft.getContext('2d', { willReadFrequently: true }); sg.fillStyle = '#000'; sg.fillRect(0, 0, cw, ch);
-    sg.filter = 'blur(' + Math.round(cw * 0.012) + 'px)'; sg.drawImage(c, 0, 0); sg.filter = 'none';
+    sg.filter = 'blur(' + (fs * 0.1) + 'px)'; sg.drawImage(c, 0, 0); sg.filter = 'none';
+    this.em = fs / s;   // a character's size, in the page's pixels
     this.filmTex = this.upload(soft, this.filmTex);
     this.nameTex = this.upload(c, this.nameTex);
   };
@@ -518,20 +528,7 @@
     this.canvas.width = Math.round(r.width * dpr); this.canvas.height = Math.round(r.height * dpr);
     this.canvas.style.width = r.width + 'px'; this.canvas.style.height = r.height + 'px';
     this.aspect = r.width / r.height;
-    // a short hero sets the name smaller, and the same current would pull it
-    // apart sooner, so there the current is gentler
-    if (this.calm == null) this.calm = this.current;
-    this.current = this.calm * Math.min(1, Math.pow(r.height / 450, 2));
-    var simW = 112, simH = Math.round(simW / this.aspect);
-    this.dyeW = Math.min(1280, Math.round(r.width * dpr * 0.66)); this.dyeH = Math.round(this.dyeW / this.aspect);
-    [this.vel, this.prs, this.divF, this.curlF, this.dye, this.film].forEach(this.drop, this);
-    this.vel = this.double(simW, simH, gl.RG16F, gl.RG);
-    this.prs = this.double(simW, simH, gl.R16F, gl.RED);
-    this.divF = this.fbo(simW, simH, gl.R16F, gl.RED);
-    this.curlF = this.fbo(simW, simH, gl.R16F, gl.RED);
-    this.dye = this.double(this.dyeW, this.dyeH, gl.R16F, gl.RED);
-    this.film = this.double(this.dyeW, this.dyeH, gl.R16F, gl.RED);
-    this.simW = simW; this.simH = simH;
+    this.dyeW = Math.min(1280, Math.round(r.width * Math.max(0.85, dpr * 0.66))); this.dyeH = Math.round(this.dyeW / this.aspect);
     if (this.fit) {
       var nav = document.querySelector('.nav'), cp = this.copy.getBoundingClientRect();
       var top = (nav ? nav.getBoundingClientRect().bottom - r.top : 104) - 12, bottom = cp.top - r.top - 20;
@@ -540,10 +537,27 @@
       this.top = top; this.fitBottom = bottom;
     }
     this.nameMap();
+    // The water is measured in characters, not in windows. Its speed is in
+    // cells of its own grid, and the grid was 112 across whatever the hero's
+    // width, while the name is sized by the hero's height: the same current
+    // moved a phone's name by a smaller share of a stroke than a desktop's,
+    // and pulled a short laptop's apart. With a set number of cells to a
+    // character, and eddies and the cursor's push sized by the character
+    // too, the ink bends by the same share of a stroke on every screen.
+    var simW = Math.max(32, Math.min(256, Math.round(CELLS * r.width / this.em))), simH = Math.max(16, Math.round(simW / this.aspect));
+    this.k = r.height / this.em / HIGH;
+    [this.vel, this.prs, this.divF, this.curlF, this.dye, this.film].forEach(this.drop, this);
+    this.vel = this.double(simW, simH, gl.RG16F, gl.RG);
+    this.prs = this.double(simW, simH, gl.R16F, gl.RED);
+    this.divF = this.fbo(simW, simH, gl.R16F, gl.RED);
+    this.curlF = this.fbo(simW, simH, gl.R16F, gl.RED);
+    this.dye = this.double(this.dyeW, this.dyeH, gl.R16F, gl.RED);
+    this.film = this.double(this.dyeW, this.dyeH, gl.R16F, gl.RED);
+    this.simW = simW; this.simH = simH;
     var cr = this.copy.getBoundingClientRect();
     this.copyBox = [(cr.left - r.left) / r.width, 1 - (cr.bottom - r.top) / r.height, (cr.right - r.left) / r.width, 1 - (cr.top - r.top) / r.height];
     // start with the dye already in the shape of the name
-    var dz = { uVelTexel: [1 / simW, 1 / simH], uDt: 0, uRelax: 1e6, uSpread: 0, uPullT: 0, uGrow: ALL };
+    var dz = { uVelTexel: [1 / simW, 1 / simH], uDt: 0, uRelax: 1e6, uFirm: FIRM, uSpread: 0, uPullT: 0, uGrow: ALL };
     this.run('dye', this.dye.w, { uVel: this.vel.r.t, uSrc: this.dye.r.t, uName: this.nameTex, uTarget: this.nameTex }, dz, [this.dyeW, this.dyeH]);
     this.dye.swap();
     this.run('dye', this.film.w, { uVel: this.vel.r.t, uSrc: this.film.r.t, uName: this.filmTex, uTarget: this.filmTex }, dz, [this.dyeW, this.dyeH]);
@@ -603,12 +617,15 @@
   // water: move the water only, not the ink (a thread's start-up)
   Ink.prototype.step = function (dt, t, water) {
     var S = [this.simW, this.simH], vt = [1 / this.simW, 1 / this.simH];
+    // Both smoothings were a fixed share of every frame, so a 144 Hz screen
+    // had 2.4 times the smoothing of a 60 Hz one. Now a share per second.
+    var visc = 1 - Math.pow(1 - VISC, dt * 60), spread = 1 - Math.pow(1 - SPREAD, dt * 60);
     // the current
-    this.run('current', this.vel.w, { uVel: this.vel.r.t }, { uT: t, uAspect: this.aspect, uStrength: this.current, uDrift: [this.current * DRIFT, 0], uDt: dt, uScale: SCALE }, S); this.vel.swap();
+    this.run('current', this.vel.w, { uVel: this.vel.r.t }, { uT: t, uAspect: this.aspect, uStrength: this.current / this.k, uDrift: [this.current * DRIFT, 0], uDt: dt, uScale: SCALE * this.k }, S); this.vel.swap();
     // what people wrote into it
     for (var i = 0; i < this.queue.length; i++) {
       var q = this.queue[i];
-      this.run('splat', this.vel.w, { uT: this.vel.r.t }, { uAspect: this.aspect, uPoint: q.p, uColor: [q.v[0], q.v[1], 0], uRadius: q.r }, S); this.vel.swap();
+      this.run('splat', this.vel.w, { uT: this.vel.r.t }, { uAspect: this.aspect, uPoint: q.p, uColor: [q.v[0] * this.k, q.v[1] * this.k, 0], uRadius: q.r / (this.k * this.k) }, S); this.vel.swap();
     }
     this.queue.length = 0;
     // ink put straight into the water (the thread's line)
@@ -631,7 +648,7 @@
     for (var j = 0; j < 20; j++) { this.run('pressure', this.prs.w, { uP: this.prs.r.t, uDiv: this.divF.t }, {}, S); this.prs.swap(); }
     this.run('grad', this.vel.w, { uP: this.prs.r.t, uVel: this.vel.r.t }, {}, S); this.vel.swap();
     // carry the water and the dye
-    this.run('advect', this.vel.w, { uVel: this.vel.r.t, uSrc: this.vel.r.t }, { uVelTexel: vt, uDt: dt, uDiss: DISS, uVisc: VISC }, S); this.vel.swap();
+    this.run('advect', this.vel.w, { uVel: this.vel.r.t, uSrc: this.vel.r.t }, { uVelTexel: vt, uDt: dt, uDiss: DISS, uVisc: visc }, S); this.vel.swap();
     if (water) return;
     // In the thread, the ink and film of an ordinary visit go on underneath,
     // unseen (the twin), as the target the seen ink is pulled toward. It
@@ -640,13 +657,13 @@
     // it first.
     var D = [this.dyeW, this.dyeH], tw = this.twin;
     if (tw) for (var k = 0; k < TWIN; k++) {
-      this.run('dye', tw.dye.w, { uVel: this.vel.r.t, uSrc: tw.dye.r.t, uName: this.nameTex, uTarget: this.nameTex }, { uVelTexel: vt, uDt: dt, uRelax: this.relax, uSpread: 0, uFade: FADE, uPullT: 0, uGrow: ALL }, D); tw.dye.swap();
-      this.run('film', tw.film.w, { uVel: this.vel.r.t, uSrc: tw.film.r.t, uInk: tw.dye.r.t, uTarget: this.filmTex }, { uVelTexel: vt, uDt: dt, uShed: SHED, uDecay: DECAY, uSpread: SPREAD, uPullT: 0, uGrow: ALL }, D); tw.film.swap();
+      this.run('dye', tw.dye.w, { uVel: this.vel.r.t, uSrc: tw.dye.r.t, uName: this.nameTex, uTarget: this.nameTex }, { uVelTexel: vt, uDt: dt, uRelax: this.relax, uFirm: FIRM, uSpread: 0, uFade: FADE, uPullT: 0, uGrow: ALL }, D); tw.dye.swap();
+      this.run('film', tw.film.w, { uVel: this.vel.r.t, uSrc: tw.film.r.t, uInk: tw.dye.r.t, uTarget: this.filmTex }, { uVelTexel: vt, uDt: dt, uShed: SHED, uDecay: DECAY, uSpread: spread, uPullT: 0, uGrow: ALL }, D); tw.film.swap();
     }
     var front = { uPullT: this.pullT, uGrow: this.grow, uLand: this.land, uAspect: this.aspect };
-    this.run('dye', this.dye.w, { uVel: this.vel.r.t, uSrc: this.dye.r.t, uName: this.nameTex, uTarget: tw ? tw.dye.r.t : this.nameTex }, Object.assign({ uVelTexel: vt, uDt: dt, uRelax: this.pullNow == null ? this.relax : this.pullNow, uSpread: 0, uFade: FADE }, front), D); this.dye.swap();
+    this.run('dye', this.dye.w, { uVel: this.vel.r.t, uSrc: this.dye.r.t, uName: this.nameTex, uTarget: tw ? tw.dye.r.t : this.nameTex }, Object.assign({ uVelTexel: vt, uDt: dt, uRelax: this.pullNow == null ? this.relax : this.pullNow, uFirm: FIRM, uSpread: 0, uFade: FADE }, front), D); this.dye.swap();
     // the film: taken up from the ink, then left to drift and spread
-    this.run('film', this.film.w, { uVel: this.vel.r.t, uSrc: this.film.r.t, uInk: this.dye.r.t, uTarget: tw ? tw.film.r.t : this.filmTex }, Object.assign({ uVelTexel: vt, uDt: dt, uShed: SHED, uDecay: DECAY, uSpread: SPREAD }, front), D); this.film.swap();
+    this.run('film', this.film.w, { uVel: this.vel.r.t, uSrc: this.film.r.t, uInk: this.dye.r.t, uTarget: tw ? tw.film.r.t : this.filmTex }, Object.assign({ uVelTexel: vt, uDt: dt, uShed: SHED, uDecay: DECAY, uSpread: spread }, front), D); this.film.swap();
     // the writing's mask: painted where the brush has been, and carried by
     // the water as the ink is, so ink once shown stays shown as it drifts
     if (this.th && this.th.reveal) {
