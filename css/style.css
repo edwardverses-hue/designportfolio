@@ -321,6 +321,12 @@ h1, h2, h3, h4, h5, h6 {
   scroll-margin-top: 110px;
 }
 
+/* What kind of project it is, after its line; on a phone, on its own line. */
+.project-kind { white-space: nowrap; }
+@media (max-width: 600px) {
+  .project-kind { display: block; }
+  .project-dot { display: none; }
+}
 .project-label {
   text-align: center;
   font-size: 16px;
@@ -334,7 +340,7 @@ h1, h2, h3, h4, h5, h6 {
   text-align: center;
   font-size: 16px;
   font-weight: 300;
-  color: #8a8a8a;
+  color: #707070;  /* 4.9:1 on white; WCAG asks 4.5 (was #8a8a8a, 3.5:1) */
   margin: 0 0 40px;
   padding: 0 8px;
   text-wrap: balance;
@@ -1689,11 +1695,19 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* Footer */
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 24px;
+  margin-bottom: 8px;
+}
+.footer-links a { padding: 10px 0; color: #000000; }
 .footer {
-  padding: 40px 56px;
+  padding: 40px 24px;
   text-align: center;
   font-size: 12px;
-  color: var(--grey);
+  color: #707070;
   border-top: 1px solid #E5E5E5;
 }
 
@@ -5084,8 +5098,8 @@ a.kit-duo__sheet img { display: block; width: 100%; height: auto; }
 /* The photo globe at the end of the About page, after ramp.design's section
    of the same name. The stage fills what is left of the viewport under the
    fixed nav, js/beyond.js sets --beyond-nav-bottom and --beyond-usable-height
-   from the nav's measured height, and the heading sits at z-index 500 so the
-   cards pass in front of it and behind it by depth. The cards are grey until
+   from the nav's measured height, and the heading sits in front of
+   them all. The cards are grey until
    they hold pictures. */
 .beyond {
   width: min(100%, 1440px);
@@ -5118,7 +5132,9 @@ a.kit-duo__sheet img { display: block; width: 100%; height: auto; }
 .beyond__center {
   position: absolute;
   inset: 0;
-  z-index: 500;
+  /* in front of every photo (they reach 780): a near one hid half the words */
+  z-index: 800;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -5126,6 +5142,23 @@ a.kit-duo__sheet img { display: block; width: 100%; height: auto; }
   width: min(92vw, 70rem);
   margin: auto;
   text-align: center;
+  pointer-events: none;
+}
+
+/* A soft white haze behind the words, so they read over the photos that pass
+   behind them. */
+.beyond__center::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  width: 23rem;
+  height: 9rem;
+  transform: translate(-50%, -50%);
+  border-radius: 3rem;
+  background: rgba(255, 255, 255, 0.92);
+  filter: blur(16px);
   pointer-events: none;
 }
 
@@ -5273,24 +5306,9 @@ a.beyond__photo:focus-visible {
 
   .beyond__center {
     width: min(92vw, 25rem);
-    isolation: isolate;
   }
 
-  /* A soft white haze behind the words, so they read over cards that are
-     too close to go behind them on a small screen. */
-  .beyond__center::before {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    z-index: -1;
-    width: min(92vw, 22rem);
-    height: 8rem;
-    transform: translate(-50%, -50%);
-    background: radial-gradient(rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.82) 46%, rgba(255, 255, 255, 0) 76%);
-    filter: blur(4px);
-    pointer-events: none;
-  }
+  .beyond__center::before { width: 19rem; height: 7.5rem; filter: blur(12px); }
 
   .beyond__title {
     font-size: 30px;
@@ -5312,7 +5330,6 @@ a.beyond__photo:focus-visible {
 
 @media (max-height: 500px) and (orientation: landscape) {
   .beyond__center { width: min(70vw, 28rem); }
-  .beyond__center::before { width: min(70vw, 20rem); height: 10rem; }
   .beyond__title { font-size: 30px; }
   .beyond__dek { width: min(70vw, 22rem); }
   .beyond__photo { width: calc(clamp(4.25rem, 22vh, 5.75rem) * var(--s, 1)); }

@@ -51,7 +51,8 @@
 /* A phone's card is about 190px tall, so it shows nearly whole at the same
    share; a band of it is enough. */
 @media (max-width: 600px) {
-  .home-page { --peek-card: clamp(56px, 10svh, 80px); }
+  /* the label is a line taller here: the project's kind has its own line */
+  .home-page { --peek-card: clamp(56px, 10svh, 80px); --peek-label: 102px; }
   .home-page .hero.ink-hero { min-height: 460px; }
 }
 /* the smallest phones (375 x 667, less the browser's bars) */
