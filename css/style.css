@@ -42,8 +42,10 @@ html {
   --font: "Google Sans Flex", "Site Arrows", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --surface: #F5F5F5;
   /* The secondary text grey: labels, captions, sources, the section menus.
-     The same #999999 the design system spec uses for its small print. */
-  --grey: #999999;
+     5.3:1 on white and 4.9:1 on the grey plates, where WCAG asks 4.5:1, with
+     room to spare because the type is Light and thin strokes render fainter.
+     It was #999999, the design system spec's small print: 2.8:1 and 2.6:1. */
+  --grey: #6B6B6B;
   /* Corners. Every picture and plate takes --radius; a picture set inside a
      plate takes --radius-inset. Pills, circles, and parts of a chart or of a
      prototype's own screen keep their own. Play's gallery reads the same
@@ -340,7 +342,7 @@ h1, h2, h3, h4, h5, h6 {
   text-align: center;
   font-size: 16px;
   font-weight: 300;
-  color: #707070;  /* 4.9:1 on white; WCAG asks 4.5 (was #8a8a8a, 3.5:1) */
+  color: var(--grey);
   margin: 0 0 40px;
   padding: 0 8px;
   text-wrap: balance;
@@ -1707,7 +1709,7 @@ h1, h2, h3, h4, h5, h6 {
   padding: 40px 24px;
   text-align: center;
   font-size: 12px;
-  color: #707070;
+  color: var(--grey);
   border-top: 1px solid #E5E5E5;
 }
 
