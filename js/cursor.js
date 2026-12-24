@@ -72,10 +72,10 @@
   // "View" is black or white, whichever reads over the picture under it now,
   // looked at again ten times a second while it shows, as the pictures are
   // films. The gap between the two limits stops it flickering at the change.
-  var onDark = false, toneTimer = null;
+  var onDark = false, toneTimer = null, over = null;   // over: the card or piece the pointer is on
   function tone() {
     if (!window.lumUnder) return;
-    var l = window.lumUnder(cx, cy, 30, 12), d = onDark ? l < 125 : l < 100;
+    var l = window.lumUnder(cx, cy, 30, 12, over), d = onDark ? l < 125 : l < 100;
     if (d === onDark) return;
     onDark = d;
     each(function (e) { e.classList.toggle('is-over-dark', d); });
@@ -101,7 +101,8 @@
   function stateFor(target) {
     var hit = target && target.closest ? target.closest(CLICKABLE) : null;
     if (!hit) return '';
-    return hit.closest(VIEW) ? 'view' : 'link';
+    over = hit.closest(VIEW);
+    return over ? 'view' : 'link';
   }
 
   window.addEventListener('mousemove', function (e) {

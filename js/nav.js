@@ -331,29 +331,34 @@
   var PANELS = '.widget-demo';
   var thumbs = {};  // src -> { w, h, data } at no more than 96px wide, or false
 
-  var posters = {}; // a video's poster, loaded as a picture so it can be read
+  // A playing video is never read. Drawing one of its frames to a canvas and
+  // getting the pixels back stops the page until the whole frame has come off
+  // the graphics card: 54ms each time over the Docket film, up to 238, which
+  // halved the frame rate under the cursor (Edward, 23 Dec: "really laggy").
+  // Each hero film has a strip beside it instead, hero-tone.webp: four tiny
+  // frames a second, one under the other, read once and looked up by the
+  // film's own clock. Any other video goes by its poster. (Remake the strip
+  // when a film changes: ffmpeg fps=4, scaled 48 wide, or 28 if upright.)
+  var pictures = {};
+  function pictureOf(url) {
+    if (!pictures[url]) { pictures[url] = new Image(); pictures[url].src = url; }
+    return pictures[url];
+  }
+  function stripOf(v) {
+    var m = v.classList.contains('hero-film') && (v.currentSrc || v.src).match(/^(.*\/)hero(-grey|-white)?\.(webm|mp4)$/);
+    return m ? m[1] + 'hero-tone.webp' : null;
+  }
+  window.addEventListener('load', function () {
+    [].forEach.call(document.querySelectorAll('video.hero-film'), function (v) { var s = stripOf(v); if (s) pictureOf(s); });
+  });
 
   function thumb(img) {
-    // A video is read from the frame showing now, so it isn't kept.
     if (img.tagName === 'VIDEO') {
-      // Until it has played, what shows is its poster, not its first frame
-      // (which can be blank): on a slow connection, or with reduced motion.
-      if (img.poster && img.paused && !img.played.length) {
-        if (!posters[img.poster]) { posters[img.poster] = new Image(); posters[img.poster].src = img.poster; }
-        return thumb(posters[img.poster]);
-      }
-      if (img.readyState < 2 || !img.videoWidth) return null;
-      try {
-        var vw = Math.min(96, img.videoWidth);
-        var vh = Math.max(1, Math.round(vw * img.videoHeight / img.videoWidth));
-        var vc = document.createElement('canvas');
-        vc.width = vw; vc.height = vh;
-        var vctx = vc.getContext('2d', { willReadFrequently: true });
-        vctx.drawImage(img, 0, 0, vw, vh);
-        return { w: vw, h: vh, data: vctx.getImageData(0, 0, vw, vh).data };
-      } catch (e) {
-        return false;
-      }
+      var strip = stripOf(img), s = strip && (img.played.length || !img.poster) && img.videoWidth && img.duration ? thumb(pictureOf(strip)) : null;
+      if (!s) return img.poster ? thumb(pictureOf(img.poster)) : null;
+      var fh = Math.max(1, Math.round(s.w * img.videoHeight / img.videoWidth)), n = Math.max(1, Math.round(s.h / fh));
+      var at = Math.min(n - 1, Math.floor(img.currentTime / img.duration * n)) * fh * s.w * 4;
+      return { w: s.w, h: fh, data: s.data.subarray(at, at + fh * s.w * 4) };
     }
     var src = img.currentSrc || img.src;
     if (!src || !img.complete || !img.naturalWidth) return null;
@@ -459,10 +464,10 @@
 
   // For the cursor's word (js/cursor.js): the mean luminance, 0-255, of what
   // is under a w by h box centred on a point of the screen, pictures and
-  // videos included. The page itself counts as white.
-  window.lumUnder = function (cx, cy, w, h) {
+  // videos included, within root if one is given. The page counts as white.
+  window.lumUnder = function (cx, cy, w, h, root) {
     var l = cx - w / 2, t = cy - h / 2, under = [], sum = 0;
-    [].forEach.call(document.querySelectorAll('img, video'), function (el) {
+    [].forEach.call((root || document).querySelectorAll('img, video'), function (el) {
       var r = el.getBoundingClientRect();
       if (r.right <= l || r.left >= l + w || r.bottom <= t || r.top >= t + h || !shown(el)) return;
       under.unshift({ el: el, r: r });   // later in the page is drawn on top

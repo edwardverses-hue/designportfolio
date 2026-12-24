@@ -1433,5 +1433,23 @@
     pills.push(node);
     build(node, pills.length - 1);
     if (ro) ro.observe(node);
+    if (AAVE && node.getAttribute('data-lg') === 'lens') ready(20, 64);
   };
+
+  // The cursor's lens passes through every size from its resting ring to its
+  // full disc, and each size needs a filter of its own. Made as it grew, they
+  // held up the very frames that show it growing, so they are made ahead, one
+  // at a time, while the page has nothing else to do.
+  function ready(from, to) {
+    var idle = window.requestIdleCallback || function (fn) { return window.setTimeout(fn, 60); };
+    (function next() {
+      if (from > to) return;
+      idle(function () {
+        var id = 'lg-aave-' + from + 'x' + from;
+        if (!document.getElementById(id)) defs.appendChild(avFilter(id, from, from, from / 2));
+        from++;
+        next();
+      });
+    })();
+  }
 })();
