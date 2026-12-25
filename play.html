@@ -34,6 +34,13 @@
           <figcaption class="work-cap">VAN, 2024</figcaption>
         </figure>
 
+        <!-- A silent loop (7s): the wall plays it from the still, 1.5s in, and the
+             viewer loops it larger, without controls. -->
+        <figure class="work" data-video="images/play/Glass_Eclipse.mp4" data-loop="images/play/Glass_Eclipse_loop.mp4" data-from="1.5" data-ambient>
+          <div class="work-art"><img src="images/play/Glass_Eclipse.webp" alt="Glass eclipse, a silent looping film: an amber glass orb circles a clear glass squircle, and floods it with orange as it passes behind" /></div>
+          <figcaption class="work-cap">Glass eclipse, 2026</figcaption>
+        </figure>
+
         <figure class="work">
           <div class="work-art"><img src="images/play/Taco_Festival_Mockup.webp" alt="Pittsburgh Taco Festival poster, shown as a printed sheet on grey paper in window light" /></div>
           <figcaption class="work-cap">Pittsburgh Taco Festival, 2026</figcaption>
@@ -68,6 +75,13 @@
         <figure class="work">
           <div class="work-art"><img src="images/play/Naked_Face_Mockup.webp" alt="The Naked Face, a cover for Malcolm Gladwell&#8217;s article, shown on two stacked magazines: a blurred portrait with raised braille dots across it" /></div>
           <figcaption class="work-cap">The Naked Face, 2026</figcaption>
+        </figure>
+
+        <!-- A silent loop (5s): the wall plays it from the still, 2.5s in, and the
+             viewer loops it larger, without controls. -->
+        <figure class="work" data-video="images/play/Glass_Candle.mp4" data-loop="images/play/Glass_Candle_loop.mp4" data-from="2.5" data-ambient>
+          <div class="work-art"><img src="images/play/Glass_Candle.webp" alt="Glass candle, a silent looping film: five pieces of amber, coral and red glass twist in turn from an abstract stack into a lit candle" /></div>
+          <figcaption class="work-cap">Glass candle, 2026</figcaption>
         </figure>
 
         <figure class="work">
@@ -85,6 +99,13 @@
           <figcaption class="work-cap">VAN, 2024</figcaption>
         </figure>
 
+        <!-- A silent loop (7s): the wall plays it from the still, 1.5s in, and the
+             viewer loops it larger, without controls. -->
+        <figure class="work" data-video="images/play/Glass_Eclipse.mp4" data-loop="images/play/Glass_Eclipse_loop.mp4" data-from="1.5" data-ambient>
+          <div class="work-art"><img src="images/play/Glass_Eclipse.webp" alt="Glass eclipse, a silent looping film: an amber glass orb circles a clear glass squircle, and floods it with orange as it passes behind" /></div>
+          <figcaption class="work-cap">Glass eclipse, 2026</figcaption>
+        </figure>
+
         <figure class="work">
           <div class="work-art"><img src="images/play/Taco_Festival_Mockup.webp" alt="Pittsburgh Taco Festival poster, shown as a printed sheet on grey paper in window light" /></div>
           <figcaption class="work-cap">Pittsburgh Taco Festival, 2026</figcaption>
@@ -118,6 +139,13 @@
         <figure class="work">
           <div class="work-art"><img src="images/play/Naked_Face_Mockup.webp" alt="The Naked Face, a cover for Malcolm Gladwell&#8217;s article, shown on two stacked magazines: a blurred portrait with raised braille dots across it" /></div>
           <figcaption class="work-cap">The Naked Face, 2026</figcaption>
+        </figure>
+
+        <!-- A silent loop (5s): the wall plays it from the still, 2.5s in, and the
+             viewer loops it larger, without controls. -->
+        <figure class="work" data-video="images/play/Glass_Candle.mp4" data-loop="images/play/Glass_Candle_loop.mp4" data-from="2.5" data-ambient>
+          <div class="work-art"><img src="images/play/Glass_Candle.webp" alt="Glass candle, a silent looping film: five pieces of amber, coral and red glass twist in turn from an abstract stack into a lit candle" /></div>
+          <figcaption class="work-cap">Glass candle, 2026</figcaption>
         </figure>
 
         <figure class="work">
@@ -588,7 +616,7 @@
             el: fig, cap: fig.querySelector('.work-cap'), facets: facets,
             aspect: img.naturalWidth / img.naturalHeight,
             src: src, alt: img.getAttribute('alt') || '', video: fig.getAttribute('data-video'),
-            embed: fig.getAttribute('data-embed'),
+            embed: fig.getAttribute('data-embed'), ambient: fig.hasAttribute('data-ambient'),
             shown: true, w: 0, h: 0, centre: 0
           };
           var loop = fig.getAttribute('data-loop');
@@ -644,6 +672,11 @@
           vVid.hidden = false;
           vVid.poster = work.src;
           vVid.setAttribute('aria-label', work.alt);
+          // A silent loop (data-ambient) goes round on its own, with nothing to
+          // control, unless reduced motion is asked for.
+          vVid.loop = work.ambient;
+          vVid.muted = work.ambient;
+          vVid.controls = !work.ambient || still;
           vVid.src = work.video;
           var p = vVid.play();
           if (p && p.catch) p.catch(function () {});
