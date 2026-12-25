@@ -66,7 +66,8 @@
    words never sit on the ink. */
 .home-page .hero.ink-hero { justify-content: flex-end; padding-bottom: 28px; }
 .home-page .ink-hero .hero-copy { margin-bottom: 0; }
-.home-page .ink-hero .hero-headline { margin-bottom: 10px; text-wrap: balance; }
+/* auto at the sides: the line's max-width is narrower than the copy on a large phone, and it sat up to 20px left of centre */
+.home-page .ink-hero .hero-headline { margin: 0 auto 10px; text-wrap: balance; }
 .home-page .ink-hero .hero-sub { margin-bottom: 20px; }
 @media (max-width: 600px) {
   /* Pause motion keeps its corner: the copy stands clear above it */

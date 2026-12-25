@@ -156,7 +156,7 @@
   // Once the homepage is up the pull eases back to the hero's own over
   // READ.over seconds. The pull is a rate, so changing it never moves the
   // picture; the name loosens through the water as it always does.
-  var READ = { pull: 1.5, over: 12 };
+  var READ = { pull: 2, over: 12 };
   var TWIN = 2;                        // the twin's pace (step())
   var WARM = 2;                          // steps of the water's first run per frame, built off screen (warm())
   var PULL = 2.6, SETTLE = [2.2, 1.0];   // the pull to the ink once landed; when it eases off, over how long
@@ -286,8 +286,12 @@
     this.fitH = 0; this.fitBottom = 0;
     // a column leaves this much room above it, for the header (px)
     this.top = parseFloat(section.getAttribute('data-top') || '120');
-    // how hard the water pulls the ink back to the name, and how strong the current is
-    this.relax = parseFloat(section.getAttribute('data-relax') || '0.8');
+    // How hard the water pulls the ink back to the name, and how strong the
+    // current is. The pull was 0.8, and the name, left alone, was lost every
+    // so often as the current shifted (seen on Edward's iPhone, 24 Dec, and
+    // reproduced in Chrome). At 2 its least readable moment over 40 seconds
+    // matches the best one before, with about 70% of the movement.
+    this.relax = parseFloat(section.getAttribute('data-relax') || '2');
     this.current = parseFloat(section.getAttribute('data-current') || '8');
     this.copyBox = [0.5, 0.5, 0.5, 0.5];
     this.copy = section.querySelector('.hero-copy');
