@@ -1916,6 +1916,12 @@ h1, h2, h3, h4, h5, h6 {
   overflow: hidden;
 }
 
+/* The still under a film that is drawing. The picture stays set, as nav.js reads
+   it; only its size goes to nothing. */
+.work.is-live .facet-film {
+  background-size: 0 0 !important;
+}
+
 .facet-film video,
 .facet-film canvas {
   position: absolute;

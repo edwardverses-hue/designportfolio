@@ -8,7 +8,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <script src="js/intro.js"></script>
   <link rel="preload" href="fonts/site/GoogleSansFlex-Variable.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="css/style.css?v=53c5416a" />
+  <link rel="stylesheet" href="css/style.css?v=70f17f07" />
 </head>
 <body>
 
@@ -199,7 +199,7 @@
       var SIDESCALE = 1.25;   // side walls are traversed faster than the back
       var EASE      = 0.12;
       var PER_PX    = 1.0;    // one pixel of gesture, one unit along the path
-      var PAD       = 1.25;   // overlap between neighbouring facets, in pixels
+      var PAD       = 1.25;   // overlap between neighbouring facets, in pixels on screen
       // On a phone the room is laid out as it is on a desktop, ROOM_W wide, and
       // drawn smaller to fit, so the whole room shows, walls and corners, and
       // not a close-up of two works: the desktop picture, drawn smaller. Captions, corners and gestures are kept at their phone size.
@@ -250,6 +250,13 @@
           works[i].w = base * works[i].aspect;
           if (works[i].cap) works[i].cap.style.fontSize = zoom < 1 ? (13 / zoom).toFixed(2) + 'px' : '';
           sum += works[i].w;
+        }
+        // Read together, after the sizes are set, so the page lays out once.
+        for (var c = 0; c < works.length; c++) {
+          var cap = works[c].cap;
+          if (!cap) continue;
+          cap.style.display = ''; works[c].gone = false;
+          works[c].capW = cap.offsetWidth;
         }
         var d = sum / works.length;
         var W = 1.92 * d * 1.2;
@@ -336,7 +343,7 @@
         // and there the facets sit at different angles so the overlap is clean.
         var curved = crossesCorner(head, head + span);
         var cuts = curved ? FACETS : 1;
-        var pad  = curved ? PAD : 0;
+        var pad  = curved ? PAD / zoom : 0;
         work.curved = curved;
         work.cuts = cuts;
 
@@ -391,8 +398,19 @@
         // Turning moves the slices, so they are redrawn now, not at the next frame.
         if (work.film && curved) paintFilm(work);
 
-        pointAt(head + 1, p0);
-        pointAt(head + 2, p1);
+        // The caption lies along the wall under its work. Past the front end of
+        // the wall every point is the same point, which has no direction: the
+        // caption used to swing round and face the reader at full size. It now
+        // keeps the wall's angle, and is cut where the wall ends as the work is.
+        var at = Math.max(0, Math.min(head + 1, geom.length - 1));
+        pointAt(at, p0);
+        pointAt(at + 1, p1);
+        var over = Math.max(0, at - (head + 1)) * SIDESCALE;
+        p0.z += over; p1.z += over;
+        var cut = over <= 0 ? '' : 'inset(-50% 0 -50% ' + over.toFixed(1) + 'px)';
+        if (work.cut !== cut) { work.cap.style.clipPath = cut; work.cut = cut; }
+        var gone = over > 0 && over >= work.capW;
+        if (work.gone !== gone) { work.cap.style.display = gone ? 'none' : ''; work.gone = gone; }
         var cang = Math.atan2(-(p1.z - p0.z), p1.x - p0.x) * 180 / Math.PI;
         work.cap.style.transform =
           'translate3d(' + p0.x.toFixed(2) + 'px,' + (work.h / 2 + 16 / zoom).toFixed(2) +
@@ -527,6 +545,7 @@
 
         function frame() {
           if (work.curved && work.shown) paintFilm(work);
+          else live(work, v.readyState >= 2);
         }
         if (v.requestVideoFrameCallback) {
           v.requestVideoFrameCallback(function next() { frame(); v.requestVideoFrameCallback(next); });
@@ -539,10 +558,20 @@
         }
       }
 
+      // While the film is drawing, the still under it is not (style.css): at the
+      // joins between facets a hairline of it showed through, a dark line down
+      // a pale moment of the film.
+      function live(work, on) {
+        if (work.live === on) return;
+        work.live = on;
+        work.el.classList.toggle('is-live', on);
+      }
+
       // Copies each corner facet's share of the current frame onto its canvas.
       function paintFilm(work) {
         var v = work.film;
-        if (v.readyState < 2 || !v.videoWidth) return;
+        live(work, v.readyState >= 2 && !!v.videoWidth);
+        if (!work.live) return;
         var VW = v.videoWidth, VH = v.videoHeight;
         for (var i = 0; i < work.cuts - 1; i++) {
           var s = work.slices[i];
