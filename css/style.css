@@ -1918,8 +1918,14 @@ h1, h2, h3, h4, h5, h6 {
 
 /* The still under a film that is drawing. The picture stays set, as nav.js reads
    it; only its size goes to nothing. */
-.work.is-live .facet-film {
+.work.is-live:not(.is-anim) .facet-film {
   background-size: 0 0 !important;
+}
+
+/* The film refused or stuck: its moving picture shows instead (play.html). */
+.work.is-anim .facet-film video,
+.work.is-anim .facet-film canvas {
+  opacity: 0;
 }
 
 .facet-film video,
