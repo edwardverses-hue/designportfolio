@@ -113,6 +113,51 @@ html.inkintro .nav-ghost { opacity: 0; transition: opacity 0.5s ease; }
 html.inkintro.thread-copy .nav,
 html.inkintro.thread-copy .nav-ghost { opacity: 1; }
 
+/* The edge glow: while the name is written the edges of the window glow in the
+   ink's own blues, and a swell runs down both sides together, top to bottom in
+   the time the writing takes; it melts off as the homepage comes up. Measured
+   off Edward's reference (a phone screen "loading"): the rim is half strength
+   at 5% of the screen's width, 9% where a swell passes, which is also where it
+   is hottest; the swells mirror each other and keep one pace.
+   Both layers only fade and move, which the browser does off the page's own
+   thread, so they run on smoothly while the ink is being built.
+   ink-writing, --glow-time: js/hero-ink.js. */
+html.inkintro { --glow: clamp(20px, 5.2vmin, 46px); }
+html.inkintro body::before,
+html.inkintro body::after {
+  content: "";
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 150;           /* over the header (100) */
+  pointer-events: none;
+}
+html.inkintro body::before {
+  top: 0;
+  bottom: 0;
+  box-shadow:
+    inset 0 0 calc(var(--glow) * 0.5) 0 rgba(70, 56, 239, 0.55),
+    inset 0 0 calc(var(--glow) * 1.1) calc(var(--glow) * 0.55) rgba(37, 104, 248, 0.95),
+    inset 0 0 calc(var(--glow) * 3) calc(var(--glow) * 0.5) rgba(99, 173, 247, 0.38);
+  animation: glow-in 0.7s ease-out both;
+}
+html.inkintro body::after {
+  top: 0;
+  height: 100%;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse calc(var(--glow) * 1.5) 17vh at 0 50%, rgba(70, 56, 239, 1) 0%, rgba(70, 56, 239, 0.82) 25%, rgba(70, 56, 239, 0.36) 55%, rgba(70, 56, 239, 0.08) 82%, rgba(70, 56, 239, 0) 100%),
+    radial-gradient(ellipse calc(var(--glow) * 1.5) 17vh at 100% 50%, rgba(70, 56, 239, 1) 0%, rgba(70, 56, 239, 0.82) 25%, rgba(70, 56, 239, 0.36) 55%, rgba(70, 56, 239, 0.08) 82%, rgba(70, 56, 239, 0) 100%),
+    radial-gradient(ellipse calc(var(--glow) * 3.6) 32vh at 0 50%, rgba(37, 104, 248, 0.95) 0%, rgba(37, 104, 248, 0.78) 25%, rgba(56, 130, 248, 0.4) 50%, rgba(99, 173, 247, 0.1) 78%, rgba(99, 173, 247, 0) 100%),
+    radial-gradient(ellipse calc(var(--glow) * 3.6) 32vh at 100% 50%, rgba(37, 104, 248, 0.95) 0%, rgba(37, 104, 248, 0.78) 25%, rgba(56, 130, 248, 0.4) 50%, rgba(99, 173, 247, 0.1) 78%, rgba(99, 173, 247, 0) 100%);
+  will-change: transform;
+}
+html.inkintro.ink-writing body::after { opacity: 1; animation: glow-run var(--glow-time, 2.5s) linear both; }
+@keyframes glow-in { from { opacity: 0; } }
+@keyframes glow-run { from { transform: translateY(-70%); } to { transform: translateY(58%); } }
+html.inkintro.thread-copy body::before,
+html.inkintro.thread-copy body::after { opacity: 0; transition: opacity 0.8s ease; }
+
 /* Hidden, they can't be clicked either, until they come up. */
 html.inkintro:not(.thread-copy) .nav,
 html.thread:not(.thread-copy) .ink-hero .pill-button,
