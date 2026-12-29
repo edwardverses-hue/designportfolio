@@ -48,7 +48,7 @@
   }
   function ease(x) { return bez(EASE, x); }
   function smooth(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
-  function showCopy() { root.classList.remove('thread', 'thread-copy', 'inkintro', 'ink-writing'); }
+  function showCopy() { root.classList.remove('thread', 'thread-copy', 'inkintro'); }
 
   // Colour, measured off the reference: its inked pixels sorted into twelve
   // steps from paper to core, and the mean colour of each step, palest first.
@@ -716,11 +716,6 @@
       if (!done && this.th.prime < 120) { this.th.prime++; this.kick(); return; }
       if (f) gl.deleteSync(f);
       this.th.fence = null; this.th.prime = false; dt = this.th.slow ? 1 / 180 : 1 / 60;
-      // the edge glow's swells leave with the brush and arrive as the page does
-      if (this.th.reveal) {
-        root.style.setProperty('--glow-time', (WRITE.time + AFTER.copy) * (this.th.slow ? 3 : 1) + 's');
-        root.classList.remove('ink-writing'); void root.offsetWidth; root.classList.add('ink-writing');
-      }
     }
     if (!hold && this.th) this.thread(dt);
     if (!hold) this.step(dt, t);
