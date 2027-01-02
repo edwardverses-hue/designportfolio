@@ -717,8 +717,7 @@ h1, h2, h3, h4, h5, h6 {
 /* A second layout for case studies, used by the Gemini page. The Sessions page
    keeps the older one, so none of these names are shared.
 
-   The reference is wendyyudesign.com/capsule, and what makes it work is that
-   the type never competes with the pictures: headings are set apart by size
+   The type never competes with the pictures: headings are set apart by size
    alone, in the same light weight as the body, copy is short, and every screen
    is shown large. Light rather than regular because Helvetica Neue is often
    installed without a Regular cut, and then 400 is drawn in Medium. The
@@ -2321,6 +2320,7 @@ h1, h2, h3, h4, h5, h6 {
    snapshot. Unnamed, it rides the 160ms root crossfade, between two
    identical headers. */
 
+::view-transition-group(proj-docket),
 ::view-transition-group(proj-cvs),
 ::view-transition-group(proj-gemini),
 ::view-transition-group(proj-typepass),
@@ -2329,6 +2329,7 @@ h1, h2, h3, h4, h5, h6 {
   animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
   z-index: 2;
 }
+::view-transition-old(proj-docket), ::view-transition-new(proj-docket),
 ::view-transition-old(proj-cvs), ::view-transition-new(proj-cvs),
 ::view-transition-old(proj-gemini), ::view-transition-new(proj-gemini),
 ::view-transition-old(proj-typepass), ::view-transition-new(proj-typepass),
@@ -2345,12 +2346,14 @@ h1, h2, h3, h4, h5, h6 {
    outgoing one goes once it is covered. Both animations are replaced whole:
    Chromium's own crossfade adds the two pictures together through an
    animation, which over an opaque picture bleaches to white. */
+::view-transition-new(proj-docket),
 ::view-transition-new(proj-cvs),
 ::view-transition-new(proj-gemini),
 ::view-transition-new(proj-typepass),
 ::view-transition-new(proj-sessions) {
   animation: vt-fade-in 160ms cubic-bezier(0.4, 0, 0.2, 1) both;
 }
+::view-transition-old(proj-docket),
 ::view-transition-old(proj-cvs),
 ::view-transition-old(proj-gemini),
 ::view-transition-old(proj-typepass),
@@ -2361,6 +2364,7 @@ h1, h2, h3, h4, h5, h6 {
    hanging over it. js/page-transition.js keeps such cards out of the
    transition altogether; this covers a browser that doesn't say where a
    navigation leads. */
+::view-transition-old(proj-docket):only-child,
 ::view-transition-old(proj-cvs):only-child,
 ::view-transition-old(proj-gemini):only-child,
 ::view-transition-old(proj-typepass):only-child,
@@ -4126,7 +4130,7 @@ a.kit-duo__sheet img { border-radius: calc(var(--radius) - 8px); }
 }
 
 /* ---------- MOMENT TITLES BESIDE THE SCREEN ----------
-   After wendyyudesign.com/bumble: a moment's title sits at the top of its own
+   A moment's title sits at the top of its own
    text, beside the screen, rather than above the whole row where the centred
    text left it stranded. The row takes over the gap the title used to give
    between one moment and the next. */
@@ -4153,13 +4157,12 @@ a.kit-duo__sheet img { border-radius: calc(var(--radius) - 8px); }
 }
 
 /* ---------- PAGE GRID FOR THE CASE STUDIES ----------
-   Measured off wendyyudesign.com/bumble: the same 200px margin on the left and
+   The same 200px margin on the left and
    the right at every window width, so the column is the window less 400px.
    Everything starts on the one left edge and ends on one of two right edges:
    wide things (facts, cards, screens, the register, panels) fill the column,
-   and running text keeps one reading measure. Bumble's measure is 700px at
-   15px; at this page's 16px that would run past 90 characters a line, so the
-   measure stays 620px. Titles span the column, as Bumble's do.
+   and running text keeps one reading measure. The
+   measure is 620px at 16px. Titles span the column.
 
    The side margins start at 1280px, where the section rail appears and needs
    them (it ends at 206px), and are set below with the frame they line up to;
@@ -4241,9 +4244,9 @@ a.kit-duo__sheet img { border-radius: calc(var(--radius) - 8px); }
 }
 
 /* ---------- THE REGISTER, ONE SCREEN PER STATE ----------
-   After the design breakdown on wendyyudesign.com/capsule: the states are
+   The states are
    read by scrolling, each on its own plate with a short label beside it,
-   instead of behind buttons. The plate is the one measured off Capsule. Two
+   instead of behind buttons. Two
    screens share a row where the window allows, so a five-step path is not
    five full-width plates, and on a phone they stack. */
 .pos-flow {
@@ -4425,7 +4428,7 @@ a.kit-duo__sheet img { border-radius: calc(var(--radius) - 8px); }
 }
 
 /* The opportunity as a line from what goes in to what comes out, on a
-   plate, after wendyyudesign.com/capsule: large words and thin arrows, all
+   plate: large words and thin arrows, all
    three steps alike. On a phone it runs top to bottom. */
 .flow-plate {
   display: grid;
@@ -4524,10 +4527,9 @@ a.kit-duo__sheet img { border-radius: calc(var(--radius) - 8px); }
 
 
 /* ---------- THE REGISTER, ALTERNATING ROWS ----------
-   After the design breakdown on wendyyudesign.com/capsule: each state is a
+   Each state is a
    plated screen about two thirds of the column wide, with its title and one
-   line beside it, vertically centred, and the sides swap row by row. The
-   plate is the one measured off Capsule. On a phone the screen comes first and
+   line beside it, vertically centred, and the sides swap row by row. On a phone the screen comes first and
    the words follow, whichever side they took. */
 .pos-row {
   display: grid;
@@ -4596,8 +4598,8 @@ a.kit-duo__sheet img { border-radius: calc(var(--radius) - 8px); }
 }
 
 /* ---------- RESEARCH EVIDENCE (CVS) ----------
-   Two pieces of evidence side by side under the research intro, as on
-   wendyyudesign.com/bumble: a table of the earlier initiatives and a paired
+   Two pieces of evidence side by side under the research intro:
+   a table of the earlier initiatives and a paired
    bar chart. Both are set in the system's own greys and hairlines, no fill,
    and stack on a phone. The chart pairs two shares per age band so the gap
    between them is the thing read: dark is the share of in-app redemptions,
@@ -4704,7 +4706,7 @@ a.kit-duo__sheet img { border-radius: calc(var(--radius) - 8px); }
 
    Labels share the body size and are told apart by the system grey, as the
    reference does. The one weight above 300 is the filled pill button's 500.
-   The case studies vary this under TYPE AFTER WENDY YU'S CAPSULE below. */
+   The case studies vary this under CASE STUDY TYPE below. */
 
 /* 20px */
 .cap-moment,
@@ -4794,9 +4796,8 @@ a.kit-duo__sheet img { border-radius: calc(var(--radius) - 8px); }
   }
 }
 
-/* ---------- TYPE AFTER WENDY YU'S CAPSULE (case studies) ----------
-   Measured off wendyyudesign.com/capsule. It uses one weight, Light (300),
-   for every line, as this site already does; its hierarchy comes from size,
+/* ---------- CASE STUDY TYPE ----------
+   One weight, Light (300), for every line; the hierarchy comes from size,
    leading, tracking and colour:
 
      36px title (30px on phones), 24px section,
@@ -4804,56 +4805,56 @@ a.kit-duo__sheet img { border-radius: calc(var(--radius) - 8px); }
      16px body                                 leading 1.6, +0.03em
      16px section label and fact label         leading 1.2, the system grey
 
-   Her body and labels are 15px. Here they are the site's 16px: 15px sat only
+   Body and labels are 16px: 15px sat only
    1.07 times the 14px captions, and the 620px measure is set for 16px, at
    which the longest pages run about 66 characters a line rather than 78. */
 
-   Scoped to the case studies by .type-wendy on their <html>; take the class
+   Scoped to the case studies by .type-case on their <html>; take the class
    off to go back. */
-.type-wendy .case-title {
+.type-case .case-title {
   font-size: 36px;
   line-height: 1.2;
   letter-spacing: normal;
 }
 
 @media (max-width: 720px) {
-  .type-wendy .case-title {
+  .type-case .case-title {
     font-size: 30px;
   }
 }
 
-.type-wendy .cap-title {
+.type-case .cap-title {
   font-size: 24px;
   line-height: 1.2;
   letter-spacing: normal;
 }
 
-.type-wendy .cap-moment,
-.type-wendy .cap-card h3,
-.type-wendy .cap-list dt,
-.type-wendy .pos-row__title,
-.type-wendy .reframe-text,
-.type-wendy .next-link,
-.type-wendy .next-label {
+.type-case .cap-moment,
+.type-case .cap-card h3,
+.type-case .cap-list dt,
+.type-case .pos-row__title,
+.type-case .reframe-text,
+.type-case .next-link,
+.type-case .next-label {
   line-height: 1.2;
   letter-spacing: normal;
 }
 
-.type-wendy .case-description,
-.type-wendy .cap-body,
-.type-wendy .cap-card p,
-.type-wendy .cap-list dd,
-.type-wendy .kit-duo__text,
-.type-wendy .meta-value {
+.type-case .case-description,
+.type-case .cap-body,
+.type-case .cap-card p,
+.type-case .cap-list dd,
+.type-case .kit-duo__text,
+.type-case .meta-value {
   font-size: 16px;
   line-height: 1.6;
   letter-spacing: 0.03em;
 }
 
-.type-wendy .cap-eyebrow,
-.type-wendy .meta-label,
-.type-wendy .reframe-label,
-.type-wendy .kit-duo__label {
+.type-case .cap-eyebrow,
+.type-case .meta-label,
+.type-case .reframe-label,
+.type-case .kit-duo__label {
   font-size: 16px;
   line-height: 1.2;
   letter-spacing: normal;
@@ -4866,35 +4867,34 @@ a.kit-duo__sheet img { border-radius: calc(var(--radius) - 8px); }
    values 480, rail 400. Here, by Edward's call, every role is Light 300, the
    fact values included. Google Sans Flex is loaded as a variable font and
    takes the weight exactly. */
-.type-wendy body {
+.type-case body {
   font-family: var(--font);
 }
 
-.type-wendy .case-description,
-.type-wendy .cap-body,
-.type-wendy .cap-card p,
-.type-wendy .cap-list dd,
-.type-wendy .kit-duo__text,
-.type-wendy .case-sources { font-weight: 300; }
+.type-case .case-description,
+.type-case .cap-body,
+.type-case .cap-card p,
+.type-case .cap-list dd,
+.type-case .kit-duo__text,
+.type-case .case-sources { font-weight: 300; }
 
-.type-wendy .case-title,
-.type-wendy .cap-title,
-.type-wendy .cap-moment,
-.type-wendy .cap-card h3,
-.type-wendy .cap-list dt,
-.type-wendy .pos-row__title,
-.type-wendy .reframe-text,
-.type-wendy .next-link,
-.type-wendy .next-label,
-.type-wendy .cap-eyebrow,
-.type-wendy .meta-label,
-.type-wendy .reframe-label,
-.type-wendy .kit-duo__label { font-weight: 300; }
+.type-case .case-title,
+.type-case .cap-title,
+.type-case .cap-moment,
+.type-case .cap-card h3,
+.type-case .cap-list dt,
+.type-case .pos-row__title,
+.type-case .reframe-text,
+.type-case .next-link,
+.type-case .next-label,
+.type-case .cap-eyebrow,
+.type-case .meta-label,
+.type-case .reframe-label,
+.type-case .kit-duo__label { font-weight: 300; }
 
-.type-wendy .meta-value { font-weight: 300; }
+.type-case .meta-value { font-weight: 300; }
 
-/* Wendy's weight steps, drawn on Helvetica Neue Light. Her page sets them on
-   a variable font's weight axis: body 360, title 401, section titles,
+/* Weight steps, drawn on Helvetica Neue Light, after a variable font's axis: body 360, title 401, section titles,
    subheads and labels 440, fact values 480. Helvetica Neue here has only
    Light and Medium, so the heavier steps are made with a hairline outline in
    the text's own colour, sized by ink: measured on the same words, Light with
@@ -4911,25 +4911,25 @@ a.kit-duo__sheet img { border-radius: calc(var(--radius) - 8px); }
    between two letters shrinks by the whole outline, which read as cramped.
    Each outlined role's letter spacing is its own (none, for these) plus its
    outline's width, which gives the gaps back exactly. */
-.type-wendy .cap-eyebrow,
-.type-wendy .meta-label,
-.type-wendy .reframe-label,
-.type-wendy .kit-duo__label { -webkit-text-stroke: 0.41px currentColor; letter-spacing: 0.41px; }
+.type-case .cap-eyebrow,
+.type-case .meta-label,
+.type-case .reframe-label,
+.type-case .kit-duo__label { -webkit-text-stroke: 0.41px currentColor; letter-spacing: 0.41px; }
 
-.type-wendy .cap-moment,
-.type-wendy .cap-card h3,
-.type-wendy .cap-list dt,
-.type-wendy .pos-row__title,
-.type-wendy .reframe-text,
-.type-wendy .next-link,
-.type-wendy .next-label { -webkit-text-stroke: 0.50px currentColor; letter-spacing: 0.50px; }
+.type-case .cap-moment,
+.type-case .cap-card h3,
+.type-case .cap-list dt,
+.type-case .pos-row__title,
+.type-case .reframe-text,
+.type-case .next-link,
+.type-case .next-label { -webkit-text-stroke: 0.50px currentColor; letter-spacing: 0.50px; }
 
-.type-wendy .cap-title { -webkit-text-stroke: 0.61px currentColor; letter-spacing: 0.61px; }
+.type-case .cap-title { -webkit-text-stroke: 0.61px currentColor; letter-spacing: 0.61px; }
 
-.type-wendy .case-title { -webkit-text-stroke: 0.66px currentColor; letter-spacing: 0.66px; }
+.type-case .case-title { -webkit-text-stroke: 0.66px currentColor; letter-spacing: 0.66px; }
 
 /* ---------- SPACING SYSTEM (CVS page) ----------
-   Measured off wendyyudesign.com/capsule, where every gap between two blocks
+   Every gap between two blocks
    is one of six, chosen by how the two relate rather than by what they are.
    Things that belong together sit closest; the further apart two blocks are
    in meaning, the more space between them, so the gaps alone say what to
@@ -6171,7 +6171,7 @@ p, li, figcaption { text-wrap: pretty; }
 .dk-results__what { display: block; font-size: 16px; line-height: 1.6; letter-spacing: 0.03em; color: #000000; }
 .dk-results__proof { display: block; font-size: 16px; line-height: 1.6; letter-spacing: 0.03em; color: var(--grey); }
 
-/* Docket process, v1 to v2, after Wendy Yu's CMUCal page: the v1 screens,
+/* Docket process, v1 to v2: the v1 screens,
    then what didn't work as full-width cards, each an icon, a title and one
    line. The icons are the app's own SF Symbols (src/components/sfGlyphs.ts),
    one per problem: hand.tap, pencil, doc.text. */
@@ -6196,8 +6196,8 @@ p, li, figcaption { text-wrap: pretty; }
 }
 /* SF Symbols keep their own proportions at the text's size (20px title, so
    0.2px per pt of a 100pt glyph), each centred in a 24px square, and the
-   square centred on the card's text, title and line together, as on Wendy
-   Yu's CMUCal cards. Each svg's translateY is what was left between its ink
+   square centred on the card's text, title and line together.
+   Each svg's translateY is what was left between its ink
    and the text's ink, measured the same at 2x, 3x and 4x. */
 .v1-card__ico { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; align-self: center; }
 .v1-card__icon { display: block; fill: #000; flex: none; }
@@ -6213,7 +6213,7 @@ p, li, figcaption { text-wrap: pretty; }
   .v1-card { padding: 22px 20px; column-gap: 16px; }
 }
 
-/* Docket reflections, after Wendy Yu's CMUCal cards: grey, no border, the
+/* Docket reflections: grey, no border, the
    icon on top, then a title and one short line. SF Symbols at the title's
    size (0.2px per pt), left-aligned in a 24px row. */
 .learn-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }

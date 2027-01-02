@@ -1,15 +1,23 @@
 <!DOCTYPE html>
-<html lang="en" class="type-wendy space-system">
+<html lang="en" class="type-case space-system">
 <head>
-  <meta name="robots" content="noindex" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Docket — Edward Chen</title>
+  <meta name="description" content="An iPhone app that times truck drivers’ waits at loading docks, works out what they’re owed, and checks it against the paycheck." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Docket — Edward Chen" />
+  <meta property="og:description" content="An iPhone app that times truck drivers’ waits at loading docks, works out what they’re owed, and checks it against the paycheck." />
+  <meta property="og:url" content="https://edwardchen.design/work/docket.html" />
+  <meta property="og:image" content="https://edwardchen.design/images/og/docket.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
   <script src="../js/intro.js"></script>
   <link rel="preload" href="../fonts/site/GoogleSansFlex-Variable.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="../css/style.css?v=2a3df60f" />
+  <link rel="stylesheet" href="../css/style.css?v=9489b4dc" />
   <script src="../js/page-transition.js"></script>
 </head>
 <body class="cap-page">
@@ -112,7 +120,7 @@
     <div class="cap-eyebrow">Research</div>
     <h2 class="cap-title">How often drivers wait, and how often they're&nbsp;paid</h2>
     <p class="cap-body">
-      We read ATRI's 2024 detention report, the DOT Inspector General's 2018 audit and the National Academies' 2024 study of driver pay. Then we talked to drivers at a truck stop on Neville Island, outside Pittsburgh.
+      We read ATRI's 2024 detention report, the DOT Inspector General's 2018 audit and the National Academies' 2024 study of driver pay. Then we interviewed 20 drivers in person, six of them on record at a truck stop on Neville Island, outside&nbsp;Pittsburgh.
     </p>
 
     <div class="finding">
@@ -143,7 +151,7 @@
     </p>
 
     <h3 class="cap-moment">What drivers told us, and what we changed</h3>
-    <p class="rs-head">Six drivers, five of them company drivers, interviewed at a truck stop on Neville Island, November 3, 2026</p>
+    <p class="rs-head">Six recorded interviews, five with company drivers, at a truck stop on Neville Island, November 3, 2026</p>
     <div class="rs-rows">
       <div class="rs-row">
         <div class="rs-why">
@@ -209,9 +217,9 @@
     </div>
   </section>
 
-  <!-- PROCESS: v1 (Nov 9, docket-v1.netlify.app, one HTML page) to v2, after
-       Wendy Yu's CMUCal page. The notes are the Nov 10 team-to-team critique
-       as the team's README records them; the v1 screens come first, as on her page,
+  <!-- PROCESS: v1 (Nov 9, docket-v1.netlify.app, one HTML page) to v2.
+       The notes are the Nov 10 team-to-team critique
+       as the team's README records them; the v1 screens come first,
        captured from the live v1 at 3x in the same frame as the clips. -->
   <section id="process" class="cap-section">
     <div class="cap-eyebrow">Process</div>
@@ -264,8 +272,7 @@
     </div>
   </section>
 
-  <!-- COMPONENTS: the critique after the beta (Dan Saffer, office hours Nov 24:
-       "No distinct branding; feels not high fidelity"), shown on two screens
+  <!-- COMPONENTS: the changes after the beta, shown on two screens
        of the v1 build (docket-v1.netlify.app, Nov 9) and the final. -->
   <section id="system" class="cap-section">
     <div class="cap-eyebrow">Components</div>
@@ -485,7 +492,7 @@
     <div class="cap-eyebrow">Testing</div>
     <h2 class="cap-title">Nine sessions on UserTesting</h2>
     <p class="cap-body">
-      Drivers screened for waits past two hours used Docket on their phones with no one guiding them. Six tried the concept prototype, then three tried the working beta.
+      Eight drivers, screened for waits past two hours, used Docket on their phones with no one guiding them. Six tried the concept prototype, then three tried the working beta. One did&nbsp;both.
     </p>
 
     <!-- Each row: a short finding that says how many, and on which build,
@@ -501,8 +508,8 @@
     <figure class="dk-results">
       <figcaption class="dk-results__head">Concept prototype, November 6&ndash;7 &middot; <span style="white-space:nowrap">Working beta, November 24, 2026</span></figcaption>
       <div class="dk-results__row">
-        <span class="dk-results__n" aria-label="9 drivers">9</span>
-        <span><span class="dk-results__what">Got it without help</span><span class="dk-results__proof">"&hellip;keep track of my time when I arrive and leave from docks&hellip;"</span></span>
+        <span class="dk-results__n" aria-label="6 drivers">6</span>
+        <span><span class="dk-results__what">Got the concept without help</span></span>
       </div>
       <div class="dk-results__row">
         <span class="dk-results__n" aria-label="2 drivers">2</span>
@@ -511,10 +518,6 @@
       <div class="dk-results__row">
         <span class="dk-results__n" aria-label="1 driver">1</span>
         <span><span class="dk-results__what">Read a part-paid claim as unpaid</span><span class="dk-results__proof">It was shown in&nbsp;red.</span></span>
-      </div>
-      <div class="dk-results__row">
-        <span class="dk-results__n" aria-label="1 driver">1</span>
-        <span><span class="dk-results__what">Skipped setup</span><span class="dk-results__proof">"&hellip;I think I skipped a&nbsp;step."</span></span>
       </div>
     </figure>
 
@@ -546,9 +549,8 @@
     <p class="cap-body">Docket is on TestFlight now. Testers so far used the web build, so before launch I'm putting the iPhone build in drivers' hands for a week of real&nbsp;loads.</p>
   </section>
 
-  <!-- REFLECTIONS: Edward's three lessons, set like Wendy Yu's CMUCal cards
-       (grey, icon on top, one short line) but written about Docket, not her
-       text. Icons are SF Symbols at Medium: checklist and
+  <!-- REFLECTIONS: Edward's three lessons, as cards (grey, icon on top,
+       one short line). Icons are SF Symbols at Medium: checklist and
        arrow.triangle.2.circlepath from the app's set, person.2 typed in SF Pro
        (U+10026B) in the Docket Figma file and flattened at 100 pt. -->
   <section id="learned" class="cap-section">
